@@ -1,4 +1,7 @@
 package fachwert;
 
-public record Route() {
+import lombok.Getter;
+
+
+public record Route(int hopCount) {
 }
