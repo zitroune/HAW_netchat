@@ -1,4 +1,5 @@
 package werkzeug;
 
-public interface IMessageHandler {
+public interface IMessageHandler extends IObserver<String> {
+    void handleMessage(String message);
 }

@@ -1,4 +1,4 @@
 package werkzeug;
 
-public interface IUserInputHandler {
+public interface IUserInputHandler extends ISubject<String> {
 }
