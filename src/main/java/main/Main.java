@@ -2,26 +2,26 @@ package main;
 
 import werkzeug.*;
 
-import java.io.IOException;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.io.IOException;
+import java.net.Socket;
+
+@SpringBootApplication
 public class Main {
     public static void main(String[] args) {
+        UserInputHandler inputHandler = new UserInputHandler(); // Handler erstellen
+        ChatApplication chatApp = new ChatApplication(inputHandler);
 
-        UserServer server = new UserServer();
-        server.start();
+        // Observer hinzufügen (Beispiel: Einfacher Observer, der Nachrichten in die Konsole schreibt)
+        inputHandler.addObserver(message -> System.out.println("[Observer]: " + message));
 
-
-        /*
         try {
-            IUserInputHandler userInputHandler = new UserInputHandler();
-            IMessageHandler messageHandler = new MessageHandler();
-            userInputHandler.addObserver(messageHandler);
-
-            ChatApplication chatApp = new ChatApplication(userInputHandler);
             chatApp.start();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Fehler beim Start der Chat-Anwendung: " + e.getMessage());
         }
-         */
     }
 }
