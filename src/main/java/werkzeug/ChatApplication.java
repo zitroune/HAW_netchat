@@ -1,102 +1,82 @@
 package werkzeug;
 
-import org.jline.reader.LineReader;
-import org.jline.reader.LineReaderBuilder;
-import org.jline.terminal.Terminal;
-import org.jline.terminal.TerminalBuilder;
+import com.googlecode.lanterna.TerminalSize;
+import com.googlecode.lanterna.gui2.*;
+import com.googlecode.lanterna.screen.Screen;
+import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+import com.googlecode.lanterna.terminal.Terminal;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ChatApplication {
-    private final Map<String, StringBuilder> chatTabs; // Offene Chats für jeden Benutzer
-    private String currentChat; // Aktiver Benutzer
-    private final UserInputHandler inputHandler; // Observer-Handler
+    private final UserInputHandler inputHandler;
 
     public ChatApplication(UserInputHandler inputHandler) {
-        this.chatTabs = new HashMap<>();
-        this.currentChat = null;
         this.inputHandler = inputHandler;
-
-        // Beispiel-Benutzer zur Demonstration
-        chatTabs.put("User1", new StringBuilder());
-        chatTabs.put("User2", new StringBuilder());
     }
 
     public void start() throws IOException {
-        Terminal terminal = TerminalBuilder.builder()
-                .jna(false)
-                .system(true)
-                .encoding("UTF-8")
-                .build();
+        // Terminal und Screen mit Lanterna erstellen
+        DefaultTerminalFactory terminalFactory = new DefaultTerminalFactory();
+        Terminal terminal = terminalFactory.createTerminal(); // Terminal erstellen
+        Screen screen = terminalFactory.createScreen(); // Screen erstellen
+        screen.startScreen(); // Screen starten
 
-        LineReader reader = LineReaderBuilder.builder()
-                .terminal(terminal)
-                .build();
+        // GUI erstellen
+        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(), new EmptySpace());
 
-        System.out.println("Willkommen im Chat-Tool!");
+        // Hauptfenster
+        BasicWindow mainWindow = new BasicWindow("Chat Application");
+        Panel mainPanel = new Panel(new LinearLayout(Direction.VERTICAL));
 
-        while (true) {
-            if (currentChat == null) {
-                showUserList();
-                System.out.println("Wählen Sie einen Benutzer, 'tabs' für offene Chats oder 'exit', um zu beenden:");
-                String input = reader.readLine("> ");
+        // Benutzerliste (navigierbar)
+        ComboBox<String> userList = new ComboBox<>();
+        userList.addItem("User1");
+        userList.addItem("User2");
+        userList.addItem("User3");
 
-                if ("exit".equalsIgnoreCase(input)) {
-                    System.out.println("Programm wird beendet.");
-                    break;
-                } else if ("tabs".equalsIgnoreCase(input)) {
-                    showOpenChats();
-                } else if (chatTabs.containsKey(input)) {
-                    currentChat = input;
-                } else {
-                    System.out.println("Ungültige Auswahl. Bitte erneut versuchen.");
-                }
+        // Nachrichtenanzeige (read-only)
+        TextBox messageBox = new TextBox(new TerminalSize(50, 15), TextBox.Style.MULTI_LINE);
+        messageBox.setReadOnly(true); // Nachrichtenanzeige vor Bearbeitung schützen
+
+        // Eingabefeld
+        TextBox inputBox = new TextBox(new TerminalSize(50, 1));
+        //inputBox.setHint("Nachricht eingeben...");
+
+        // Senden-Button mit Aktion
+        Button sendButton = new Button("Senden", () -> {
+            String selectedUser = userList.getSelectedItem();
+            String message = inputBox.getText();
+
+            if (selectedUser != null && !message.isEmpty()) {
+                // Nachricht verarbeiten
+                messageBox.addLine("Du an " + selectedUser + ": " + message);
+                inputHandler.notifyObservers("Nachricht an " + selectedUser + ": " + message);
+
+                // Simulierte Antwort
+                messageBox.addLine(selectedUser + ": Antwort auf: " + message);
+
+                inputBox.setText(""); // Eingabefeld leeren
             } else {
-                showChat();
-                System.out.println("(Nachricht eingeben, 'back', um zur Benutzerliste zurückzukehren, oder 'tabs' für offene Chats):");
-                String input = reader.readLine("> ");
-
-                if ("back".equalsIgnoreCase(input)) {
-                    currentChat = null;
-                } else if ("tabs".equalsIgnoreCase(input)) {
-                    showOpenChats();
-                } else {
-                    sendMessage(input);
-                }
+                messageBox.addLine("Bitte einen Benutzer auswählen und eine Nachricht eingeben.");
             }
-        }
-    }
+        });
 
-    private void showUserList() {
-        System.out.println("\n[Benutzerliste]");
-        for (String user : chatTabs.keySet()) {
-            System.out.println("- " + user);
-        }
-    }
+        // Elemente dem Panel hinzufügen
+        mainPanel.addComponent(new Label("Benutzerliste:"));
+        mainPanel.addComponent(userList); // Navigierbar
+        mainPanel.addComponent(new Label("Chatverlauf:"));
+        mainPanel.addComponent(messageBox); // Read-only TextBox
+        mainPanel.addComponent(inputBox); // Eingabefeld
+        mainPanel.addComponent(sendButton); // Button
 
-    private void showOpenChats() {
-        System.out.println("\n[Offene Chats]");
-        for (String user : chatTabs.keySet()) {
-            if (chatTabs.get(user).length() > 0) { // Zeige nur Benutzer mit aktiven Chats an
-                System.out.println("- " + user);
-            }
-        }
-    }
+        // Fensterinhalt setzen
+        mainWindow.setComponent(mainPanel);
 
-    private void showChat() {
-        System.out.println("\n[Chat mit " + currentChat + "]");
-        System.out.println(chatTabs.get(currentChat).toString());
-    }
+        // GUI starten
+        gui.addWindowAndWait(mainWindow);
 
-    private void sendMessage(String message) {
-        chatTabs.get(currentChat).append("Du: ").append(message).append("\n");
-
-        // Nachricht an UserInputHandler weiterleiten (Observer benachrichtigen)
-        inputHandler.notifyObservers("Nachricht an " + currentChat + ": " + message);
-
-        // Simulierte Antwort vom Benutzer (nur zur Demonstration)
-        chatTabs.get(currentChat).append(currentChat).append(": Antwort auf: ").append(message).append("\n");
+        // Terminal zurücksetzen, wenn GUI geschlossen wird
+        screen.stopScreen();
     }
 }

@@ -13,6 +13,9 @@ repositories {
 
 dependencies {
     implementation("org.projectlombok:lombok:1.18.30")
+    implementation ("net.java.dev.jna:jna:5.15.0")
+    implementation ("net.java.dev.jna:jna-platform:5.15.0")
+    implementation("com.googlecode.lanterna:lanterna:3.1.1")
     annotationProcessor("org.projectlombok:lombok:1.18.30")
     implementation("org.jline:jline:3.21.0") // JLine für das Terminal
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
@@ -37,6 +40,26 @@ tasks {
         archiveClassifier.set("") // Entfernt "-all" aus dem Namen der JAR-Datei
         mergeServiceFiles() // Fügt alle service-Definitionen zusammen
     }
+}
+
+tasks.named("distZip") {
+    dependsOn(tasks.named("shadowJar"))
+}
+
+tasks.named("distTar") {
+    dependsOn(tasks.named("shadowJar"))
+}
+
+tasks.named("startScripts") {
+    dependsOn(tasks.named("shadowJar"))
+}
+
+tasks.named<Jar>("jar") {
+    enabled = false // Standard-JAR deaktivieren
+}
+
+artifacts {
+    add("archives", tasks.named("shadowJar").get())
 }
 
 tasks.test {
