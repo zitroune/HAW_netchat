@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ChatApplication {
-    private final Map<String, StringBuilder> chatTabs; // Chats für jeden Benutzer
+    private final Map<String, StringBuilder> chatTabs; // Offene Chats für jeden Benutzer
     private String currentChat; // Aktiver Benutzer
     private final UserInputHandler inputHandler; // Observer-Handler
 
@@ -25,21 +25,29 @@ public class ChatApplication {
     }
 
     public void start() throws IOException {
-        Terminal terminal = TerminalBuilder.terminal();
+        Terminal terminal = TerminalBuilder.builder()
+                .jna(false)
+                .system(true)
+                .encoding("UTF-8")
+                .build();
+
         LineReader reader = LineReaderBuilder.builder()
                 .terminal(terminal)
                 .build();
 
         System.out.println("Willkommen im Chat-Tool!");
+
         while (true) {
             if (currentChat == null) {
                 showUserList();
-                System.out.println("Wählen Sie einen Benutzer oder geben Sie 'exit' ein, um zu beenden:");
+                System.out.println("Wählen Sie einen Benutzer, 'tabs' für offene Chats oder 'exit', um zu beenden:");
                 String input = reader.readLine("> ");
 
                 if ("exit".equalsIgnoreCase(input)) {
                     System.out.println("Programm wird beendet.");
                     break;
+                } else if ("tabs".equalsIgnoreCase(input)) {
+                    showOpenChats();
                 } else if (chatTabs.containsKey(input)) {
                     currentChat = input;
                 } else {
@@ -47,11 +55,13 @@ public class ChatApplication {
                 }
             } else {
                 showChat();
-                System.out.println("(Nachricht eingeben oder 'back', um zur Benutzerliste zurückzukehren):");
+                System.out.println("(Nachricht eingeben, 'back', um zur Benutzerliste zurückzukehren, oder 'tabs' für offene Chats):");
                 String input = reader.readLine("> ");
 
                 if ("back".equalsIgnoreCase(input)) {
                     currentChat = null;
+                } else if ("tabs".equalsIgnoreCase(input)) {
+                    showOpenChats();
                 } else {
                     sendMessage(input);
                 }
@@ -63,6 +73,15 @@ public class ChatApplication {
         System.out.println("\n[Benutzerliste]");
         for (String user : chatTabs.keySet()) {
             System.out.println("- " + user);
+        }
+    }
+
+    private void showOpenChats() {
+        System.out.println("\n[Offene Chats]");
+        for (String user : chatTabs.keySet()) {
+            if (chatTabs.get(user).length() > 0) { // Zeige nur Benutzer mit aktiven Chats an
+                System.out.println("- " + user);
+            }
         }
     }
 
@@ -78,6 +97,6 @@ public class ChatApplication {
         inputHandler.notifyObservers("Nachricht an " + currentChat + ": " + message);
 
         // Simulierte Antwort vom Benutzer (nur zur Demonstration)
-        chatTabs.get(currentChat).append(currentChat).append(": ").append("Antwort auf: ").append(message).append("\n");
+        chatTabs.get(currentChat).append(currentChat).append(": Antwort auf: ").append(message).append("\n");
     }
 }

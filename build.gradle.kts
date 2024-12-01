@@ -1,7 +1,7 @@
 plugins {
     id("java")
-    id("org.springframework.boot") version "3.1.4" // Aktuelle Spring Boot-Version
-    id("io.spring.dependency-management") version "1.1.3" // Für Dependency Management
+    id("application")
+    id("com.github.johnrengelman.shadow") version "8.1.1" // Shadow-Plugin
 }
 
 group = "main"
@@ -12,12 +12,31 @@ repositories {
 }
 
 dependencies {
-    implementation ("org.projectlombok:lombok")
-    annotationProcessor ("org.projectlombok:lombok")
+    implementation("org.projectlombok:lombok:1.18.30")
+    annotationProcessor("org.projectlombok:lombok:1.18.30")
+    implementation("org.jline:jline:3.21.0") // JLine für das Terminal
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    implementation("org.json:json:20231013") // Aktualisierte JSON-Bibliothek
-    implementation ("org.jline:jline:3.21.0")
+}
+
+application {
+    mainClass.set("main.Main") // Hauptklasse der Anwendung
+    applicationDefaultJvmArgs = listOf("-Dfile.encoding=UTF-8")
+}
+
+tasks.jar {
+    manifest {
+        attributes(
+            "Main-Class" to "main.Main" // Vollqualifizierter Name der Main-Klasse
+        )
+    }
+}
+
+tasks {
+    shadowJar {
+        archiveClassifier.set("") // Entfernt "-all" aus dem Namen der JAR-Datei
+        mergeServiceFiles() // Fügt alle service-Definitionen zusammen
+    }
 }
 
 tasks.test {
