@@ -2,6 +2,7 @@ plugins {
     id("java")
     id("application")
     id("com.github.johnrengelman.shadow") version "8.1.1" // Shadow-Plugin
+    id ("org.graalvm.buildtools.native") version "0.10.3"
 }
 
 group = "main"
