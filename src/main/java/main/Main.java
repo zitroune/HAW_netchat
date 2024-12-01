@@ -13,10 +13,19 @@ public class Main {
         // Observer hinzufügen (Beispiel: Einfacher Observer, der Nachrichten in die Konsole schreibt)
         inputHandler.addObserver(message -> System.out.println("[Observer]: " + message));
 
+        /*
         try {
             chatApp.start();
         } catch (IOException e) {
             System.err.println("Fehler beim Start der Chat-Anwendung: " + e.getMessage());
         }
+
+         */
+        // WebSocket-Server starten
+        int port = 8080;
+        WebSocketChatServer server = new WebSocketChatServer(port, inputHandler);
+        server.start();
+
+        System.out.println("WebSocket-Server läuft auf Port " + port);
     }
 }
