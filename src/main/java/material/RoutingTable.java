@@ -1,6 +1,7 @@
 package material;
 
 import fachwert.Route;
+import lombok.NonNull;
 
 import java.net.InetAddress;
 import java.util.List;
@@ -26,5 +27,7 @@ public interface RoutingTable {
      * Serialisiert die Tabelle in JSON-Format.
      */
     String toJSONString();
+
+    void update(@NonNull RoutingTable other, InetAddress srcClient);
 }
 

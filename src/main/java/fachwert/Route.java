@@ -1,7 +1,15 @@
 package fachwert;
 
-import lombok.Getter;
+import lombok.*;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ToString
+@EqualsAndHashCode
+public class Route {
+    private byte[] gateway;
+    private int hopCount;
 
 
-public record Route(int hopCount) {
 }
