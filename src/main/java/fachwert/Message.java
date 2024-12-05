@@ -1,4 +1,13 @@
 package fachwert;
 
-public record Message() {
+import java.nio.ByteBuffer;
+
+public class Message {
+    public String toJSONString() {
+        return "";
+    }
+
+    public String getID() {
+        return "";
+    }
 }
