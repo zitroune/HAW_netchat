@@ -6,16 +6,36 @@ import lombok.NonNull;
 import java.net.InetAddress;
 import java.util.*;
 
-public class RoutingTableImpl implements RoutingTable {
+public class RoutingTableRepositoryImpl implements RoutingTableRepository {
     Map<InetAddress, List<Route>> routes;
     private final int MAX_HOP_COUNT = 16;
 
-    public RoutingTableImpl() {
+    public RoutingTableRepositoryImpl() {
         routes = new HashMap<>();
     }
 
     @Override
-    public void update(@NonNull RoutingTable other, InetAddress srcClient) {
+    public void update(RoutingTableRepository other) {
+
+    }
+
+    @Override
+    public Map<InetAddress, List<Route>> getTableData() {
+        return Map.of();
+    }
+
+    @Override
+    public Route getFastestRouteToClient(InetAddress clientAddress) {
+        return null;
+    }
+
+    @Override
+    public String toJSONString() {
+        return "";
+    }
+
+    @Override
+    public void update(@NonNull RoutingTableRepository other, InetAddress srcClient) {
         Map<InetAddress, List<Route>> otherRoutes = other.getTableData();
 
         for (Map.Entry<InetAddress, List<Route>> entry : otherRoutes.entrySet()) {

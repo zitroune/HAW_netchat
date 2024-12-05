@@ -7,11 +7,11 @@ import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
 
-public interface RoutingTable {
+public interface RoutingTableRepository {
     /**
      * Aktualisiert die Routing-Tabelle basierend auf einer anderen Tabelle.
      */
-    void update(RoutingTable other);
+    void update(RoutingTableRepository other);
 
     /**
      * Gibt die Tabelle als Liste von Routen zurück.
@@ -19,7 +19,7 @@ public interface RoutingTable {
     Map<InetAddress, List<Route>> getTableData();
 
     /**
-     * Sucht die schnellste Route zu einer gegebenen Client-Adresse.
+     * Sucht die schnellste Route zu einer gegebenen IClient-Adresse.
      */
     Route getFastestRouteToClient(InetAddress clientAddress);
 
@@ -28,6 +28,6 @@ public interface RoutingTable {
      */
     String toJSONString();
 
-    void update(@NonNull RoutingTable other, InetAddress srcClient);
+    void update(@NonNull RoutingTableRepository other, InetAddress srcClient);
 }
 
