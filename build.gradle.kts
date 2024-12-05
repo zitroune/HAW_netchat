@@ -21,6 +21,7 @@ dependencies {
     runtimeOnly("com.h2database:h2")
     //implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.core:jackson-databind") // Für JSON-Serialisierung
+    implementation("org.jline:jline:3.21.0")
 }
 
 tasks.test {
