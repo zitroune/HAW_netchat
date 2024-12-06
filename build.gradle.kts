@@ -1,6 +1,8 @@
 plugins {
     id("java")
-    id("io.freefair.lombok") version "8.3"
+    //id("io.freefair.lombok") version "8.3"
+    id("org.springframework.boot") version "3.1.4"
+    id("io.spring.dependency-management") version "1.1.0"
 }
 
 group = "org.example"
@@ -11,12 +13,23 @@ repositories {
 }
 
 dependencies {
-    implementation("org.projectlombok:lombok:1.18.30") // Lombok-Bibliothek
+    //implementation("org.springframework.boot:spring-boot-starter-data-rest")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    //("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.projectlombok:lombok:1.18.30")
     annotationProcessor("org.projectlombok:lombok:1.18.30")
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
+    runtimeOnly("com.h2database:h2")
+    //implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("com.fasterxml.jackson.core:jackson-databind") // Für JSON-Serialisierung
+    implementation("org.jline:jline:3.21.0")
 }
 
 tasks.test {
     useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
 }

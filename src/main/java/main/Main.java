@@ -1,17 +1,50 @@
 package main;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.print("Hello and welcome!");
+import entity.Route;
+import material.User;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import repository.RoutingTableRepository;
+import werkzeug.MessageHandler;
+import werkzeug.UserInputHandler;
+import werkzeug.UserInterface;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+
+@SpringBootApplication
+public class Main {
+    public static void main(String[] args) throws UnknownHostException {
+        // Starte den Spring-Kontext, um das Repository zu nutzen
+//        ApplicationContext context = SpringApplication.run(Main.class, args);
+//
+//        // Hole das Repository aus dem Spring-Kontext
+//        RoutingTableRepository repository = context.getBean(RoutingTableRepository.class);
+//
+//        // Beispiel: Einen Eintrag in die Datenbank schreiben
+//        InetAddress destination = InetAddress.getByName("192.168.0.1");
+//        InetAddress gateway = InetAddress.getByName("192.168.0.254");
+//        Route route = new Route(null, 24, destination, 1, gateway);
+//        repository.save(route);
+//
+//        // Beispiel: Alle Routen ausgeben
+//        repository.findAll().forEach(System.out::println);
+
+        // Test UserInterface ObsSub
+
+        MessageHandler messageHandler = new MessageHandler();
+        UserInputHandler handler = new UserInputHandler(messageHandler);
+        UserInterface userInterface = new UserInterface(handler);
+
+        // Benutzer hinzufügen
+        handler.getUsers().add(new User("Alice"));
+        handler.getUsers().add(new User("Bob"));
+
+        // Benutzeroberfläche starten
+        userInterface.start();
+
+        // Spring-Kontext beenden
+        //SpringApplication.exit(context);
     }
 }

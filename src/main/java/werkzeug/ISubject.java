@@ -1,11 +1,11 @@
 package werkzeug;
 
-public interface Subject<T> {
+public interface ISubject<T> {
     // Fügt einen neuen Observer hinzu
-    void addObserver(Observer<T> observer);
+    void addObserver(IObserver<T> IObserver);
 
     // Entfernt einen bestehenden Observer
-    void removeObserver(Observer<T> observer);
+    void removeObserver(IObserver<T> IObserver);
 
     // Benachrichtigt alle registrierten Observer
     void notifyObservers(T data);

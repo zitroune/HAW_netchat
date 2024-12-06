@@ -1,6 +1,6 @@
-<mxfile host="drawio-plugin" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" modified="2024-12-05T10:28:41.721Z" etag="xmtmQxkMEicwaSm9OedO" version="22.1.22" type="embed">
+<mxfile host="drawio-plugin" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" modified="2024-11-29T21:59:04.523Z" version="22.1.22" etag="rrsj3y5xFvwfoIDu2tXZ" type="embed">
   <diagram name="Seite-1" id="LHNcpipPTxH1V0gI-aSV">
-    <mxGraphModel dx="1992" dy="1330" grid="0" gridSize="10" guides="0" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1387" dy="1469" grid="0" gridSize="10" guides="0" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -110,7 +110,7 @@
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="1070" y="450" />
-              <mxPoint x="1070" y="839" />
+              <mxPoint x="1070" y="834" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -178,7 +178,7 @@
           <mxGeometry x="901" y="887" width="120" height="60" as="geometry" />
         </mxCell>
         <mxCell id="041tQIO5zjNkn43_sZuK-9" value="Material" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
-          <mxGeometry x="280" y="1020" width="120" height="60" as="geometry" />
+          <mxGeometry x="271" y="990" width="120" height="60" as="geometry" />
         </mxCell>
         <mxCell id="041tQIO5zjNkn43_sZuK-11" value="Fachwert" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
           <mxGeometry x="-72" y="1390" width="120" height="60" as="geometry" />
@@ -195,10 +195,10 @@
         <mxCell id="041tQIO5zjNkn43_sZuK-16" value="Fachwert" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
           <mxGeometry x="187" y="1226" width="120" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="2" value="Text" style="text;strokeColor=none;align=center;fillColor=none;html=1;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+        <mxCell id="2" value="Text" style="text;strokeColor=none;align=center;fillColor=none;html=1;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="573" y="968" width="60" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="" style="group" parent="1" vertex="1" connectable="0">
+        <mxCell id="3" value="" style="group" vertex="1" connectable="0" parent="1">
           <mxGeometry x="677" y="958" width="239" height="180" as="geometry" />
         </mxCell>
         <mxCell id="1sZoQESdOpu8N7yW1_Iy-6" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Route&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;- destinationAddress:&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;InetAddress&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;- netMask: uint32&lt;/p&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;- gatewayAddress:&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;InetAddress&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;- hopCount: uint32&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;+ toString(): String&lt;/p&gt;&lt;p style=&quot;margin:0px;margin-left:4px;&quot;&gt;+ toJSONString(): String&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;" parent="3" vertex="1">
