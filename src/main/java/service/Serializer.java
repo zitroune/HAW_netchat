@@ -35,4 +35,13 @@ public class Serializer {
         return ByteBuffer.wrap(bytes).getLong();
     }
 
+    public static byte[] longToIntBytes(long value) {
+        return ByteBuffer.allocate(4).putInt((int) value).array();
+    }
+
+    public static long intBytesToLong(byte[] bytes) {
+        return ByteBuffer.wrap(bytes).getInt() & 0xFFFFFFFFL;
+    }
+
+
 }

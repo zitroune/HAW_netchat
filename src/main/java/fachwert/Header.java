@@ -1,6 +1,9 @@
 package fachwert;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.EqualsAndHashCode;
@@ -12,7 +15,9 @@ import java.util.Arrays;
 
 @EqualsAndHashCode
 public class Header implements IMessageHeader {
+    @JsonIgnore
     public static final int HEADER_SIZE = 20;
+
     private final int MESSAGE_TYPE_START_INDEX = 0;
     private final int MESSAGE_TYPE_END_INDEX = 1;
     private final int TTL_START_INDEX = 1;
@@ -21,10 +26,10 @@ public class Header implements IMessageHeader {
     private final int SIZE_END_INDEX = 4;
     private final int SENDER_IP_START_INDEX = 4;
     private final int SENDER_IP_END_INDEX = 8;
-    private final int SENDER_PORT_START_INDEX = 8;
-    private final int SENDER_PORT_END_INDEX = 10;
-    private final int DESTINATION_IP_START_INDEX = 10;
-    private final int DESTINATION_IP_END_INDEX = 14;
+    private final int DESTINATION_IP_START_INDEX = 8;
+    private final int DESTINATION_IP_END_INDEX = 12;
+    private final int SENDER_PORT_START_INDEX = 12;
+    private final int SENDER_PORT_END_INDEX = 14;
     private final int DESTINATION_PORT_START_INDEX = 14;
     private final int DESTINATION_PORT_END_INDEX = 16;
     private final int CHECKSUM_START_INDEX = 16;
@@ -52,13 +57,13 @@ public class Header implements IMessageHeader {
 
     @Getter
     @Setter
-    @JsonProperty("SENDER_PORT")
-    private int senderPort;
+    @JsonProperty("DESTINATION_IP")
+    private long destinationIP;
 
     @Getter
     @Setter
-    @JsonProperty("DESTINATION_IP")
-    private long destinationIP;
+    @JsonProperty("SENDER_PORT")
+    private int senderPort;
 
     @Getter
     @Setter
@@ -77,22 +82,22 @@ public class Header implements IMessageHeader {
         }
 
         this.msgType = MessageType.fromByte(Serializer.bytesToByte(Arrays.copyOfRange(headerBytes, MESSAGE_TYPE_START_INDEX, MESSAGE_TYPE_END_INDEX)));
-        this.ttl = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, TTL_START_INDEX, TTL_END_INDEX));
-        this.size = Serializer.bytesToInt(Arrays.copyOfRange(headerBytes, SIZE_START_INDEX, SIZE_END_INDEX));
-        this.senderIP = Serializer.bytesToLong(Arrays.copyOfRange(headerBytes, SENDER_IP_START_INDEX, SENDER_IP_END_INDEX));
-        this.senderPort = Serializer.bytesToInt(Arrays.copyOfRange(headerBytes, SENDER_PORT_START_INDEX, SENDER_PORT_END_INDEX));
-        this.destinationIP = Serializer.bytesToLong(Arrays.copyOfRange(headerBytes, DESTINATION_IP_START_INDEX, DESTINATION_IP_END_INDEX));
-        this.destinationPort = Serializer.bytesToInt(Arrays.copyOfRange(headerBytes, DESTINATION_PORT_START_INDEX, DESTINATION_PORT_END_INDEX));
-        this.checksum = Serializer.bytesToLong(Arrays.copyOfRange(headerBytes, CHECKSUM_START_INDEX, CHECKSUM_END_INDEX));
+        this.ttl = Serializer.bytesToByte(Arrays.copyOfRange(headerBytes, TTL_START_INDEX, TTL_END_INDEX));
+        this.size = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, SIZE_START_INDEX, SIZE_END_INDEX));
+        this.senderIP = Serializer.intBytesToLong(Arrays.copyOfRange(headerBytes, SENDER_IP_START_INDEX, SENDER_IP_END_INDEX));
+        this.destinationIP = Serializer.intBytesToLong(Arrays.copyOfRange(headerBytes, DESTINATION_IP_START_INDEX, DESTINATION_IP_END_INDEX));
+        this.senderPort = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, SENDER_PORT_START_INDEX, SENDER_PORT_END_INDEX));
+        this.destinationPort = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, DESTINATION_PORT_START_INDEX, DESTINATION_PORT_END_INDEX));
+        this.checksum = Serializer.bytesToInt(Arrays.copyOfRange(headerBytes, CHECKSUM_START_INDEX, CHECKSUM_END_INDEX));
     }
 
-    public Header(MessageType msgType, short ttl, int size, int senderIP, int senderPort, long destinationIP, int destinationPort, long checksum) {
+    public Header(MessageType msgType, short ttl, int size, long senderIP, long destinationIP, int senderPort, int destinationPort, long checksum) {
         this.msgType = msgType;
         this.ttl = ttl;
         this.size = size;
         this.senderIP = senderIP;
-        this.senderPort = senderPort;
         this.destinationIP = destinationIP;
+        this.senderPort = senderPort;
         this.destinationPort = destinationPort;
         this.checksum = checksum;
     }
@@ -101,6 +106,7 @@ public class Header implements IMessageHeader {
         return headerBytes.length == HEADER_SIZE;
     }
 
+    @JsonIgnore
     public int getHeaderSize() {
         return HEADER_SIZE;
     }

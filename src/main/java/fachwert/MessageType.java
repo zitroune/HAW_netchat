@@ -1,5 +1,7 @@
 package fachwert;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum MessageType {
     TEXT, ROUTING_INFORMATION, ACKNOWLEDGE, NOT_ACKNOWLEDGE, UNKNOWN;
 
@@ -25,11 +27,22 @@ public enum MessageType {
 
     public static MessageType fromByte(byte b) {
         return switch (b) {
-            case 1 -> TEXT;
-            case 2 -> ROUTING_INFORMATION;
-            case 3 -> ACKNOWLEDGE;
-            case 4 -> NOT_ACKNOWLEDGE;
+            case 0 -> TEXT;
+            case 1 -> ROUTING_INFORMATION;
+            case 2 -> ACKNOWLEDGE;
+            case 3 -> NOT_ACKNOWLEDGE;
             default -> UNKNOWN;
+        };
+    }
+
+    @JsonValue
+    public byte toByte() {
+        return switch (this) {
+            case TEXT -> 0;
+            case ROUTING_INFORMATION -> 1;
+            case ACKNOWLEDGE -> 2;
+            case NOT_ACKNOWLEDGE -> 3;
+            case UNKNOWN -> 4;
         };
     }
 }
