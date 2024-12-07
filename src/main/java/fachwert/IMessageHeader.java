@@ -1,6 +1,7 @@
 package fachwert;
 
-public interface IMessageHeader {
-    String toJSONString();
+import service.JsonSerializable;
+
+public interface IMessageHeader extends JsonSerializable {
     int getHeaderSize();
 }

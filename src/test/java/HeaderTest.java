@@ -57,7 +57,7 @@ public class HeaderTest {
     }
 
     @Test
-    void testHeaderToString() throws JsonProcessingException {
+    void testHeaderToJSONString() throws JsonProcessingException {
         Header header = new Header(MessageType.TEXT, (short)16, 40, 3232235521L, 3232235522L, 9090, 9090, 0L);
         String headerJsonStr = header.toJSONString();
         ObjectMapper mapper = new ObjectMapper();
@@ -73,5 +73,34 @@ public class HeaderTest {
                 "    }"));
         String normalizedActual = mapper.writeValueAsString(mapper.readTree(headerJsonStr));
         assertEquals(normalizedExpected, normalizedActual);
+    }
+
+    @Test
+    void testJSONStringToHeader() throws JsonProcessingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonHeader = objectMapper.writeValueAsString(objectMapper.readTree("{\n" +
+                "        \"MSG_TYPE\" : 0,\n" +
+                "        \"TTL\" : 17,\n" +
+                "        \"SIZE\" : 40,\n" +
+                "        \"SENDER_IP\" : 3232235521,\n" +
+                "        \"DESTINATION_IP\" : 3232235522,\n" +
+                "        \"SENDER_PORT\" : 9090,\n" +
+                "        \"DESTINATION_PORT\" : 9090,\n" +
+                "        \"CHECKSUM\" : 0\n" +
+                "    }"));
+
+        try {
+            Header header = objectMapper.readValue(jsonHeader, Header.class);
+            assertEquals(header.getMsgType(), MessageType.TEXT);
+            assertEquals(header.getTtl(), (short) 17);
+            assertEquals(header.getSize(), 40);
+            assertEquals(header.getSenderIP(), 3232235521L);
+            assertEquals(header.getDestinationIP(), 3232235522L);
+            assertEquals(header.getSenderPort(), 9090);
+            assertEquals(header.getDestinationPort(), 9090);
+            assertEquals(header.getChecksum(), 0L);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

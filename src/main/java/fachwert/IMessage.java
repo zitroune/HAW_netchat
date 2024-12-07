@@ -1,6 +1,7 @@
 package fachwert;
 
-public interface IMessage {
-    String toJSONString();
+import service.JsonSerializable;
+
+public interface IMessage extends JsonSerializable {
     Long getID();
 }

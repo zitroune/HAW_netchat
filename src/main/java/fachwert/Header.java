@@ -75,6 +75,9 @@ public class Header implements IMessageHeader {
     @JsonProperty("CHECKSUM")
     private long checksum;//TODO Calculate checksum
 
+    public Header(){
+        this(MessageType.UNKNOWN, (short) 0, 0, 0L, 0L, 0, 0, 0L);
+    }
 
     public Header(byte[] headerBytes) {
         if(!checkHeaderSize(headerBytes)) {
@@ -109,19 +112,5 @@ public class Header implements IMessageHeader {
     @JsonIgnore
     public int getHeaderSize() {
         return HEADER_SIZE;
-    }
-
-    /**
-     * Returns Message Header as JSON-String
-     */
-    @Override
-    public String toJSONString() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            System.err.println("Failed to serialize header to JSON: " + e.getMessage());
-            return null;
-        }
     }
 }
