@@ -22,6 +22,7 @@ dependencies {
     //implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.core:jackson-databind") // Für JSON-Serialisierung
     implementation("org.jline:jline:3.21.0")
+    implementation("io.projectreactor:reactor-core:3.5.8")
 }
 
 tasks.test {

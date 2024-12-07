@@ -1,37 +1,41 @@
 package werkzeug;
 
-import material.IUser;
-
-import java.util.ArrayList;
-import java.util.List;
+import fachwert.RoutingUpdateEvent;
+import fachwert.UserInputEvent;
+import fachwert.UserOutputEvent;
 
 public class UserInputHandler implements IUserInputHandler {
-    private final List<IObserver<String>> observers = new ArrayList<>();
-    private final List<IUser> users = new ArrayList<>();
-    private final IMessageHandler messageHandler;
+    private final Dispatcher dispatcher;
 
-    public UserInputHandler(IMessageHandler messageHandler) {
-        this.messageHandler = messageHandler;
+    public UserInputHandler(Dispatcher dispatcher) {
+        this.dispatcher = dispatcher;
+
+        // Der UserInputHandler interessiert sich z.B. für SystemEvents
+        dispatcher.getEvents()
+                .ofType(RoutingUpdateEvent.class)
+                .subscribe(this::handleRoutingEvent);
+
+        dispatcher.getEvents()
+                .ofType(UserInputEvent.class)
+                .subscribe(this::handleUserInputEvent);
+
+        dispatcher.getEvents()
+                .ofType(UserOutputEvent.class)
+                .subscribe(this::handleUserOutputEvent);    }
+
+
+    private void handleUserOutputEvent(UserOutputEvent outEvent) {
+        // ...
     }
 
-    @Override
-    public void addObserver(IObserver<String> observer) {
-        observers.add(observer);
+    private void handleUserInputEvent(UserInputEvent inEvent) {
+
+
+        //dispatcher.publish(new SystemEvent("Verarbeitung abgeschlossen: " + inEvent.getInput());
     }
 
-    @Override
-    public void removeObserver(IObserver<String> observer) {
-        observers.remove(observer);
-    }
-
-    @Override
-    public void notifyObservers(String data) {
-        for (IObserver<String> observer : observers) {
-            observer.update(data);
-        }
-    }
-    @Override
-    public void update(String data) {
+    private void handleRoutingEvent(RoutingUpdateEvent routeEvent) {
+        // ...
     }
 
     // TODO hier stattdessen notify an die jeweils Interessierten der Nachricht
@@ -39,33 +43,23 @@ public class UserInputHandler implements IUserInputHandler {
     public void handleInput(String data) {
         // Verarbeitung der Benutzereingaben
         if (data.startsWith("list")) {
-            notifyObservers("list");
+            //notifyObservers("list");
         } else if (data.startsWith("chat")) {
             String[] parts = data.split(" ");
             if (parts.length < 2) {
                 System.out.println("Ungültiger Befehl. Beispiel: chat <username>");
                 return;
             }
-            String username = parts[1];
-            IUser user = users.stream()
-                    .filter(u -> u.getUsername().equalsIgnoreCase(username))
-                    .findFirst()
-                    .orElse(null);
-            if (user == null) {
-                System.out.println("Benutzer nicht gefunden: " + username);
-            } else {
-                System.out.println("Nachricht eingeben:");
-            }
+//            String username = parts[1];
+//            IUser user = users.stream()
+//                    .filter(u -> u.getUsername().equalsIgnoreCase(username))
+//                    .findFirst()
+//                    .orElse(null);
+//            if (user == null) {
+//                System.out.println("Benutzer nicht gefunden: " + username);
+//            } else {
+//                System.out.println("Nachricht eingeben:");
+//            }
         }
-    }
-
-    @Override
-    public List<IUser> getUsers() {
-        return users;
-    }
-
-    @Override
-    public void sendMessageToUser(IUser user, String message) {
-        messageHandler.receiveMessage(user, message);
     }
 }

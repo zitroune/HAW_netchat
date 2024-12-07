@@ -6,6 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import repository.RoutingTableRepository;
+import werkzeug.Dispatcher;
 import werkzeug.MessageHandler;
 import werkzeug.UserInputHandler;
 import werkzeug.UserInterface;
@@ -32,10 +33,10 @@ public class Main {
 //        repository.findAll().forEach(System.out::println);
 
         // Test UserInterface ObsSub
-
+        Dispatcher dispatcher = new Dispatcher();
         MessageHandler messageHandler = new MessageHandler();
-        UserInputHandler handler = new UserInputHandler(messageHandler);
-        UserInterface userInterface = new UserInterface(handler);
+        UserInputHandler userInputhandler = new UserInputHandler(dispatcher);
+        UserInterface userInterface = new UserInterface(dispatcher);
 
         // Benutzer hinzufügen
         handler.getUsers().add(new User("Alice"));
