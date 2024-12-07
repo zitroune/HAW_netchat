@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 import java.util.ArrayList;
@@ -18,10 +19,10 @@ public class Client implements IClient {
     @NonNull
     private SocketChannel channel;
     @NonNull
-    private InetAddress address;
+    private InetSocketAddress address;
     private List<IMessage> messagesSend;
 
-    public Client(SocketChannel channel, InetAddress address) {
+    public Client(SocketChannel channel, InetSocketAddress address) {
         this.channel = channel;
         this.address = address;
         this.messagesSend = new ArrayList<>();
