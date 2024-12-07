@@ -1,9 +1,13 @@
 package fachwert;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
+import org.w3c.dom.Text;
 
 import java.util.Arrays;
 
@@ -11,36 +15,46 @@ import java.util.Arrays;
 @Setter
 @EqualsAndHashCode
 @ToString
-abstract class Message implements IMessage {
+public class Message implements IMessage {
     private static Long messageCount = 1L;
+
+    @JsonIgnore
     private Long messageId;
 
     @JsonProperty("HEADER")
     private Header header;
 
     @JsonProperty("BODY")
-    private String payloadAsJson;
+    private IPayload payload;
 
+    @JsonCreator
     public Message() {
-
-    }
-
-    public Message(Header header, String payloadAsJson) {
-        this.header = header;
-        this.payloadAsJson = payloadAsJson;
         messageId = messageCount++;
     }
 
-    public Message(byte[] byteStream) {
-        if (byteStream.length < Header.HEADER_SIZE) {
-            throw new IllegalArgumentException("byte stream to short");
-        }
-
-        this.header = new Header(Arrays.copyOfRange(byteStream, 0, Header.HEADER_SIZE));
-        this.payloadAsJson = new String(Arrays.copyOfRange(byteStream, Header.HEADER_SIZE, byteStream.length));
+    public Message(Header header, IPayload payload) {
+        this.header = header;
+        this.payload = payload;
+        messageId = messageCount++;
     }
 
+    @JsonIgnore
     public Long getID() {
         return messageId;
     }
+
+     public static Message deserializeJson(String json) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+         JsonNode rootNode = mapper.readTree(json);
+
+         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
+        IPayload payload = switch (header.getMsgType()) {
+            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
+            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
+            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
+            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
+            default -> null;
+        };
+        return new Message(header, payload);
+     }
 }

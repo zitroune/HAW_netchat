@@ -103,4 +103,23 @@ public class HeaderTest {
             e.printStackTrace();
         }
     }
+
+    @Test
+    void testIMessageHeaderToJson() throws JsonProcessingException {
+        IMessageHeader header = new Header(MessageType.TEXT, (short)16, 40, 3232235521L, 3232235522L, 9090, 9090, 0L);
+        String headerJsonStr = header.toJSONString();
+        ObjectMapper mapper = new ObjectMapper();
+        String normalizedExpected = mapper.writeValueAsString(mapper.readTree("{\n" +
+                "        \"MSG_TYPE\" : 0,\n" +
+                "        \"TTL\" : 16,\n" +
+                "        \"SIZE\" : 40,\n" +
+                "        \"SENDER_IP\" : 3232235521,\n" +
+                "        \"DESTINATION_IP\" : 3232235522,\n" +
+                "        \"SENDER_PORT\" : 9090,\n" +
+                "        \"DESTINATION_PORT\" : 9090,\n" +
+                "        \"CHECKSUM\" : 0\n" +
+                "    }"));
+        String normalizedActual = mapper.writeValueAsString(mapper.readTree(headerJsonStr));
+        assertEquals(normalizedExpected, normalizedActual);
+    }
 }

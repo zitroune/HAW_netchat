@@ -9,9 +9,10 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class TextPayload implements IPayload {
+    @JsonProperty("TEXT")
+    private String text;
+
     @JsonProperty("MSG_ID")
     private Long messageId;
 
-    @JsonProperty("TEXT")
-    private String text;
 }
