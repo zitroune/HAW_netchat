@@ -1,17 +1,11 @@
 package main;
 
-import entity.Route;
-import material.User;
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.ApplicationContext;
-import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
 import werkzeug.MessageHandler;
-import werkzeug.UserInputHandler;
+import service.UserInterfaceService;
 import werkzeug.UserInterface;
 
-import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 @SpringBootApplication
@@ -34,8 +28,8 @@ public class Main {
 
         // Test UserInterface ObsSub
         Dispatcher dispatcher = new Dispatcher();
-        MessageHandler messageHandler = new MessageHandler();
-        UserInputHandler userInputhandler = new UserInputHandler(dispatcher);
+        MessageHandler messageHandler = new MessageHandler(dispatcher);
+        UserInterfaceService userInputhandler = new UserInterfaceService(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
 
 
