@@ -22,9 +22,7 @@ public class UserInterface implements IUserInterface {
     }
 
     private void handleOutputEventEvent(UserOutputEvent oe) {
-        System.out.println("UserInputHandler hat RoutingEvent erhalten: " + oe.getPayload());
-        // Reaktion z.B. ein UserOutputEvent publizieren:
-        displayMessage(oe.getPayload());
+        displayOutput(oe.getPayload());
     }
 
     @Override
@@ -51,8 +49,8 @@ public class UserInterface implements IUserInterface {
         }
     }
 
-    private void displayMessage(String message) {
-        System.out.println("Neue Nachricht: " + message);
+    private void displayOutput(String message) {
+        System.out.println(message);
     }
 
     private void displayUsers() {

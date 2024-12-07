@@ -38,9 +38,9 @@ public class Main {
         UserInputHandler userInputhandler = new UserInputHandler(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
 
+
         // Benutzer hinzufügen
-        handler.getUsers().add(new User("Alice"));
-        handler.getUsers().add(new User("Bob"));
+
 
         // Benutzeroberfläche starten
         userInterface.start();
