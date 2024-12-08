@@ -1,6 +1,5 @@
 package service;
 
-import entity.Route;
 import fachwert.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,88 +8,66 @@ import werkzeug.InetAddressHelper;
 
 import java.net.InetAddress;
 import java.util.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 @Service
-public class UserInterfaceService implements IUserInterfaceService {
+public class UserService implements IUserService {
     private final Dispatcher dispatcher;
     private Map<InetAddress, String> userList;
     private String currentChat;
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
     @Autowired
-    public UserInterfaceService(Dispatcher dispatcher) {
+    public UserService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         currentChat = "";
 
-        scheduler.scheduleAtFixedRate(this::scheduleRequestUserListUpdateEvent, 0, 1, TimeUnit.SECONDS);
-
-
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
-                .ofType(UserListUpdateEvent.class)
-                .subscribe(this::handleRoutingEvent);
+                .ofType(ResponseUserListEvent.class)
+                .subscribe(this::handleUserListUpdateEvent);
 
         dispatcher.getEvents()
                 .ofType(UserInputEvent.class)
                 .subscribe(this::handleUserInputEvent);
 
         dispatcher.getEvents()
-                .ofType(MessageEvent.class)
-                .subscribe(this::handleMessageEvent);
+                .ofType(ReceiveAcknowledgeEvent.class)
+                .subscribe(this::handleReceiveAcknowledgeEvent);
+
+        dispatcher.getEvents()
+                .ofType(ReceiveNotAcknowledgeEvent.class)
+                .subscribe(this::handleReceiveNotAcknowledgeEvent);
+
+        dispatcher.getEvents()
+                .ofType(ReceiveTextEvent.class)
+                .subscribe(this::handleReceiveTextEvent);
     }
 
-    private void handleMessageEvent(MessageEvent msgEvent) {
-        Message msg = msgEvent.message();
-        switch (msg.getHeader().getMsgType()) {
-            case TEXT:
-                try {
-                    long senderIP = msg.getHeader().getSenderIP();
-                    InetAddress inetAddress = InetAddressHelper.longToInetAddress(senderIP);
-                    System.out.println("InetAddress: " + inetAddress.getHostAddress());
-                    if (userList.containsKey(inetAddress)) {
-                        String username = userList.get(inetAddress);
-                        dispatcher.publish(new UserOutputEvent("new message by " + username));
-
-                        TextPayload text = (TextPayload)msg.getPayload();
-
-                        dispatcher.publish(new UserOutputEvent(text.getText()));
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-                break;
-            case ROUTING_INFORMATION:
-                // ignore, should not be received here
-                break;
-            case ACKNOWLEDGE:
-
-                break;
-            case NOT_ACKNOWLEDGE:
-                break;
-            default:
-                dispatcher.publish(new UserOutputEvent("error: unknown message type received"));
-        };
-
+    private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
+        Message msg = receiveNotAcknowledgeEvent.nackMessage();
+        dispatcher.publish(new UserOutputEvent("message NACK for msgID " + msg.getMessageId()));
     }
 
+    private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
+        Message msg = receiveAcknowledgeEvent.ackMessage();
+        dispatcher.publish(new UserOutputEvent("message ACK for msgID " + msg.getMessageId()));
+    }
 
-    // frage jede Sekunde nach der aktuellen UserList
-    private void scheduleRequestUserListUpdateEvent() {
+    private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
+        Message msg = msgEvent.txtMessage();
         try {
-            dispatcher.publish(new RequestUserListUpdateEvent());
-        } catch (Exception ex) {
-            ex.printStackTrace(); // Fehlerprotokollierung
+            long senderIP = msg.getHeader().getSenderIP();
+            InetAddress inetAddress = InetAddressHelper.longToInetAddress(senderIP);
+            if (userList.containsKey(inetAddress)) {
+                String username = userList.get(inetAddress);
+                dispatcher.publish(new UserOutputEvent("new message by " + username));
+
+                TextPayload text = (TextPayload)msg.getPayload();
+
+                dispatcher.publish(new UserOutputEvent(text.getText()));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-    }
-
-    private void handleAcknowledgePayload(AcknowledgePayload ackEvent) {
-        dispatcher.publish(new UserOutputEvent("message sent"));
-    }
-
-    private void handleNotAcknowledgePayload(NotAcknowledgePayload nackEvent) {
-        dispatcher.publish(new UserOutputEvent("error: unable to deliver message"));
     }
 
     private void handleUserInputEvent(UserInputEvent inEvent) {
@@ -181,7 +158,7 @@ public class UserInterfaceService implements IUserInterfaceService {
                 for (Map.Entry<InetAddress, String> entry : userList.entrySet()) {
                     if (entry.getValue().equals(currentChat)) {
                         userAddress = entry.getKey();
-                        dispatcher.publish(new RequestSendTextEvent(userAddress, inEvent.output()));
+                        dispatcher.publish(new SendTextEvent(userAddress, inEvent.output()));
                         break;
                     }
                 }
@@ -192,13 +169,22 @@ public class UserInterfaceService implements IUserInterfaceService {
         }
     }
 
-    private void handleRoutingEvent(UserListUpdateEvent routeEvent) {
-        Map<InetAddress, List<Route>> newTable = routeEvent.routingTable();
+    private void handleUserListUpdateEvent(ResponseUserListEvent listEvent) {
+        List<InetAddress> users = listEvent.users();
         Map<InetAddress, String> newUserList = new HashMap<>();
-
-        for (InetAddress newAddress : newTable.keySet()) {
-            newUserList.put(newAddress, userList.getOrDefault(newAddress, ""));
+        for (InetAddress address : users) {
+            if (userList.containsKey(address)) {
+                newUserList.put(address, userList.getOrDefault(address, ""));
+            }
         }
+
         userList = newUserList;
+        StringBuilder userListString = new StringBuilder();
+        userListString.append("---User List: \n");
+        for (InetAddress user : userList.keySet()) {
+            userListString.append(user.getHostAddress()).append(userList.get(user)).append("\n");
+        }
+        userListString.append("---End of User List \n");
+        dispatcher.publish(new UserOutputEvent(userListString.toString()));
     }
 }

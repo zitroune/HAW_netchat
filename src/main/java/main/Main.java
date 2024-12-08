@@ -1,12 +1,17 @@
 package main;
 
+import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import service.ClientService;
+import org.springframework.context.ApplicationContext;
+import repository.RoutingTableRepository;
+import service.RoutingService;
 import werkzeug.Dispatcher;
-import werkzeug.InputMessageHandler;
-import service.UserInterfaceService;
+import service.ReceivingService;
+import service.UserService;
 import werkzeug.UserInterface;
+import entity.Route;
 
+import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 @SpringBootApplication
@@ -29,11 +34,20 @@ public class Main {
 
         // Test UserInterface ObsSub
         Dispatcher dispatcher = new Dispatcher();
-        InputMessageHandler messageHandler = new InputMessageHandler(dispatcher, 1921680254);
-        UserInterfaceService userInputhandler = new UserInterfaceService(dispatcher);
-        UserInterface userInterface = new UserInterface(dispatcher);
-        ClientService clientService = new ClientService(dispatcher);
 
+        ApplicationContext context = SpringApplication.run(Main.class, args);
+        RoutingTableRepository repository = context.getBean(RoutingTableRepository.class);
+
+        RoutingService routingService = new RoutingService(dispatcher, repository);
+        ReceivingService receivingService = new ReceivingService(dispatcher);
+        UserService userService = new UserService(dispatcher);
+        UserInterface userInterface = new UserInterface(dispatcher);
+
+        // Beispiel: Einen Eintrag in die Datenbank schreiben
+        InetAddress destination = InetAddress.getByName("192.168.0.1");
+        InetAddress gateway = InetAddress.getByName("192.168.0.254");
+        Route route = new Route(destination, 24, gateway, 2);
+        repository.save(route);
 
         // Benutzeroberfläche starten
         userInterface.start();
