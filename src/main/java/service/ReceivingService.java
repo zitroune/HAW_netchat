@@ -20,9 +20,9 @@ public class ReceivingService implements IReceivingService {
         if (message.getHeader().getDestinationIP() == IpProvider.getIpAddress()) {
             // Nachricht ist für uns
             switch (message.getHeader().getMsgType()) {
-                case TEXT -> dispatcher.publish(new ReceiveTextEvent((TextPayload) message.getPayload()));
-                case ACKNOWLEDGE -> dispatcher.publish(new ReceiveAcknowledgeEvent((AcknowledgePayload) message.getPayload()));
-                case NOT_ACKNOWLEDGE -> dispatcher.publish(new ReceiveNotAcknowledgeEvent((NotAcknowledgePayload) message.getPayload()));
+                case TEXT -> dispatcher.publish(new ReceiveTextEvent(message));
+                case ACKNOWLEDGE -> dispatcher.publish(new ReceiveAcknowledgeEvent(message));
+                case NOT_ACKNOWLEDGE -> dispatcher.publish(new ReceiveNotAcknowledgeEvent(message));
                 case ROUTING_INFORMATION -> dispatcher.publish(new RoutingInformationEvent((RoutingInformationPayload) message.getPayload()));
             }
         } else {
