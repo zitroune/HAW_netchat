@@ -3,8 +3,10 @@ package service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import entity.Route;
-import fachwert.RoutingInformationEvent;
-import fachwert.UserListUpdateEvent;
+import fachwert.RequestRoutingUpdateEvent;
+import fachwert.RoutingInformationPayload;
+import fachwert.RoutingUpdateEvent;
+import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,16 +14,13 @@ import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
 
 import java.net.InetAddress;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.Set;
 
 @Service
 public class RoutingService implements IRoutingService  {
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
@@ -30,28 +29,49 @@ public class RoutingService implements IRoutingService  {
     public RoutingService(Dispatcher dispatcher, RoutingTableRepository routingTableRepository) {
         this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
-        scheduler.scheduleAtFixedRate(this::publishEvent, 0, 1, TimeUnit.SECONDS);
 
-        // Der RoutingService interessiert sich für RoutingInformationEvent
+        // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
-                .ofType(RoutingInformationEvent.class)
+                .ofType(RoutingInformationPayload.class)
                 .subscribe(this::handleRoutingInformationPayload);
+
+        dispatcher.getEvents()
+                .ofType(RequestRoutingUpdateEvent.class)
+                .subscribe(this::handleRequestRoutingUpdateEvent);
     }
 
-    // TODO impementiere auslesen aus header und payload
-    private void handleRoutingInformationPayload(RoutingInformationEvent routingInformation) {
-    }
+    @Transactional
+    protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
+        Set<InetAddress> gateways = new HashSet<>(routingTableRepository.findDistinctGateways());
 
-
-    // Publishe jede Sekunde die aktuelle Routing Table
-    private void publishEvent() {
-        try {
-            // Verschicke ein Event
-            //System.out.println("UserListUpdateEvent published");
-            dispatcher.publish(new UserListUpdateEvent(getTableData()));
-        } catch (Exception ex) {
-            ex.printStackTrace(); // Fehlerprotokollierung
+        if (gateways.isEmpty()) {
+            throw new IllegalArgumentException("Gateways in RoutingTable cannot be empty");
         }
+        dispatcher.publish(new RoutingUpdateEvent(gateways)); // Send back Set of direct Neighbours
+    }
+
+    // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
+    @Transactional
+    protected void handleRoutingInformationPayload(RoutingInformationPayload routingInformation) {
+        List<Route> newRoutes = routingInformation.getRoutingTable();
+
+        if (newRoutes.isEmpty()) {
+            throw new IllegalArgumentException("Routing information payload cannot be empty");
+        }
+
+        InetAddress gateway = newRoutes.getFirst().getGateway();
+        boolean allMatchGateway = newRoutes.stream().allMatch(route -> route.getGateway().equals(gateway));
+        if (!allMatchGateway) {
+            throw new IllegalArgumentException("All routes must have the same gateway");
+        }
+
+        //List<Route> oldRoutes = routingTableRepository.findByGateway(gateway);
+        //routingTableRepository.deleteAll(oldRoutes); // alle alten Routen des Gateways löschen
+        routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
+
+        routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
+
+        // TODO Optimiere nach schnellster Route
     }
 
     @Override

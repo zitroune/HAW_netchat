@@ -7,9 +7,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
-import org.w3c.dom.Text;
-
-import java.util.Arrays;
 
 @Getter
 @Setter
@@ -49,10 +46,10 @@ public class Message implements IMessage {
 
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
-            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextEvent.class);
-            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationEvent.class);
-            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgeEvent.class);
-            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgeEvent.class);
+            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
+            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
+            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
+            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
             default -> null;
         };
         return new Message(header, payload);

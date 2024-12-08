@@ -1,12 +1,4 @@
 package fachwert;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Data
-@NoArgsConstructor
-public class AcknowledgeEvent implements IEvent, IPayload {
-    @JsonProperty("MSG_ID")
-    private Long messageId;
+public record AcknowledgeEvent(AcknowledgePayload ackPayload) implements IEvent {
 }

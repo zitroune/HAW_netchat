@@ -1,8 +1,9 @@
 package main;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import service.ClientService;
 import werkzeug.Dispatcher;
-import werkzeug.MessageHandler;
+import werkzeug.InputMessageHandler;
 import service.UserInterfaceService;
 import werkzeug.UserInterface;
 
@@ -28,12 +29,10 @@ public class Main {
 
         // Test UserInterface ObsSub
         Dispatcher dispatcher = new Dispatcher();
-        MessageHandler messageHandler = new MessageHandler(dispatcher);
+        InputMessageHandler messageHandler = new InputMessageHandler(dispatcher, 1921680254);
         UserInterfaceService userInputhandler = new UserInterfaceService(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
-
-
-        // Benutzer hinzufügen
+        ClientService clientService = new ClientService(dispatcher);
 
 
         // Benutzeroberfläche starten

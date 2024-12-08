@@ -53,7 +53,7 @@ public class UserInterfaceService implements IUserInterfaceService {
                         String username = userList.get(inetAddress);
                         dispatcher.publish(new UserOutputEvent("new message by " + username));
 
-                        TextEvent text = (TextEvent)msg.getPayload();
+                        TextPayload text = (TextPayload)msg.getPayload();
 
                         dispatcher.publish(new UserOutputEvent(text.getText()));
                     }
@@ -85,11 +85,11 @@ public class UserInterfaceService implements IUserInterfaceService {
         }
     }
 
-    private void handleAcknowledgePayload(AcknowledgeEvent ackEvent) {
+    private void handleAcknowledgePayload(AcknowledgePayload ackEvent) {
         dispatcher.publish(new UserOutputEvent("message sent"));
     }
 
-    private void handleNotAcknowledgePayload(NotAcknowledgeEvent nackEvent) {
+    private void handleNotAcknowledgePayload(NotAcknowledgePayload nackEvent) {
         dispatcher.publish(new UserOutputEvent("error: unable to deliver message"));
     }
 
