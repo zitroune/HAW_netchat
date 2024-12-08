@@ -7,7 +7,9 @@ import fachwert.*;
 import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import reactor.core.scheduler.Schedulers;
 import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -17,6 +19,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class RoutingService implements IRoutingService  {
@@ -41,8 +44,8 @@ public class RoutingService implements IRoutingService  {
 
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
-                .ofType(RoutingInformationPayload.class)
-                .subscribe(this::handleRoutingInformationPayload);
+                .ofType(RoutingInformationEvent.class)
+                .subscribe(this::handleRoutingInformationEvent);
 
         dispatcher.getEvents()
                 .ofType(RequestRoutingUpdateEvent.class)
@@ -53,13 +56,12 @@ public class RoutingService implements IRoutingService  {
                 .subscribe(this::handleRequestUserListEvent);
     }
 
-    @Transactional
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
         List<InetAddress> users = routingTableRepository.findDistinctDestinations();
+        //System.out.println("UserListConversion: " + users.toString());
         dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
     }
 
-    @Transactional
     protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
         List<InetAddress> neighbours = routingTableRepository.findDistinctGateways();
         List<Route> routingTable = getAllRoutes();
@@ -68,9 +70,9 @@ public class RoutingService implements IRoutingService  {
     }
 
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
-    @Transactional
-    protected void handleRoutingInformationPayload(RoutingInformationPayload routingInformation) {
-        List<Route> newRoutes = routingInformation.getRoutingTable();
+    protected void handleRoutingInformationEvent(RoutingInformationEvent routingInformation) {
+        //System.out.println("received RoutingInformationPayload");
+        List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
         if (newRoutes.isEmpty()) {
             throw new IllegalArgumentException("Routing information payload cannot be empty");

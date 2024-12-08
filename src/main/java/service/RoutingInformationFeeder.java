@@ -43,7 +43,7 @@ public class RoutingInformationFeeder {
             header = new Header(MessageType.ROUTING_INFORMATION, (short) 16, 16, ownIP, destinationIP, ChecksumHelper.computeChecksum("ROUTING_INFORMATION"));
             payload = new RoutingInformationPayload();
             payload.setRoutingTable(routingTable);
-            message = MessageFactory.createMessage(header, payload);
+            message = new Message(header, payload);
             messageJson = message.toJSONString();
 
             dispatcher.publish(new SendRoutingInformationEvent(messageJson)); // Send back Set of direct Neighbours

@@ -19,11 +19,12 @@ public class UserService implements IUserService {
     public UserService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         currentChat = "";
+        this.userList = new HashMap<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
                 .ofType(ResponseUserListEvent.class)
-                .subscribe(this::handleUserListUpdateEvent);
+                .subscribe(this::handleResponseUserListEvent);
 
         dispatcher.getEvents()
                 .ofType(UserInputEvent.class)
@@ -71,9 +72,10 @@ public class UserService implements IUserService {
     }
 
     private void handleUserInputEvent(UserInputEvent inEvent) {
+        //System.out.println("received UserInputEvent");
 
         // Wir wollen einen chat verlassen
-        if (inEvent.output().startsWith("/exit")) {
+        if (inEvent.output().equals("exit")) {
             if (Objects.equals(currentChat, "")) {
                 dispatcher.publish(new UserOutputEvent("currently no chat open"));
 
@@ -81,23 +83,12 @@ public class UserService implements IUserService {
                 dispatcher.publish(new UserOutputEvent("exit chat with: " + currentChat));
                 currentChat = "";
             }
-        }
-
-        // Wir wollen die user liste anzeigen lassen
-        if (inEvent.output().startsWith("/list")) {
-            String printList = "available users: " + "\n";
-
-            for (InetAddress address : userList.keySet()) {
-                printList = address.toString() + " " + userList.get(address) + "\n";
-            }
-            dispatcher.publish(new UserOutputEvent(printList));
-        }
-
-        // Wir wollen in einen neuen Chat gehen
-        if (inEvent.output().startsWith("/chat")) {
+        } else if (inEvent.output().equals("list")) {
+            dispatcher.publish(new RequestUserListEvent());
+        } else if (inEvent.output().startsWith("chat")) {
             String[] parts = inEvent.output().split(" ");
             if (parts.length < 2) {
-                dispatcher.publish(new UserOutputEvent("unknown prompt; example: /chat <username>"));
+                dispatcher.publish(new UserOutputEvent("unknown prompt; example: chat <username>"));
                 return;
             }
             String username = parts[1];
@@ -109,9 +100,7 @@ public class UserService implements IUserService {
             } else {
                 dispatcher.publish(new UserOutputEvent("user not found: " + username));
             }
-        }
-
-        if (inEvent.output().startsWith("/name")) {
+        } else if (inEvent.output().startsWith("name")) {
             String[] parts = inEvent.output().split(" ");
             if (parts.length < 3) {
                 dispatcher.publish(new UserOutputEvent("unknown prompt; example: " +
@@ -144,47 +133,45 @@ public class UserService implements IUserService {
             } catch (java.net.UnknownHostException e) {
                 dispatcher.publish(new UserOutputEvent("error: not a valid IPv4 address: " + parts[1]));
             }
-        }
-
-        // TODO Connection Request with new IP
-        if (inEvent.output().startsWith("/connect")) {
+        } else if (inEvent.output().startsWith("connect")) {
             dispatcher.publish(new UserOutputEvent("not yet implemented"));
         }
 
         // Wir sind im Chat und wollen eine Nachricht senden
-        if (!Objects.equals(currentChat, "")) {
-            if (userList.containsValue(currentChat)) {
-                InetAddress userAddress;
-                for (Map.Entry<InetAddress, String> entry : userList.entrySet()) {
-                    if (entry.getValue().equals(currentChat)) {
-                        userAddress = entry.getKey();
-                        dispatcher.publish(new SendTextEvent(userAddress, inEvent.output()));
-                        break;
-                    }
-                }
-            } else {
-                dispatcher.publish(new UserOutputEvent("user is offline: " + currentChat));
-                currentChat = "";
-            }
-        }
+//        if (!Objects.equals(currentChat, "")) {
+//            if (userList.containsValue(currentChat)) {
+//                InetAddress userAddress;
+//                for (Map.Entry<InetAddress, String> entry : userList.entrySet()) {
+//                    if (entry.getValue().equals(currentChat)) {
+//                        userAddress = entry.getKey();
+//                        dispatcher.publish(new SendTextEvent(userAddress, inEvent.output()));
+//                        break;
+//                    }
+//                }
+//            } else {
+//                dispatcher.publish(new UserOutputEvent("user is offline: " + currentChat));
+//                currentChat = "";
+//            }
+//        }
     }
 
-    private void handleUserListUpdateEvent(ResponseUserListEvent listEvent) {
+    private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
         List<InetAddress> users = listEvent.users();
+        //System.out.println("Received UserList " + users.toString());
         Map<InetAddress, String> newUserList = new HashMap<>();
+
         for (InetAddress address : users) {
-            if (userList.containsKey(address)) {
-                newUserList.put(address, userList.getOrDefault(address, ""));
-            }
+            newUserList.put(address, userList.getOrDefault(address, ""));
         }
 
         userList = newUserList;
+        //System.out.println("Converted UserList" + userList.keySet().toString());
         StringBuilder userListString = new StringBuilder();
         userListString.append("---User List: \n");
         for (InetAddress user : userList.keySet()) {
-            userListString.append(user.getHostAddress()).append(userList.get(user)).append("\n");
+            userListString.append(user.getHostAddress()).append(" ").append(userList.get(user)).append("\n");
         }
-        userListString.append("---End of User List \n");
+        userListString.append("---End of User List");
         dispatcher.publish(new UserOutputEvent(userListString.toString()));
     }
 }

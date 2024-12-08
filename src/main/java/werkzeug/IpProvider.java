@@ -1,5 +1,6 @@
 package werkzeug;
 
+import com.fasterxml.jackson.databind.ser.std.InetAddressSerializer;
 import lombok.Setter;
 
 import java.net.InetAddress;
@@ -28,8 +29,13 @@ public class IpProvider {
      */
     public static long getIpAddress() {
         if (ipAddress == 0) {
-            throw new IllegalStateException("IP-Adresse wurde noch nicht initialisiert.");
+            ipAddress = getLoopbackAddress();
+            System.out.println("IP-Adresse wurde nicht initialisiert, nutze Loopback");
         }
         return ipAddress;
+    }
+
+    public static long getLoopbackAddress() {
+        return 2130706433;
     }
 }
