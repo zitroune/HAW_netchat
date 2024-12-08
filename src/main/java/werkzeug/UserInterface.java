@@ -22,7 +22,7 @@ public class UserInterface implements IUserInterface {
     }
 
     private void handleOutputEventEvent(UserOutputEvent oe) {
-        displayOutput(oe.getPayload());
+        displayOutput(oe.output());
     }
 
     @Override

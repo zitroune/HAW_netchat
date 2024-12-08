@@ -1,0 +1,60 @@
+package fachwert;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.*;
+import org.w3c.dom.Text;
+
+import java.util.Arrays;
+
+@Getter
+@Setter
+@EqualsAndHashCode
+@ToString
+public class Message implements IMessage {
+    private static Long messageCount = 1L;
+
+    @JsonIgnore
+    private Long messageId;
+
+    @JsonProperty("HEADER")
+    private Header header;
+
+    @JsonProperty("BODY")
+    private IPayload payload;
+
+    @JsonCreator
+    public Message() {
+        messageId = messageCount++;
+    }
+
+    public Message(Header header, IPayload payload) {
+        this.header = header;
+        this.payload = payload;
+        messageId = messageCount++;
+    }
+
+    @JsonIgnore
+    public Long getID() {
+        return messageId;
+    }
+
+    public static Message deserializeJson(String json) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode rootNode = mapper.readTree(json);
+
+        Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
+        IPayload payload = switch (header.getMsgType()) {
+            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextEvent.class);
+            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationEvent.class);
+            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgeEvent.class);
+            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgeEvent.class);
+            default -> null;
+        };
+        return new Message(header, payload);
+    }
+}

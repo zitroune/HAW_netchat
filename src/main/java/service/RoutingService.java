@@ -2,11 +2,9 @@ package service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ser.std.InetAddressSerializer;
 import entity.Route;
-import fachwert.ROUTING_INFORMATION;
-import fachwert.RoutingUpdateEvent;
-import fachwert.UserOutputEvent;
+import fachwert.RoutingInformationEvent;
+import fachwert.UserListUpdateEvent;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,11 +12,8 @@ import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
 
 import java.net.InetAddress;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.springframework.stereotype.Service;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -37,14 +32,14 @@ public class RoutingService implements IRoutingService  {
         this.routingTableRepository = routingTableRepository;
         scheduler.scheduleAtFixedRate(this::publishEvent, 0, 1, TimeUnit.SECONDS);
 
-        // Der RoutingService interessiert sich für ROUTING_INFORMATION
+        // Der RoutingService interessiert sich für RoutingInformationEvent
         dispatcher.getEvents()
-                .ofType(ROUTING_INFORMATION.class)
-                .subscribe(this::handleROUTING_INFORMATION);
+                .ofType(RoutingInformationEvent.class)
+                .subscribe(this::handleRoutingInformationPayload);
     }
 
     // TODO impementiere auslesen aus header und payload
-    private void handleROUTING_INFORMATION(ROUTING_INFORMATION routingInformation) {
+    private void handleRoutingInformationPayload(RoutingInformationEvent routingInformation) {
     }
 
 
@@ -52,8 +47,8 @@ public class RoutingService implements IRoutingService  {
     private void publishEvent() {
         try {
             // Verschicke ein Event
-            //System.out.println("RoutingUpdateEvent published");
-            dispatcher.publish(new RoutingUpdateEvent(getTableData()));
+            //System.out.println("UserListUpdateEvent published");
+            dispatcher.publish(new UserListUpdateEvent(getTableData()));
         } catch (Exception ex) {
             ex.printStackTrace(); // Fehlerprotokollierung
         }
