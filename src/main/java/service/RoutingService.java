@@ -3,35 +3,69 @@ package service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import entity.Route;
+import fachwert.RoutingInformationEvent;
+import fachwert.UserListUpdateEvent;
 import lombok.NonNull;
-import repository.RoutingTableRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import repository.RoutingTableRepository;
+import werkzeug.Dispatcher;
 
 import java.net.InetAddress;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 @Service
-public class RoutingService implements IRoutingService {
+public class RoutingService implements IRoutingService  {
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
 
     @Autowired
-    public RoutingService(RoutingTableRepository routingTableRepository) {
+    public RoutingService(Dispatcher dispatcher, RoutingTableRepository routingTableRepository) {
+        this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
+        scheduler.scheduleAtFixedRate(this::publishEvent, 0, 1, TimeUnit.SECONDS);
+
+        // Der RoutingService interessiert sich für RoutingInformationEvent
+        dispatcher.getEvents()
+                .ofType(RoutingInformationEvent.class)
+                .subscribe(this::handleRoutingInformationPayload);
     }
 
+    // TODO impementiere auslesen aus header und payload
+    private void handleRoutingInformationPayload(RoutingInformationEvent routingInformation) {
+    }
+
+
+    // Publishe jede Sekunde die aktuelle Routing Table
+    private void publishEvent() {
+        try {
+            // Verschicke ein Event
+            //System.out.println("UserListUpdateEvent published");
+            dispatcher.publish(new UserListUpdateEvent(getTableData()));
+        } catch (Exception ex) {
+            ex.printStackTrace(); // Fehlerprotokollierung
+        }
+    }
 
     @Override
     public Map<InetAddress, List<Route>> getTableData() {
         return Map.of();
     }
 
+    // TODO implement
     @Override
     public Route getFastestRouteToClient(InetAddress clientAddress) {
         return null;
     }
 
+    // TODO implement
     @Override
     public String toJSONString() throws JsonProcessingException {
         List<Route> routes = routingTableRepository.findAll();
@@ -39,6 +73,7 @@ public class RoutingService implements IRoutingService {
         return new ObjectMapper().writeValueAsString(routes);
     }
 
+    // change IRoutingService to real routing information input
     @Override
     public void update(@NonNull IRoutingService other, InetAddress srcGateway) {
         Map<InetAddress, List<Route>> otherRoutes = other.getTableData();
@@ -71,7 +106,7 @@ public class RoutingService implements IRoutingService {
 
         for (Route newRoute : newRoutes) {
             boolean routeExists = existingRoutes.stream()
-                    .anyMatch(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()));
+                .anyMatch(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()));
 
             if (!routeExists) {
                 // Neue Route hinzufügen
@@ -80,14 +115,14 @@ public class RoutingService implements IRoutingService {
             } else {
                 // Aktualisiere die bestehende Route, falls die Hop-Anzahl niedriger ist
                 existingRoutes.stream()
-                        .filter(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()))
-                        .findFirst()
-                        .ifPresent(existingRoute -> {
-                            if (newRoute.getHopCount() < existingRoute.getHopCount()) {
-                                existingRoute.setHopCount(newRoute.getHopCount());
-                                routingTableRepository.save(existingRoute);
-                            }
-                        });
+                    .filter(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()))
+                    .findFirst()
+                    .ifPresent(existingRoute -> {
+                        if (newRoute.getHopCount() < existingRoute.getHopCount()) {
+                            existingRoute.setHopCount(newRoute.getHopCount());
+                            routingTableRepository.save(existingRoute);
+                        }
+                    });
             }
         }
     }

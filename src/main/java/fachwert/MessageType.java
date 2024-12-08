@@ -14,7 +14,7 @@ public enum MessageType {
             case UNKNOWN -> "UNKNOWN";
         };
     }
-    
+
     public static MessageType fromString(String string) {
         return switch (string) {
             case "TEXT" -> TEXT;

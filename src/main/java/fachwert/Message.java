@@ -43,17 +43,18 @@ public class Message implements IMessage {
         return messageId;
     }
 
-     public static Message deserializeJson(String json) throws JsonProcessingException {
+    public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
+
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
-            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
-            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
-            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
-            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
+            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextEvent.class);
+            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationEvent.class);
+            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgeEvent.class);
+            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgeEvent.class);
             default -> null;
         };
         return new Message(header, payload);
-     }
+    }
 }
