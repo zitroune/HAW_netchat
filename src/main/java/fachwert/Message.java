@@ -45,9 +45,8 @@ public class Message implements IMessage {
 
      public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
-         JsonNode rootNode = mapper.readTree(json);
-
-         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
+        JsonNode rootNode = mapper.readTree(json);
+        Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
             case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
             case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);

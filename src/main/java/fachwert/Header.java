@@ -63,12 +63,12 @@ public class Header implements IMessageHeader {
     @Getter
     @Setter
     @JsonProperty("SENDER_PORT")
-    private int senderPort;
+    private int senderPort;//TODO delete Port
 
     @Getter
     @Setter
     @JsonProperty("DESTINATION_PORT")
-    private int destinationPort;
+    private int destinationPort;//TODO delete Port
 
     @Getter
     @Setter
