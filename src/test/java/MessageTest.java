@@ -66,7 +66,7 @@ public class MessageTest {
     @Test
     public void testGetPayloadValue() throws JsonProcessingException {
         IMessage message = Message.deserializeJson(textMessageJson);
-        TextPayload payload = (TextPayload) message.getPayload();
+        TextEvent payload = (TextEvent) message.getPayload();
         assertEquals("Hallo, dies ist eine Beispielnachricht.", payload.getText());
 
     }

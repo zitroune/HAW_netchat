@@ -1,7 +1,6 @@
 package service;
 
-import fachwert.AcceptableSelectedKeyEvent;
-import fachwert.SendMessageEvent;
+import fachwert.*;
 import werkzeug.Dispatcher;
 
 import java.io.IOException;
@@ -50,13 +49,13 @@ public class SelectorService implements Runnable {
     private void handleKey(SelectionKey key) {
         try {
             if (key.isAcceptable()) {
-                dispatcher.publish(new AcceptableSelectedKeyEvent(selector, key));
+                dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
             if (key.isReadable()) {
                 //TODO publish ReadableSelectedKeyEvent
             }
             if (key.isWritable()) {
-                //TODO publish WritableSelectedKeyEvent
+                dispatcher.publish(new WritableSelectedKeyEvent(key));
             }
         } catch (Exception e) {
             System.err.println("Error processing key: " + key + " - " + e.getMessage());
@@ -69,8 +68,8 @@ public class SelectorService implements Runnable {
             Set<SelectionKey> keys = selector.keys();
             for (SelectionKey key : keys) {
                 SocketChannel channel = (SocketChannel) key.channel();
-                InetSocketAddress remoteAddress = (InetSocketAddress) channel.getLocalAddress();
-                String hostAddress = remoteAddress.getAddress().getHostAddress();
+                InetSocketAddress channelLocalAddress = (InetSocketAddress) channel.getLocalAddress();
+                String hostAddress = channelLocalAddress.getAddress().getHostAddress();
                 String destAddress = event.address();
                 if(hostAddress.equals(destAddress)) {
                     key.interestOpsOr(SelectionKey.OP_WRITE);

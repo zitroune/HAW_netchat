@@ -1,16 +1,20 @@
 package main;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import service.ConnectionService;
+import service.SelectorService;
 import werkzeug.Dispatcher;
 import werkzeug.MessageHandler;
 import service.UserInterfaceService;
 import werkzeug.UserInterface;
 
+import java.io.IOException;
 import java.net.UnknownHostException;
+import java.nio.channels.Selector;
 
 @SpringBootApplication
 public class Main {
-    public static void main(String[] args) throws UnknownHostException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         // Starte den Spring-Kontext, um das Repository zu nutzen
 //        ApplicationContext context = SpringApplication.run(Main.class, args);
 //
@@ -28,6 +32,12 @@ public class Main {
 
         // Test UserInterface ObsSub
         Dispatcher dispatcher = new Dispatcher();
+        Selector selector = Selector.open();
+        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
+        selectorService.start();
+        selectorService.join();
+        /*
         MessageHandler messageHandler = new MessageHandler(dispatcher);
         UserInterfaceService userInputhandler = new UserInterfaceService(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
@@ -41,5 +51,7 @@ public class Main {
 
         // Spring-Kontext beenden
         //SpringApplication.exit(context);
+
+         */
     }
 }

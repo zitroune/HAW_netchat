@@ -13,15 +13,19 @@ import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 
 public class ConnectionService {
+    private final Selector selector;
     private final ServerSocketChannel serverSocketChannel;
     private final Dispatcher dispatcher;
 
 
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
+        this.selector = selector;
+
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"),8080));
         serverSocketChannel.configureBlocking(false);
         serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        System.out.println("Listening on port 8080");
 
         this.dispatcher = dispatcher;
 
@@ -36,13 +40,13 @@ public class ConnectionService {
     }
 
     private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
-        Selector selector = connectToNewUserEvent.selector();
-        InetSocketAddress userAddress = connectToNewUserEvent.address();
+        InetSocketAddress userAddress = connectToNewUserEvent.userAddress();
 
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             userSocketChannel.configureBlocking(false);
             userSocketChannel.register(selector, SelectionKey.OP_READ | SelectionKey.OP_WRITE );
+            selector.wakeup();
             logSocketInfo(userSocketChannel);
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
@@ -51,13 +55,13 @@ public class ConnectionService {
 
     private void handleSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
         SelectionKey key = acceptableSelectedKeyEvent.key();
-        Selector selector = acceptableSelectedKeyEvent.selector();
 
         if (key.isAcceptable()) {
             try {
                 SocketChannel socketChannel = serverSocketChannel.accept();
                 socketChannel.configureBlocking(false);
                 socketChannel.register(selector, SelectionKey.OP_READ);
+                selector.wakeup();
                 //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
                 logSocketInfo(socketChannel);
             } catch (IOException e) {
