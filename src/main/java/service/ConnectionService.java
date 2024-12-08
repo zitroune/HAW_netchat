@@ -22,7 +22,7 @@ public class ConnectionService {
         this.selector = selector;
 
         serverSocketChannel = ServerSocketChannel.open();
-        serverSocketChannel.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"),8080));
+        serverSocketChannel.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"),8081));
         serverSocketChannel.configureBlocking(false);
         serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
         System.out.println("Listening on port 8080");
