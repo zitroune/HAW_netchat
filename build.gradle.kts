@@ -23,6 +23,8 @@ dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind") // Für JSON-Serialisierung
     implementation("org.jline:jline:3.21.0")
     implementation("io.projectreactor:reactor-core:3.5.8")
+    testImplementation("org.mockito:mockito-core:4.8.0")
+    testImplementation ("org.junit.jupiter:junit-jupiter:5.10.0")
 }
 
 tasks.test {

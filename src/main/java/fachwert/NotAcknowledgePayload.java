@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class NotAcknowledgePayload implements IPayload {
+
     @JsonProperty("MSG_ID")
     private Long messageId;
 

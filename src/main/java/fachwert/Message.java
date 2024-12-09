@@ -7,6 +7,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
+import org.w3c.dom.Text;
+
+import java.util.Arrays;
 
 @Getter
 @Setter
@@ -40,10 +43,9 @@ public class Message implements IMessage {
         return messageId;
     }
 
-    public static Message deserializeJson(String json) throws JsonProcessingException {
+     public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
-
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
             case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
@@ -53,5 +55,5 @@ public class Message implements IMessage {
             default -> null;
         };
         return new Message(header, payload);
-    }
+     }
 }
