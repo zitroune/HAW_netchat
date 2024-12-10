@@ -39,7 +39,7 @@ public class Main {
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
-        dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
+        //dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
         selectorService.join();
         /*
         MessageHandler messageHandler = new MessageHandler(dispatcher);

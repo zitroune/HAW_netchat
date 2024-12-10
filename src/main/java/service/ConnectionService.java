@@ -21,10 +21,12 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8080);
         serverSocketChannel = ServerSocketChannel.open();
-        serverSocketChannel.bind(new InetSocketAddress("localhost",8080));
+        serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);
         serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        System.out.println("Server listening on address: " + serverSocketChannel.getLocalAddress());
         System.out.println("Listening on port 8080");
 
         this.dispatcher = dispatcher;
