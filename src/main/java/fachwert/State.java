@@ -1,0 +1,12 @@
+package fachwert;
+
+public enum State {
+    MAIN_MENU,
+    CONNECTING_TO_USER,
+    SHOWING_USER_LIST,
+    SETTING_YOUR_USER_NAME,
+    SENDING_MESSAGE,
+    SETTING_USER_NAME,
+    DISCONNECTING_FROM_USER,
+    EXITING
+}

@@ -3,6 +3,8 @@ package service;
 import fachwert.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import repository.RoutingTableRepository;
+import repository.UserRepository;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 
@@ -15,9 +17,14 @@ public class UserService implements IUserService {
     private Map<InetAddress, String> userList;
     private String currentChat;
 
+    private final UserRepository userRepository;
+
+    private State currentState = State.MAIN_MENU;
+
     @Autowired
-    public UserService(Dispatcher dispatcher) {
+    public UserService(Dispatcher dispatcher, UserRepository userRepository) {
         this.dispatcher = dispatcher;
+        this.userRepository = userRepository;
         currentChat = "";
         this.userList = new HashMap<>();
 
@@ -31,6 +38,10 @@ public class UserService implements IUserService {
                 .subscribe(this::handleUserInputEvent);
 
         dispatcher.getEvents()
+                .ofType(UserInputCancelEvent.class)
+                .subscribe(this::handleUserInputCancelEvent);
+
+        dispatcher.getEvents()
                 .ofType(ReceiveAcknowledgeEvent.class)
                 .subscribe(this::handleReceiveAcknowledgeEvent);
 
@@ -41,6 +52,9 @@ public class UserService implements IUserService {
         dispatcher.getEvents()
                 .ofType(ReceiveTextEvent.class)
                 .subscribe(this::handleReceiveTextEvent);
+    }
+
+    private void handleUserInputCancelEvent(UserInputCancelEvent userInputCancelEvent) {
     }
 
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
@@ -72,10 +86,41 @@ public class UserService implements IUserService {
     }
 
     private void handleUserInputEvent(UserInputEvent inEvent) {
-        //System.out.println("received UserInputEvent");
+        String input = inEvent.input();
+        switch (currentState) {
+            case MAIN_MENU:
+                handleMainMenuInput(input);
+                break;
+            case CONNECTING_TO_USER:
+                handleSettingNameInput(input);
+                break;
+            case SHOWING_USER_LIST:
+                handleShowUserListInput(input);
+                break;
+            case SETTING_YOUR_USER_NAME:
+                handleSettingYourUserNameInput(input);
+                break;
+            case SENDING_MESSAGE:
+                handleSendingMessageInput(input);
+                break;
+            case SETTING_USER_NAME:
+                handleSettingYourNameInput(input);
+                break;
+            case DISCONNECTING_FROM_USER:
+                handleDisconnectFromUserInput(input);
+                break;
+            case EXITING:
+                handleExitInput(input);
+                break;
+            default:
+                dispatcher.publish(new UserOutputEvent("Error: unknown state"));
+                break;
+        }
+
+        // TODO DELETE IF REFACTORED
 
         // Wir wollen einen chat verlassen
-        if (inEvent.output().equals("exit")) {
+        if (inEvent.input().equals("exit")) {
             if (Objects.equals(currentChat, "")) {
                 dispatcher.publish(new UserOutputEvent("currently no chat open"));
 
@@ -83,10 +128,10 @@ public class UserService implements IUserService {
                 dispatcher.publish(new UserOutputEvent("exit chat with: " + currentChat));
                 currentChat = "";
             }
-        } else if (inEvent.output().equals("list")) {
+        } else if (inEvent.input().equals("list")) {
             dispatcher.publish(new RequestUserListEvent());
-        } else if (inEvent.output().startsWith("chat")) {
-            String[] parts = inEvent.output().split(" ");
+        } else if (inEvent.input().startsWith("chat")) {
+            String[] parts = inEvent.input().split(" ");
             if (parts.length < 2) {
                 dispatcher.publish(new UserOutputEvent("unknown prompt; example: chat <username>"));
                 return;
@@ -100,8 +145,8 @@ public class UserService implements IUserService {
             } else {
                 dispatcher.publish(new UserOutputEvent("user not found: " + username));
             }
-        } else if (inEvent.output().startsWith("name")) {
-            String[] parts = inEvent.output().split(" ");
+        } else if (inEvent.input().startsWith("name")) {
+            String[] parts = inEvent.input().split(" ");
             if (parts.length < 3) {
                 dispatcher.publish(new UserOutputEvent("unknown prompt; example: " +
                         "/name <destination IPv4 address> <name>"));
@@ -133,7 +178,7 @@ public class UserService implements IUserService {
             } catch (java.net.UnknownHostException e) {
                 dispatcher.publish(new UserOutputEvent("error: not a valid IPv4 address: " + parts[1]));
             }
-        } else if (inEvent.output().startsWith("connect")) {
+        } else if (inEvent.input().startsWith("connect")) {
             dispatcher.publish(new UserOutputEvent("not yet implemented"));
         }
 
@@ -155,7 +200,92 @@ public class UserService implements IUserService {
 //        }
     }
 
+    private void handleShowUserListInput(String input) {
+
+        int index = Integer.parseInt(input);
+
+
+
+        switch (input) {
+            case "0":
+                dispatcher.publish(new UserOutputEvent("please enter [IPv4 address] [user name] to connect"));
+                dispatcher.publish(new UserOutputEvent("example: 192.168.141.7 user1"));
+                currentState = State.CONNECTING_TO_USER;
+                break;
+            case "1":
+                dispatcher.publish(new RequestUserListEvent());
+                currentState = State.SHOWING_USER_LIST;
+                break;
+            case "2":
+                dispatcher.publish(new UserOutputEvent("please enter your new [user name]: "));
+                currentState = State.SETTING_YOUR_USER_NAME;
+                break;
+            case "X":
+                dispatcher.publish(new UserOutputEvent("Beenden..."));
+                currentState = State.EXITING;
+                break;
+            default:
+                dispatcher.publish(new UserOutputEvent("Error: unknown Option"));
+                break;
+        }
+    }
+
+    private void handleExitInput(String input) {
+    }
+
+    private void handleDisconnectFromUserInput(String input) {
+    }
+
+    private void handleSettingYourNameInput(String input) {
+    }
+
+    private void handleSettingYourUserNameInput(String input) {
+    }
+
+    private void handleMainMenuInput(String input) {
+        switch (input) {
+            case "0":
+                dispatcher.publish(new UserOutputEvent("please enter [IPv4 address] [user name] to connect"));
+                dispatcher.publish(new UserOutputEvent("example: 192.168.141.7 user1"));
+                currentState = State.CONNECTING_TO_USER;
+                break;
+            case "1":
+                dispatcher.publish(new RequestUserListEvent());
+                currentState = State.SHOWING_USER_LIST;
+                break;
+            case "2":
+                dispatcher.publish(new UserOutputEvent("please enter your new [user name]: "));
+                currentState = State.SETTING_YOUR_USER_NAME;
+                break;
+            case "X":
+                dispatcher.publish(new UserOutputEvent("Beenden..."));
+                currentState = State.EXITING;
+                break;
+            default:
+                dispatcher.publish(new UserOutputEvent("Error: unknown Option"));
+                break;
+        }
+    }
+
+
+    private void handleSendingMessageInput(String input) {
+    }
+
+    private void handleConnectingToUserInput(String input) {
+    }
+
+    private void handleSettingNameInput(String input) {
+        dispatcher.publish(new UserOutputEvent("your user name is : " + input));
+        // Zurück zum Hauptmenü
+        currentState = State.MAIN_MENU;
+
+    }
+
+
     private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
+
+        // TODO auf REPOSITORY umschreiben
+
         List<InetAddress> users = listEvent.users();
         //System.out.println("Received UserList " + users.toString());
         Map<InetAddress, String> newUserList = new HashMap<>();
@@ -165,13 +295,18 @@ public class UserService implements IUserService {
         }
 
         userList = newUserList;
-        //System.out.println("Converted UserList" + userList.keySet().toString());
         StringBuilder userListString = new StringBuilder();
-        userListString.append("---User List: \n");
+        userListString.append("--- USER LIST\n");
+        int option = 0;
+        // TODO APPEND NEW MESSAGE
         for (InetAddress user : userList.keySet()) {
-            userListString.append(user.getHostAddress()).append(" ").append(userList.get(user)).append("\n");
+            userListString.append("[").append(option).append("]").
+                    append(user.getHostAddress()).
+                    append(" ").
+                    append(userList.get(user)).append("\n");
+            option++;
         }
-        userListString.append("---End of User List");
+        userListString.append("[X] back").append("\n").append("enter [?]");
         dispatcher.publish(new UserOutputEvent(userListString.toString()));
     }
 }
