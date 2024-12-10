@@ -29,6 +29,8 @@ public class RoutingInformationFeeder {
     }
 
     private void handleRoutingUpdateEventEvent(ResponseRoutingUpdateEvent responseRoutingUpdateEvent) {
+
+        // TODO USe Messag build
         List<InetAddress> neighbours = responseRoutingUpdateEvent.neighbours();
         List<Route> routingTable = responseRoutingUpdateEvent.routingTable();
         long destinationIP;

@@ -34,4 +34,13 @@ public class InetAddressHelper {
             throw new IllegalArgumentException("Nur IPv4-Adressen werden unterstützt.");
         }
     }
+
+    public static boolean InetEqualsLongAddress(InetAddress inetAddress, Long longAddress) {
+        byte[] bytes = inetAddress.getAddress(); // z.B. [ (byte)192, (byte)168, 0, 1 ]
+        long value = ((bytes[0] & 0xFFL) << 24) |
+                ((bytes[1] & 0xFFL) << 16) |
+                ((bytes[2] & 0xFFL) << 8)  |
+                (bytes[3] & 0xFFL);
+        return value == longAddress;
+    }
 }

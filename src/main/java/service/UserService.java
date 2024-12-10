@@ -1,9 +1,9 @@
 package service;
 
 import fachwert.*;
+import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import repository.RoutingTableRepository;
 import repository.UserRepository;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -16,6 +16,7 @@ public class UserService implements IUserService {
     private final Dispatcher dispatcher;
     private Map<InetAddress, String> userList;
     private String currentChat;
+    private List<User> users;
 
     private final UserRepository userRepository;
 
@@ -27,6 +28,7 @@ public class UserService implements IUserService {
         this.userRepository = userRepository;
         currentChat = "";
         this.userList = new HashMap<>();
+        this.users = new ArrayList<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
@@ -100,8 +102,8 @@ public class UserService implements IUserService {
             case SETTING_YOUR_USER_NAME:
                 handleSettingYourUserNameInput(input);
                 break;
-            case SENDING_MESSAGE:
-                handleSendingMessageInput(input);
+            case ENTER_CHAT:
+                handleEnterChatInput(input);
                 break;
             case SETTING_USER_NAME:
                 handleSettingYourNameInput(input);
@@ -268,7 +270,16 @@ public class UserService implements IUserService {
     }
 
 
-    private void handleSendingMessageInput(String input) {
+    private void handleEnterChatInput(String input) {
+        int index = Integer.parseInt(input);
+        String chatHistory = "";
+        for (User user : users) {
+            if (index==user.getIndex()) {
+                chatHistory = user.getChatHistory();
+                break;
+            }
+        }
+        dispatcher.publish(new UserOutputEvent(chatHistory));
     }
 
     private void handleConnectingToUserInput(String input) {

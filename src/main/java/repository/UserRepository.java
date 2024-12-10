@@ -12,8 +12,8 @@ import java.net.InetAddress;
 import java.util.List;
 
 /**
- * UserRepository, Database for User
- * Entities: User (Route)
+ * UserRepository, Database for material.User
+ * Entities: material.User (Route)
  * Primary Key: id (Long)
  **/
 @Repository
