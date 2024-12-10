@@ -3,25 +3,26 @@ package service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import entity.Route;
-import fachwert.RoutingInformationEvent;
-import fachwert.UserListUpdateEvent;
+import fachwert.*;
+import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import reactor.core.scheduler.Schedulers;
 import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
+import werkzeug.IpProvider;
 
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.List;
 import java.util.Map;
-
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class RoutingService implements IRoutingService  {
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
@@ -30,28 +31,66 @@ public class RoutingService implements IRoutingService  {
     public RoutingService(Dispatcher dispatcher, RoutingTableRepository routingTableRepository) {
         this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
-        scheduler.scheduleAtFixedRate(this::publishEvent, 0, 1, TimeUnit.SECONDS);
 
-        // Der RoutingService interessiert sich für RoutingInformationEvent
+        try {
+            // TODO own netMask?
+            InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+            Route ownRoute = new Route(address, 24, address, 0);
+            routingTableRepository.save(ownRoute);
+        } catch (UnknownHostException e) {
+            System.out.println("RoutingService: InetAddress konnte nicht generiert werden");
+            throw new RuntimeException(e);
+        }
+
+        // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
                 .ofType(RoutingInformationEvent.class)
-                .subscribe(this::handleRoutingInformationPayload);
+                .subscribe(this::handleRoutingInformationEvent);
+
+        dispatcher.getEvents()
+                .ofType(RequestRoutingUpdateEvent.class)
+                .subscribe(this::handleRequestRoutingUpdateEvent);
+
+        dispatcher.getEvents()
+                .ofType(RequestUserListEvent.class)
+                .subscribe(this::handleRequestUserListEvent);
     }
 
-    // TODO impementiere auslesen aus header und payload
-    private void handleRoutingInformationPayload(RoutingInformationEvent routingInformation) {
+    protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
+        List<InetAddress> users = routingTableRepository.findDistinctDestinations();
+        //System.out.println("UserListConversion: " + users.toString());
+        dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
     }
 
+    protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
+        List<InetAddress> neighbours = routingTableRepository.findDistinctGateways();
+        List<Route> routingTable = getAllRoutes();
 
-    // Publishe jede Sekunde die aktuelle Routing Table
-    private void publishEvent() {
-        try {
-            // Verschicke ein Event
-            //System.out.println("UserListUpdateEvent published");
-            dispatcher.publish(new UserListUpdateEvent(getTableData()));
-        } catch (Exception ex) {
-            ex.printStackTrace(); // Fehlerprotokollierung
+        dispatcher.publish(new ResponseRoutingUpdateEvent(neighbours, routingTable)); // Send back list of neighbours and routing table
+    }
+
+    // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
+    protected void handleRoutingInformationEvent(RoutingInformationEvent routingInformation) {
+        //System.out.println("received RoutingInformationPayload");
+        List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
+
+        if (newRoutes.isEmpty()) {
+            throw new IllegalArgumentException("Routing information payload cannot be empty");
         }
+
+        InetAddress gateway = newRoutes.getFirst().getGateway();
+        boolean allMatchGateway = newRoutes.stream().allMatch(route -> route.getGateway().equals(gateway));
+        if (!allMatchGateway) {
+            throw new IllegalArgumentException("All routes must have the same gateway");
+        }
+
+        //List<Route> oldRoutes = routingTableRepository.findByGateway(gateway);
+        //routingTableRepository.deleteAll(oldRoutes); // alle alten Routen des Gateways löschen
+        routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
+
+        routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
+
+        // TODO Optimiere nach schnellster Route
     }
 
     @Override

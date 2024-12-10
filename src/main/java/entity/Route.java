@@ -6,12 +6,12 @@ import java.net.InetAddress;
 
 /**
  * Entity Route for RoutingTable Database
- * Columns: id, netMask, destination, hopCount, gateway
+ * Columns: id, destination, netMask, hopCount, gateway
  **/
 @Entity
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @ToString
 @EqualsAndHashCode
 public class Route {
@@ -20,14 +20,22 @@ public class Route {
     private Long id;
 
     @Column(nullable = false)
+    private InetAddress destination;
+
+    @Column(nullable = false)
     private int netMask;
 
     @Column(nullable = false)
-    private InetAddress destination;
+    private InetAddress gateway;
 
     @Column(nullable = false)
     private int hopCount; // hops
 
-    @Column(nullable = false)
-    private InetAddress gateway;
+    // Custom constructor ohne ID
+    public Route(InetAddress destination, int netMask, InetAddress gateway, int hopCount) {
+        this.destination = destination;
+        this.netMask = netMask;
+        this.gateway = gateway;
+        this.hopCount = hopCount;
+    }
 }

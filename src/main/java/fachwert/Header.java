@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +17,7 @@ import java.util.Arrays;
 @EqualsAndHashCode
 public class Header implements IMessageHeader {
     @JsonIgnore
-    public static final int HEADER_SIZE = 20;
+    public static final int HEADER_SIZE = 16;
 
     private final int MESSAGE_TYPE_START_INDEX = 0;
     private final int MESSAGE_TYPE_END_INDEX = 1;
@@ -30,10 +31,8 @@ public class Header implements IMessageHeader {
     private final int DESTINATION_IP_END_INDEX = 12;
     private final int SENDER_PORT_START_INDEX = 12;
     private final int SENDER_PORT_END_INDEX = 14;
-    private final int DESTINATION_PORT_START_INDEX = 14;
-    private final int DESTINATION_PORT_END_INDEX = 16;
-    private final int CHECKSUM_START_INDEX = 16;
-    private final int CHECKSUM_END_INDEX = 20;
+    private final int CHECKSUM_START_INDEX = 14;
+    private final int CHECKSUM_END_INDEX = 16;
 
     @Getter
     @Setter
@@ -62,21 +61,11 @@ public class Header implements IMessageHeader {
 
     @Getter
     @Setter
-    @JsonProperty("SENDER_PORT")
-    private int senderPort;//TODO delete Port
-
-    @Getter
-    @Setter
-    @JsonProperty("DESTINATION_PORT")
-    private int destinationPort;//TODO delete Port
-
-    @Getter
-    @Setter
     @JsonProperty("CHECKSUM")
     private long checksum;//TODO Calculate checksum
 
     public Header(){
-        this(MessageType.UNKNOWN, (short) 0, 0, 0L, 0L, 0, 0, 0L);
+        this(MessageType.UNKNOWN, (short) 0, 0, 0L, 0L, 0L);
     }
 
     public Header(byte[] headerBytes) {
@@ -89,19 +78,15 @@ public class Header implements IMessageHeader {
         this.size = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, SIZE_START_INDEX, SIZE_END_INDEX));
         this.senderIP = Serializer.intBytesToLong(Arrays.copyOfRange(headerBytes, SENDER_IP_START_INDEX, SENDER_IP_END_INDEX));
         this.destinationIP = Serializer.intBytesToLong(Arrays.copyOfRange(headerBytes, DESTINATION_IP_START_INDEX, DESTINATION_IP_END_INDEX));
-        this.senderPort = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, SENDER_PORT_START_INDEX, SENDER_PORT_END_INDEX));
-        this.destinationPort = Serializer.bytesToShort(Arrays.copyOfRange(headerBytes, DESTINATION_PORT_START_INDEX, DESTINATION_PORT_END_INDEX));
         this.checksum = Serializer.bytesToInt(Arrays.copyOfRange(headerBytes, CHECKSUM_START_INDEX, CHECKSUM_END_INDEX));
     }
 
-    public Header(MessageType msgType, short ttl, int size, long senderIP, long destinationIP, int senderPort, int destinationPort, long checksum) {
+    public Header(MessageType msgType, short ttl, int size, long senderIP, long destinationIP, long checksum) {
         this.msgType = msgType;
         this.ttl = ttl;
         this.size = size;
         this.senderIP = senderIP;
         this.destinationIP = destinationIP;
-        this.senderPort = senderPort;
-        this.destinationPort = destinationPort;
         this.checksum = checksum;
     }
 

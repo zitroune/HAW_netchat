@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class TextPayload implements IPayload {
+public class TextPayload implements IEvent, IPayload {
     @JsonProperty("TEXT")
     private String text;
 

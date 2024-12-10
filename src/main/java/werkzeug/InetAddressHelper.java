@@ -19,4 +19,19 @@ public class InetAddressHelper {
         }
         return InetAddress.getByAddress(bytes);
     }
+
+    public static long  InetAddressToLong(InetAddress ip) {
+        byte[] addressBytes = ip.getAddress();
+
+        // IPv4 hat 4 Bytes
+        if (addressBytes.length == 4) {
+            long result = 0;
+            for (byte b : addressBytes) {
+                result = (result << 8) | (b & 0xFF); // Bytes zu Long zusammenfügen
+            }
+            return result;
+        } else {
+            throw new IllegalArgumentException("Nur IPv4-Adressen werden unterstützt.");
+        }
+    }
 }

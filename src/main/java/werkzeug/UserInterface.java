@@ -1,6 +1,7 @@
 package werkzeug;
 
 
+import fachwert.UserInputEvent;
 import fachwert.UserOutputEvent;
 import org.jline.reader.*;
 import org.jline.reader.impl.DefaultParser;
@@ -27,37 +28,35 @@ public class UserInterface implements IUserInterface {
 
     @Override
     public void start() {
-        try {
-            Terminal terminal = TerminalBuilder.terminal();
-            LineReader reader = LineReaderBuilder.builder()
-                    .terminal(terminal)
-                    .parser(new DefaultParser())
-                    .build();
+        new Thread(() -> {
+            try {
+                Terminal terminal = TerminalBuilder.terminal();
+                LineReader reader = LineReaderBuilder.builder()
+                        .terminal(terminal)
+                        .parser(new DefaultParser())
+                        .build();
 
-            System.out.println("netchat interface (based on nmp v01)");
+                System.out.println("netchat interface (based on nmp v01)");
 
-            String line;
-            while ((line = reader.readLine(">> ")) != null) {
-                if ("exit".equalsIgnoreCase(line)) {
-                    System.out.println("netchat is being terminated.");
-                    break;
+                String line;
+                while ((line = reader.readLine(">> ")) != null) {
+                    if ("exit".equalsIgnoreCase(line)) {
+                        System.out.println("netchat is being terminated.");
+                        break;
+                    } else {
+                        dispatcher.publish(new UserInputEvent(line));
+                        //System.out.println("published UserInputEvent");
+                    }
                 }
-                //handler.handleInput(line);
+            } catch (IOException e) {
+                System.err.println("error starting the interface: " + e.getMessage());
             }
-        } catch (IOException e) {
-            System.err.println("error starting the interface: " + e.getMessage());
-        }
+        }).start();
     }
 
     private void displayOutput(String message) {
         System.out.println(message);
     }
 
-    private void displayUsers() {
-        System.out.println("active users:");
-//        for (IUser user : handler.getUsers()) {
-//            System.out.println("- " + user.getUsername());
-//        }
-    }
 
 }
