@@ -15,8 +15,6 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 
-import static com.sun.org.apache.xml.internal.security.keys.keyresolver.KeyResolver.iterator;
-
 public class WriteService implements IWriteService {
     private final Dispatcher dispatcher;
     private Map<InetAddress, Queue<IMessage>> messages;
