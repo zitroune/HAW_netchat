@@ -3,6 +3,7 @@ package main;
 import fachwert.ConnectToNewUserEvent;
 import fachwert.RoutingInformationEvent;
 import fachwert.RoutingInformationPayload;
+import org.aspectj.bridge.MessageHandler;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import service.ConnectionService;
@@ -44,15 +45,6 @@ public class Main {
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
         UserService userService = new UserService(dispatcher);
-        Selector selector = Selector.open();
-        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
-        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
-        selectorService.start();
-        //dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
-        selectorService.join();
-        /*
-        MessageHandler messageHandler = new MessageHandler(dispatcher);
-        UserInterfaceService userInputhandler = new UserInterfaceService(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
 
         // Beispiel: Eine Route als RoutingInformation senden
@@ -73,6 +65,13 @@ public class Main {
 
         // Spring-Kontext beenden
         // SpringApplication.exit(context);
-         */
+
+        Selector selector = Selector.open();
+        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
+        selectorService.start();
+        //dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
+        selectorService.join();
+
     }
 }
