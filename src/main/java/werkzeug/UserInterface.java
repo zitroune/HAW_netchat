@@ -37,13 +37,14 @@ public class UserInterface implements IUserInterface {
                         .parser(new DefaultParser())
                         .build();
 
-                // Widget für ESC definieren
                 Widget handleEsc = () -> {
                     System.out.println("cancelled");
                     dispatcher.publish(new UserInputCancelEvent());
                     return true;
                 };
 
+                reader.getWidgets().put("handle-esc", handleEsc);
+                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
                 System.out.println();
                 System.out.println("-------- NETCHAT INTERFACE --------");
                 System.out.println("based on network chat protocol v05");
@@ -52,42 +53,8 @@ public class UserInterface implements IUserInterface {
                 System.out.println("👋 welcome, user");
                 Thread.sleep(250);
 
-                System.out.println();
-                System.out.println("--- MAIN MENU");
-                System.out.println("[0] connect to user");
-                System.out.println("[1] show user list");
-                System.out.println("[2] set your user name");
-                System.out.println("[X] exit");
-                System.out.println("enter [?]");
+                dispatcher.publish(new UserInputEvent("Start"));
 
-                System.out.println("--- USER LIST");
-                System.out.println("[0] 192.168.151.6 user1 ✉️ 1 new message");
-                System.out.println("[1] 192.168.151.7 user2");
-                System.out.println("[2] 192.168.151.7 user3");
-                System.out.println("[X] back");
-                System.out.println("enter [?] for user options");
-
-                System.out.println("--- USER OPTIONS");
-                System.out.println("USER 192.168.151.6 user1");
-                System.out.println("[0] open chat");
-                System.out.println("[1] set user name");
-                System.out.println("[2] disconnect");
-                System.out.println("[X] back");
-
-                System.out.println("--- USER CHAT");
-                System.out.println("USER 192.168.151.6 user1");
-                System.out.println("[ESC] back");
-                System.out.println("  you: hello!");
-                System.out.println("user1:              how are you?");
-                System.out.println("enter new message");
-                System.out.println(">>");
-
-
-
-
-                Thread.sleep(250);
-                System.out.println();
-                System.out.println("please choose from your options [?]:");
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {

@@ -1,9 +1,11 @@
 package fachwert;
 
 public enum State {
+    START,
     MAIN_MENU,
     CONNECTING_TO_USER,
     SHOWING_USER_LIST,
+    SHOWING_USER_OPTIONS,
     SETTING_YOUR_USER_NAME,
     ENTER_CHAT,
     SETTING_USER_NAME,

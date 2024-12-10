@@ -17,6 +17,12 @@ public class User {
     private int index;
     private final Chat chat = new Chat();
 
+    public User(InetAddress address, String name, int index) {
+        this.address = address;
+        this.name = name;
+        this.index = index;
+    }
+
     public void receiveMessage(Message msg) {
         chat.addMessage(msg);
     }
@@ -24,7 +30,7 @@ public class User {
     public String getChatHistory() {
 
         StringBuilder history = new StringBuilder();
-        history.append("--- USER CHAT").
+        history.append("--- USER CHAT").append("\n").
                 append(address.getHostAddress()).append(" ").append(name).append("\n");
 
         for (Message msg : chat.getMessages()) {

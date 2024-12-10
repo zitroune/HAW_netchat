@@ -9,7 +9,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
-import repository.UserRepository;
+//import repository.UserRepository;
 import service.RoutingInformationFeeder;
 import service.RoutingService;
 import werkzeug.Dispatcher;
@@ -33,12 +33,12 @@ public class Main {
 
         ApplicationContext context = SpringApplication.run(Main.class, args);
         RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
-        UserRepository userRepository = context.getBean(UserRepository.class);
+        //UserRepository userRepository = context.getBean(UserRepository.class);
 
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
-        UserService userService = new UserService(dispatcher, userRepository);
+        UserService userService = new UserService(dispatcher);
         UserInterface userInterface = new UserInterface(dispatcher);
 
         // Beispiel: Eine Route als RoutingInformation senden
@@ -53,6 +53,7 @@ public class Main {
         routePayload.setRoutingTable(routingTable);
 
         dispatcher.publish(new RoutingInformationEvent(routePayload));
+
 
         // Benutzeroberfläche starten
         userInterface.start();
