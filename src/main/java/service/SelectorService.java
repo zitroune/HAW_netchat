@@ -4,12 +4,12 @@ import fachwert.*;
 import werkzeug.Dispatcher;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -27,8 +27,8 @@ public class SelectorService implements Runnable {
         executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
 
         dispatcher.getEvents()
-                .ofType(SendMessageEvent.class)
-                .subscribe(this::handleSendMessageEvent);
+                .ofType(RequestWriteKeyEvent.class)
+                .subscribe(this::handleRequestWriteKeyEvent);
     }
 
     @Override
@@ -55,7 +55,7 @@ public class SelectorService implements Runnable {
                 //TODO publish ReadableSelectedKeyEvent
             }
             if (key.isWritable()) {
-                dispatcher.publish(new WritableSelectedKeyEvent(key));
+                dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
             System.err.println("Error processing key: " + key + " - " + e.getMessage());
@@ -63,15 +63,14 @@ public class SelectorService implements Runnable {
         }
     }
 
-    private void handleSendMessageEvent(SendMessageEvent event)  {
+    private void handleRequestWriteKeyEvent(RequestWriteKeyEvent requestWriteKeyEvent)  {
         try {
             Set<SelectionKey> keys = selector.keys();
             for (SelectionKey key : keys) {
                 SocketChannel channel = (SocketChannel) key.channel();
-                InetSocketAddress channelLocalAddress = (InetSocketAddress) channel.getLocalAddress();
-                String hostAddress = channelLocalAddress.getAddress().getHostAddress();
-                String destAddress = event.address();
-                if(hostAddress.equals(destAddress)) {
+                InetAddress channelAddress = ((InetSocketAddress)channel.getLocalAddress()).getAddress();
+                InetAddress gatewayAddress = requestWriteKeyEvent.gateway();
+                if(channelAddress.equals(gatewayAddress)) {
                     key.interestOpsOr(SelectionKey.OP_WRITE);
                     selector.wakeup();
                     break;
