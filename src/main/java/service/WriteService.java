@@ -29,22 +29,6 @@ public class WriteService implements IWriteService {
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
                 .subscribe(this::ResponseSelectedKeyWritableEvent);
-
-        dispatcher.getEvents()
-                .ofType(SendTextEvent.class)
-                .subscribe(this::handleSendTextEvent);
-
-        dispatcher.getEvents()
-                .ofType(SendAcknowledgeEvent.class)
-                .subscribe(this::handleSendAcknowledgeEvent);
-
-        dispatcher.getEvents()
-                .ofType(SendNotAcknowledgeEvent.class)
-                .subscribe(this::handleSendNotAcknowledgeEvent);
-
-        dispatcher.getEvents()
-                .ofType(SendRoutingInformationEvent.class)
-                .subscribe(this::handleRoutingInformationEvent);
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
@@ -82,22 +66,6 @@ public class WriteService implements IWriteService {
         messages.putIfAbsent(gatewayAddress, new LinkedList<>());
         messages.get(gatewayAddress).add(sendMessageEvent.message());
 
-    }
-
-    private void handleRoutingInformationEvent(SendRoutingInformationEvent sendRoutingInformationEvent) {
-        // TODO Hau ins Netzwerk das Ding
-    }
-
-    private void handleSendNotAcknowledgeEvent(SendNotAcknowledgeEvent sendNotAcknowledgeEvent) {
-        // TODO Hau ins Netzwerk das Ding
-    }
-
-    private void handleSendAcknowledgeEvent(SendAcknowledgeEvent sendAcknowledgeEvent) {
-        // TODO Hau ins Netzwerk das Ding
-    }
-
-    private void handleSendTextEvent(SendTextEvent sendTextEvent) {
-        // TODO Hau ins Netzwerk das Ding
     }
 
 }
