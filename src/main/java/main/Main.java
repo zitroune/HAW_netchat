@@ -1,23 +1,16 @@
 package main;
 
-import fachwert.ConnectToNewUserEvent;
-import fachwert.RoutingInformationEvent;
-import fachwert.RoutingInformationPayload;
+import fachwert.*;
 import org.aspectj.bridge.MessageHandler;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import service.ConnectionService;
-import service.SelectorService;
+import service.*;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
-import service.RoutingInformationFeeder;
-import service.RoutingService;
 import werkzeug.Dispatcher;
-import service.ReceivingService;
-import service.UserService;
 import werkzeug.UserInterface;
 import entity.Route;
 
@@ -37,7 +30,7 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) throws IOException, InterruptedException {
         Dispatcher dispatcher = new Dispatcher();
-
+        /*
         ApplicationContext context = SpringApplication.run(Main.class, args);
         RoutingTableRepository repository = context.getBean(RoutingTableRepository.class);
 
@@ -65,12 +58,17 @@ public class Main {
 
         // Spring-Kontext beenden
         // SpringApplication.exit(context);
-
+        */
         Selector selector = Selector.open();
+        WriteService writeService = new WriteService(dispatcher);
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
-        //dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
+        dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.2.2"), 8080)));
+        Thread.sleep(5000);
+        String messageJson = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":3232235522,\"CHECKSUM\":0},\"BODY\":{\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\",\"MSG_ID\":0}}";
+        Message message = Message.deserializeJson(messageJson);
+        dispatcher.publish(new SendMessageEvent(InetAddress.getByName("127.0.2.2"), message));
         selectorService.join();
 
     }

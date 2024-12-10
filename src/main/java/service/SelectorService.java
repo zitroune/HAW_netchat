@@ -6,9 +6,7 @@ import werkzeug.Dispatcher;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.nio.channels.SelectionKey;
-import java.nio.channels.Selector;
-import java.nio.channels.SocketChannel;
+import java.nio.channels.*;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -67,8 +65,12 @@ public class SelectorService implements Runnable {
         try {
             Set<SelectionKey> keys = selector.keys();
             for (SelectionKey key : keys) {
-                SocketChannel channel = (SocketChannel) key.channel();
-                InetAddress channelAddress = ((InetSocketAddress)channel.getLocalAddress()).getAddress();
+                Channel channel = key.channel();
+                if (channel instanceof ServerSocketChannel) {
+                    continue;
+                }
+                SocketChannel socketChannel = (SocketChannel) key.channel();
+                InetAddress channelAddress = ((InetSocketAddress)socketChannel.getLocalAddress()).getAddress();
                 InetAddress gatewayAddress = requestWriteKeyEvent.gateway();
                 if(channelAddress.equals(gatewayAddress)) {
                     key.interestOpsOr(SelectionKey.OP_WRITE);

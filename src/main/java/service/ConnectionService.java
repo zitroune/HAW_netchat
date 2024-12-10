@@ -21,7 +21,7 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8080);
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8081);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);
@@ -47,7 +47,7 @@ public class ConnectionService {
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             userSocketChannel.configureBlocking(false);
-            userSocketChannel.register(selector, SelectionKey.OP_READ | SelectionKey.OP_WRITE );
+            userSocketChannel.register(selector, SelectionKey.OP_READ);
             selector.wakeup();
             logSocketInfo(userSocketChannel);
         } catch (IOException e) {

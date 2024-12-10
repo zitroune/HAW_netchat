@@ -10,10 +10,7 @@ import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 
 public class WriteService implements IWriteService {
     private final Dispatcher dispatcher;
@@ -21,6 +18,7 @@ public class WriteService implements IWriteService {
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
+        this.messages = new HashMap<>();
 
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
@@ -54,7 +52,6 @@ public class WriteService implements IWriteService {
         }
         System.out.println("send message: " + messageAsJson);
 
-        buffer.clear();
         key.interestOpsAnd(~SelectionKey.OP_WRITE);
         if(!queue.isEmpty()) {
             dispatcher.publish(new RequestWriteKeyEvent(channelAddress));
@@ -63,9 +60,9 @@ public class WriteService implements IWriteService {
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
         InetAddress gatewayAddress = sendMessageEvent.gatewayAddress();
-        messages.putIfAbsent(gatewayAddress, new LinkedList<>());
+        messages.putIfAbsent(gatewayAddress, new ArrayDeque<>());
         messages.get(gatewayAddress).add(sendMessageEvent.message());
-
+        dispatcher.publish(new RequestWriteKeyEvent(gatewayAddress));
     }
 
 }
