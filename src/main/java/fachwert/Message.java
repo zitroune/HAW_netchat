@@ -7,9 +7,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
-import org.w3c.dom.Text;
 
-import java.util.Arrays;
+import werkzeug.ChecksumHelper;
+import werkzeug.InetAddressHelper;
+import werkzeug.IpProvider;
+
+import java.net.InetAddress;
+
 
 @Getter
 @Setter
@@ -43,7 +47,7 @@ public class Message implements IMessage {
         return messageId;
     }
 
-    public static Message deserializeJson(String json) throws JsonProcessingException {
+     public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
 
@@ -56,5 +60,17 @@ public class Message implements IMessage {
             default -> null;
         };
         return new Message(header, payload);
+     }
+
+     public static Message build(InetAddress destination, MessageType messageType, IPayload payload) {
+         Header header;
+         long destinationIP = InetAddressHelper.InetAddressToLong(destination);
+         long ownIP = IpProvider.getIpAddress();
+
+         header = new Header(messageType, (short) 16, 16, ownIP, destinationIP, 0);
+         //long crc = ChecksumHelper.computeChecksum("ROUTING_INFORMATION");
+         // TODO Checksum makes no fucking sense bro.
+
+         return new Message(header, payload);
     }
 }

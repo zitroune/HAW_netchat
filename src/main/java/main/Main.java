@@ -10,6 +10,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
+//import repository.UserRepository;
+import service.RoutingInformationFeeder;
+import service.RoutingService;
 import werkzeug.Dispatcher;
 import werkzeug.UserInterface;
 import entity.Route;
@@ -32,9 +35,10 @@ public class Main {
         Dispatcher dispatcher = new Dispatcher();
         /*
         ApplicationContext context = SpringApplication.run(Main.class, args);
-        RoutingTableRepository repository = context.getBean(RoutingTableRepository.class);
+        RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
+        //UserRepository userRepository = context.getBean(UserRepository.class);
 
-        RoutingService routingService = new RoutingService(dispatcher, repository);
+        RoutingService routingService = new RoutingService(dispatcher, routingRepository);
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
         UserService userService = new UserService(dispatcher);
@@ -44,7 +48,7 @@ public class Main {
         InetAddress destination = InetAddress.getByName("192.168.0.1");
         InetAddress gateway = InetAddress.getByName("192.168.0.254");
         Route route = new Route(destination, 24, gateway, 2);
-        //repository.save(route);
+        //routingRepository.save(route);
 
         List<Route> routingTable = new ArrayList<>();
         routingTable.add(route);
@@ -52,6 +56,7 @@ public class Main {
         routePayload.setRoutingTable(routingTable);
 
         dispatcher.publish(new RoutingInformationEvent(routePayload));
+
 
         // Benutzeroberfläche starten
         userInterface.start();

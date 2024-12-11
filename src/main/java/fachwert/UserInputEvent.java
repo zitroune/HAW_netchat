@@ -1,5 +1,5 @@
 package fachwert;
 
-public record UserInputEvent(String output) implements IEvent {
+public record UserInputEvent(String input) implements IEvent {
 
 }

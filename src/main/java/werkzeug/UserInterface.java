@@ -1,6 +1,7 @@
 package werkzeug;
 
 
+import fachwert.UserInputCancelEvent;
 import fachwert.UserInputEvent;
 import fachwert.UserOutputEvent;
 import org.jline.reader.*;
@@ -36,20 +37,33 @@ public class UserInterface implements IUserInterface {
                         .parser(new DefaultParser())
                         .build();
 
-                System.out.println("netchat interface (based on nmp v01)");
+                Widget handleEsc = () -> {
+                    System.out.println("cancelled");
+                    dispatcher.publish(new UserInputCancelEvent());
+                    return true;
+                };
+
+                reader.getWidgets().put("handle-esc", handleEsc);
+                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
+                System.out.println();
+                System.out.println("-------- NETCHAT INTERFACE --------");
+                System.out.println("based on network chat protocol v05");
+                System.out.println();
+                Thread.sleep(250);
+                System.out.println("👋 welcome, user");
+                Thread.sleep(250);
+
+                dispatcher.publish(new UserInputEvent("Start"));
+
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
-                    if ("exit".equalsIgnoreCase(line)) {
-                        System.out.println("netchat is being terminated.");
-                        break;
-                    } else {
-                        dispatcher.publish(new UserInputEvent(line));
-                        //System.out.println("published UserInputEvent");
-                    }
+                    dispatcher.publish(new UserInputEvent(line));
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
         }).start();
     }
