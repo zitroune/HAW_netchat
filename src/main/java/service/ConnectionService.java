@@ -33,7 +33,7 @@ public class ConnectionService {
 
         dispatcher.getEvents()
                 .ofType(AcceptableSelectedKeyEvent.class)
-                .subscribe(this::handleSelectedKey);
+                .subscribe(this::handleAcceptableSelectedKey);
 
         dispatcher.getEvents()
                 .ofType(ConnectToNewUserEvent.class)
@@ -55,7 +55,7 @@ public class ConnectionService {
         }
     }
 
-    private void handleSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
+    private void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
         SelectionKey key = acceptableSelectedKeyEvent.key();
 
         if (key.isAcceptable()) {

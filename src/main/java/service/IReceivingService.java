@@ -2,6 +2,8 @@ package service;
 
 import fachwert.Message;
 
+import java.net.InetAddress;
+
 public interface IReceivingService {
-    void handleMessage(Message message);
+    void handleMessage(InetAddress neighbour, Message message);
 }

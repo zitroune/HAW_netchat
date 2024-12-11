@@ -14,4 +14,12 @@ public class TextPayload implements IEvent, IPayload {
 
     @JsonProperty("MSG_ID")
     private Long messageId;
+
+    /**
+     * @return
+     */
+    @Override
+    public long getMsgID() {
+        return messageId;
+    }
 }

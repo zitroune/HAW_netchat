@@ -32,15 +32,10 @@ public class RoutingService implements IRoutingService  {
         this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
 
-        try {
-            // TODO own netMask?
-            InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-            Route ownRoute = new Route(address, 24, address, 0);
-            routingTableRepository.save(ownRoute);
-        } catch (UnknownHostException e) {
-            System.out.println("RoutingService: InetAddress konnte nicht generiert werden");
-            throw new RuntimeException(e);
-        }
+        // TODO own netMask?
+        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+        Route ownRoute = new Route(address, 24, address, 0);
+        routingTableRepository.save(ownRoute);
 
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()

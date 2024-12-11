@@ -13,4 +13,12 @@ public class RoutingInformationPayload implements IPayload {
 
     @JsonProperty("ROUTING_TABLE")
     List<Route> routingTable;
+
+    /**
+     * @return
+     */
+    @Override
+    public long getMsgID() {
+        return -1;
+    }
 }

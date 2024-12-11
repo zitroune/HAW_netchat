@@ -55,19 +55,13 @@ public class UserService implements IUserService {
 
     private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
         Message msg = msgEvent.txtMessage();
-        try {
-            long senderIP = msg.getHeader().getSenderIP();
-            InetAddress inetAddress = InetAddressHelper.longToInetAddress(senderIP);
-            if (userList.containsKey(inetAddress)) {
-                String username = userList.get(inetAddress);
-                dispatcher.publish(new UserOutputEvent("new message by " + username));
-
-                TextPayload text = (TextPayload)msg.getPayload();
-
-                dispatcher.publish(new UserOutputEvent(text.getText()));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        long senderIP = msg.getHeader().getSenderIP();
+        InetAddress inetAddress = InetAddressHelper.longToInetAddress(senderIP);
+        if (userList.containsKey(inetAddress)) {
+            String username = userList.get(inetAddress);
+            dispatcher.publish(new UserOutputEvent("new message by " + username));
+            TextPayload text = (TextPayload)msg.getPayload();
+            dispatcher.publish(new UserOutputEvent(text.getText()));
         }
     }
 
