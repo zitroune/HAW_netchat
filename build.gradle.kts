@@ -3,6 +3,7 @@ plugins {
     //id("io.freefair.lombok") version "8.3"
     id("org.springframework.boot") version "3.1.4"
     id("io.spring.dependency-management") version "1.1.0"
+    application
 }
 
 group = "org.example"
@@ -25,6 +26,11 @@ dependencies {
     implementation("io.projectreactor:reactor-core:3.5.8")
     testImplementation("org.mockito:mockito-core:4.8.0")
     testImplementation ("org.junit.jupiter:junit-jupiter:5.10.0")
+}
+
+application {
+    // Hauptklasse deiner Anwendung
+    mainClass.set("main.Main")
 }
 
 tasks.test {

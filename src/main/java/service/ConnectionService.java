@@ -1,0 +1,83 @@
+package service;
+
+import fachwert.AcceptableSelectedKeyEvent;
+import fachwert.ConnectToNewUserEvent;
+import werkzeug.Dispatcher;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.channels.SelectionKey;
+import java.nio.channels.Selector;
+import java.nio.channels.ServerSocketChannel;
+import java.nio.channels.SocketChannel;
+
+public class ConnectionService {
+    private final Selector selector;
+    private final ServerSocketChannel serverSocketChannel;
+    private final Dispatcher dispatcher;
+
+
+    public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
+        this.selector = selector;
+
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8080);
+        serverSocketChannel = ServerSocketChannel.open();
+        serverSocketChannel.bind(serverAddress);
+        serverSocketChannel.configureBlocking(false);
+        serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        System.out.println("Server listening on address: " + serverSocketChannel.getLocalAddress());
+        System.out.println("Listening on port 8080");
+
+        this.dispatcher = dispatcher;
+
+        dispatcher.getEvents()
+                .ofType(AcceptableSelectedKeyEvent.class)
+                .subscribe(this::handleSelectedKey);
+
+        dispatcher.getEvents()
+                .ofType(ConnectToNewUserEvent.class)
+                .subscribe(this::handleConnectToNewUser);
+
+    }
+
+    private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
+        InetSocketAddress userAddress = connectToNewUserEvent.userAddress();
+
+        try {
+            SocketChannel userSocketChannel = SocketChannel.open(userAddress);
+            userSocketChannel.configureBlocking(false);
+            userSocketChannel.register(selector, SelectionKey.OP_READ | SelectionKey.OP_WRITE );
+            selector.wakeup();
+            logSocketInfo(userSocketChannel);
+        } catch (IOException e) {
+            System.err.println("Could not connect to " + userAddress);
+        }
+    }
+
+    private void handleSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
+        SelectionKey key = acceptableSelectedKeyEvent.key();
+
+        if (key.isAcceptable()) {
+            try {
+                SocketChannel socketChannel = serverSocketChannel.accept();
+                socketChannel.configureBlocking(false);
+                socketChannel.register(selector, SelectionKey.OP_READ);
+                selector.wakeup();
+                //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
+                logSocketInfo(socketChannel);
+            } catch (IOException e) {
+                System.err.println("Unable to accept new connection. Error: " + e.getMessage());
+            }
+        }
+    }
+
+    private void logSocketInfo(SocketChannel socketChannel) throws IOException {
+        InetSocketAddress localAddress = (InetSocketAddress) socketChannel.getLocalAddress();
+        InetSocketAddress remoteAddress = (InetSocketAddress) socketChannel.getRemoteAddress();
+
+        System.out.println("Connection Info: ");
+        System.out.println("Local Address: " + localAddress.getAddress().getHostAddress() + ":" + localAddress.getPort());
+        System.out.println("Remote Address: " + remoteAddress.getAddress().getHostAddress() + ":" + remoteAddress.getPort());
+    }
+}

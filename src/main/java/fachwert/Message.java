@@ -6,16 +6,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import entity.Route;
 import lombok.*;
-import org.w3c.dom.Text;
+
 import werkzeug.ChecksumHelper;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
-import java.util.Arrays;
-import java.util.List;
+
 
 @Getter
 @Setter
@@ -52,6 +50,7 @@ public class Message implements IMessage {
      public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
+
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
             case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);

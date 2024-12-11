@@ -1,9 +1,13 @@
 package main;
 
+import fachwert.ConnectToNewUserEvent;
 import fachwert.RoutingInformationEvent;
 import fachwert.RoutingInformationPayload;
+import org.aspectj.bridge.MessageHandler;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import service.ConnectionService;
+import service.SelectorService;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
@@ -18,8 +22,12 @@ import service.UserService;
 import werkzeug.UserInterface;
 import entity.Route;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.nio.channels.Selector;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,7 +36,7 @@ import java.util.List;
 @EntityScan(basePackages = {"entity"})
 @EnableAsync
 public class Main {
-    public static void main(String[] args) throws UnknownHostException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         Dispatcher dispatcher = new Dispatcher();
 
         ApplicationContext context = SpringApplication.run(Main.class, args);
@@ -60,5 +68,13 @@ public class Main {
 
         // Spring-Kontext beenden
         // SpringApplication.exit(context);
+
+        Selector selector = Selector.open();
+        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
+        selectorService.start();
+        //dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
+        selectorService.join();
+
     }
 }
