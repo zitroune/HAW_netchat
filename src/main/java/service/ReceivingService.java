@@ -89,6 +89,7 @@ public class ReceivingService implements IReceivingService {
     public void handleMessage(InetAddress senderAddress, Message message) {
         if (message == null) {
             IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, INVALID_MESSAGE_FORMAT_ERROR, null);
+            dispatcher.publish(sendNotAckMessageEvent);
             return;
         }
         //TODO check Message on errors
@@ -120,7 +121,7 @@ public class ReceivingService implements IReceivingService {
     }
 
     private IEvent createMessageForwardingEvent(Message message, long destinationAddress) {
-        return new MessageForwardingEvent(InetAddressHelper.longToInetAddress(destinationAddress), message);
+        return new RequestSendMessageEvent(message, InetAddressHelper.longToInetAddress(destinationAddress));
     }
 
     private IEvent createReceiveMessageEvent(Message message) {
