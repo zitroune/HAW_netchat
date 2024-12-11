@@ -116,7 +116,7 @@ public class ReceivingService implements IReceivingService {
             destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getDestinationIP());
         }
         Message notAckMessage = Message.build(destinationAddress, type, notAcknowledgePayload);
-        return new SendMessageEvent(destinationAddress, notAckMessage);
+        return new RequestSendMessageEvent(notAckMessage, destinationAddress);
     }
 
     private IEvent createMessageForwardingEvent(Message message, long destinationAddress) {
@@ -141,6 +141,6 @@ public class ReceivingService implements IReceivingService {
         InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(destinationAddress);
         AcknowledgePayload payload = new AcknowledgePayload(message.getPayload().getMsgID());
         Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
-        return new SendMessageEvent(destinationAddressInet, ackMessage);
+        return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
     }
 }
