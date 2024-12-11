@@ -50,7 +50,7 @@ public class SelectorService implements Runnable {
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
             if (key.isReadable()) {
-                //TODO publish ReadableSelectedKeyEvent
+                dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
             if (key.isWritable()) {
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));

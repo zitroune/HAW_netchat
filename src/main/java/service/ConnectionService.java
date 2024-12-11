@@ -21,7 +21,7 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8081);
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);

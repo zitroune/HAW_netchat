@@ -1,4 +1,6 @@
 package fachwert;
 
-public record MessageForwardingEvent(Message forwardMessage) implements IEvent {
+import java.net.InetAddress;
+
+public record MessageForwardingEvent(InetAddress destination, Message forwardMessage) implements IEvent {
 }

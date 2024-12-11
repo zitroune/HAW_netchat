@@ -6,10 +6,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import entity.Route;
 import lombok.*;
 import org.w3c.dom.Text;
+import werkzeug.ChecksumHelper;
+import werkzeug.InetAddressHelper;
+import werkzeug.IpProvider;
 
+import java.net.InetAddress;
 import java.util.Arrays;
+import java.util.List;
 
 @Getter
 @Setter
@@ -46,7 +52,6 @@ public class Message implements IMessage {
     public static Message deserializeJson(String json) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
-
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
             case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
@@ -55,6 +60,18 @@ public class Message implements IMessage {
             case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
             default -> null;
         };
+        return new Message(header, payload);
+    }
+
+    public static Message build(InetAddress destination, MessageType messageType, IPayload payload) {
+        Header header;
+        long destinationIP = InetAddressHelper.InetAddressToLong(destination);
+        long ownIP = IpProvider.getIpAddress();
+
+        header = new Header(messageType, (short) 16, 16, ownIP, destinationIP, 0);
+        //long crc = ChecksumHelper.computeChecksum("ROUTING_INFORMATION");
+        // TODO Checksum makes no fucking sense bro.
+
         return new Message(header, payload);
     }
 }
