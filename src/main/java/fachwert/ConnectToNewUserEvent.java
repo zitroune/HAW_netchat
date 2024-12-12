@@ -1,7 +1,6 @@
 package fachwert;
 
-import java.net.InetSocketAddress;
-import java.nio.channels.Selector;
+import java.net.InetAddress;
 
-public record ConnectToNewUserEvent(InetSocketAddress userAddress) implements IEvent {
+public record ConnectToNewUserEvent(InetAddress userAddress) implements IEvent {
 }

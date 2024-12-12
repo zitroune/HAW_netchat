@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
 import werkzeug.UserInterface;
 import entity.Route;
 
@@ -65,11 +66,12 @@ public class Main {
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
-        dispatcher.publish(new ConnectToNewUserEvent(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8080)));
-        Thread.sleep(5000);
-        String messageJson = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":3232235522,\"CHECKSUM\":0},\"BODY\":{\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\",\"MSG_ID\":0}}";
-        Message message = Message.deserializeJson(messageJson);
-        dispatcher.publish(new SendMessageEvent(InetAddress.getByName("127.0.0.1"), message));
+        //dispatcher.publish(new ConnectToNewUserEvent(InetAddress.getByName("10.8.0.22")));
+        //Thread.sleep(5000);
+        //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
+        //String messageJson  = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":"+dest+",\"CHECKSUM\":0},\"BODY\":{\"MSG_ID\":0,\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\"}}";
+        //Message message = Message.deserializeJson(messageJson);
+        //dispatcher.publish(new SendMessageEvent(InetAddress.getByName("10.8.0.22"), message));
         selectorService.join();
 
     }

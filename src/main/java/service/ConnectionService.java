@@ -21,7 +21,7 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8080);
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getByName("10.8.0.10"), 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);
@@ -42,7 +42,7 @@ public class ConnectionService {
     }
 
     private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
-        InetSocketAddress userAddress = connectToNewUserEvent.userAddress();
+        InetSocketAddress userAddress = new InetSocketAddress(connectToNewUserEvent.userAddress(), 8080);
 
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);

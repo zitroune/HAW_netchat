@@ -12,6 +12,7 @@ import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
 
 public class ReceivingService implements IReceivingService {
     private static final int BUFFER_SIZE = 1024;
@@ -26,13 +27,14 @@ public class ReceivingService implements IReceivingService {
                 .subscribe(this::handleReadableSelectedKeyEvent);
     }
 
-    private void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
+    public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
         SelectionKey key = readableSelectedKeyEvent.key();
         SocketChannel socketChannel = (SocketChannel) key.channel();
         Message message = null;
 
         try {
             String jsonString = readChannel(socketChannel);
+            System.out.println("Json String:" + jsonString);
             message = parseMessage(jsonString);
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
@@ -49,9 +51,7 @@ public class ReceivingService implements IReceivingService {
 
         while (socketChannel.read(buffer) > 0) {
             buffer.flip();
-            while (buffer.hasRemaining()) {
-                jsonBuilder.append((char) buffer.get());
-            }
+            jsonBuilder.append(StandardCharsets.UTF_8.decode(buffer).toString());
             buffer.clear();
         }
         return jsonBuilder.toString();
