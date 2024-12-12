@@ -1,33 +1,147 @@
 package service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.*;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.nio.channels.SelectionKey;
+import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
+
 public class ReceivingService implements IReceivingService {
+    private static final int BUFFER_SIZE = 1024;
+    private static final int INVALID_MESSAGE_FORMAT_ERROR = 3;
+
     private final Dispatcher dispatcher;
     public ReceivingService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
+
+        dispatcher.getEvents()
+                .ofType(ReadableSelectedKeyEvent.class)
+                .subscribe(this::handleReadableSelectedKeyEvent);
+    }
+
+    public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
+        SelectionKey key = readableSelectedKeyEvent.key();
+        SocketChannel socketChannel = (SocketChannel) key.channel();
+        Message message = null;
+
+        try {
+            String jsonString = readChannel(socketChannel);
+            System.out.println("Json String:" + jsonString);
+            message = parseMessage(jsonString);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
+            //TODO Channel dann schliessen weil Kommunikation nicht gegeben?
+            return;
+        }
+        System.out.println("received message: " + message.toJSONString());
+        handleMessage(socketChannel.socket().getInetAddress() ,message);
+    }
+
+    private static String readChannel(SocketChannel socketChannel) throws IOException {
+        ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
+        StringBuilder jsonBuilder = new StringBuilder();
+
+        while (socketChannel.read(buffer) > 0) {
+            buffer.flip();
+            jsonBuilder.append(StandardCharsets.UTF_8.decode(buffer).toString());
+            buffer.clear();
+        }
+        return jsonBuilder.toString();
+    }
+
+    private static Message parseMessage(String jsonString) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            JsonNode rootNode = objectMapper.readTree(jsonString);
+
+            JsonNode headerNode = rootNode.path("HEADER");
+            Header header = null;
+            if (!headerNode.isMissingNode()) {
+                header = objectMapper.treeToValue(headerNode, Header.class);
+            }
+
+            if (header == null) {
+                return null;
+            }
+
+            JsonNode bodyNode = rootNode.path("BODY");
+            IPayload payload = null;
+            if (!bodyNode.isMissingNode()) {
+                payload = objectMapper.treeToValue(bodyNode, IPayload.getPayloadClass(header.getMsgType()));
+            }
+
+            return new Message(header, payload);
+        } catch (Exception e) {
+            System.err.println("Fehler beim Parsing des JSON: " + e.getMessage());
+            return null;
+        }
     }
 
     @Override
-    public void handleMessage(Message message) {
-
-        // TODO 1. Read Message from Socket
-        // TODO 2. Determine Destination for Message
-        // TODO 3. Dispatch Message accordingly
-
-        if (message.getHeader().getDestinationIP() == IpProvider.getIpAddress()) {
-            // Nachricht ist für uns
-            switch (message.getHeader().getMsgType()) {
-                case TEXT -> dispatcher.publish(new ReceiveTextEvent(message));
-                case ACKNOWLEDGE -> dispatcher.publish(new ReceiveAcknowledgeEvent(message));
-                case NOT_ACKNOWLEDGE -> dispatcher.publish(new ReceiveNotAcknowledgeEvent(message));
-                case ROUTING_INFORMATION -> dispatcher.publish(new ReceiveRoutingInformationEvent((RoutingInformationPayload) message.getPayload()));
-            }
-        } else {
-            // Nachricht ist für jemand anderes, ClientService muss auf TTL und SplitHorizon checken
-            dispatcher.publish(new MessageForwardingEvent(message));
+    public void handleMessage(InetAddress senderAddress, Message message) {
+        if (message == null) {
+            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, INVALID_MESSAGE_FORMAT_ERROR, null);
+            dispatcher.publish(sendNotAckMessageEvent);
+            return;
         }
+        //TODO check Message on errors
+
+        long destinationAddress = message.getHeader().getDestinationIP();
+        if (isMessageForUs(destinationAddress)) {
+            IEvent receiveMessageEvent = createReceiveMessageEvent(message);
+            IEvent sendAckMessageEvent = createSendAckMessageEvent(message, destinationAddress);
+
+            dispatcher.publish(receiveMessageEvent);
+            dispatcher.publish(sendAckMessageEvent);
+        } else {
+            IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
+            dispatcher.publish(messageForwardingEvent);
+        }
+    }
+
+    private IEvent createSendNotAckMessageEvent(InetAddress neighbour, int errorCode, Message message) {
+        MessageType type = MessageType.NOT_ACKNOWLEDGE;
+        NotAcknowledgePayload notAcknowledgePayload = new NotAcknowledgePayload();
+        notAcknowledgePayload.setErrorCode(errorCode);
+        InetAddress destinationAddress = neighbour;
+
+        if(message != null) {
+            destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getDestinationIP());
+        }
+        Message notAckMessage = Message.build(destinationAddress, type, notAcknowledgePayload);
+        return new RequestSendMessageEvent(notAckMessage, destinationAddress);
+    }
+
+    private IEvent createMessageForwardingEvent(Message message, long destinationAddress) {
+        return new RequestSendMessageEvent(message, InetAddressHelper.longToInetAddress(destinationAddress));
+    }
+
+    private IEvent createReceiveMessageEvent(Message message) {
+        return switch (message.getHeader().getMsgType()) {
+            case TEXT -> new ReceiveTextEvent(message);
+            case ACKNOWLEDGE -> new ReceiveAcknowledgeEvent(message);
+            case NOT_ACKNOWLEDGE -> new ReceiveNotAcknowledgeEvent(message);
+            case ROUTING_INFORMATION -> new RoutingInformationEvent((RoutingInformationPayload) message.getPayload());
+            default -> null;
+        };
+    }
+
+    private static boolean isMessageForUs(long destinationAddress) {
+        return destinationAddress == IpProvider.getIpAddress();
+    }
+
+    private IEvent createSendAckMessageEvent(Message message, long destinationAddress) {
+        InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(destinationAddress);
+        AcknowledgePayload payload = new AcknowledgePayload(message.getPayload().getMsgID());
+        Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
+        return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
     }
 }

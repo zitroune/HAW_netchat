@@ -13,4 +13,12 @@ public class NotAcknowledgePayload implements IPayload {
 
     @JsonProperty("ERROR_CODE")
     private Integer errorCode;
+
+    /**
+     * @return
+     */
+    @Override
+    public long getMsgID() {
+        return messageId;
+    }
 }

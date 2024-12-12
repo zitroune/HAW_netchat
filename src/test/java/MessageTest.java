@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MessageTest {
 
     private ObjectMapper objectMapper;
-    private String textMessageJson = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":3232235522,\"CHECKSUM\":0},\"BODY\":{\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\",\"MSG_ID\":0}}";
+    private String textMessageJson = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":3232235522,\"CHECKSUM\":0},\"BODY\":{\"MSG_ID\":0,\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\"}}";
 
     private String routingInformationJson = "{\"HEADER\":{\"MSG_TYPE\":1,\"TTL\":1,\"SIZE\":39,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":3232235522,\"CHECKSUM\":0},\"BODY\":{\"ROUTING_TABLE\":[{\"DESTINATION\":3232236032,\"NETMASK\":4294967040,\"GATEWAY\":3232236034,\"HOP_COUNT\":2},{\"DESTINATION\":167772160,\"NETMASK\":4278190080,\"GATEWAY\":3232236035,\"HOP_COUNT\":3},{\"DESTINATION\":2886729728,\"NETMASK\":4293918720,\"GATEWAY\":3232236036,\"HOP_COUNT\":1}]}}";
 

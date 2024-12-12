@@ -50,7 +50,7 @@ public class SelectorService implements Runnable {
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
             if (key.isReadable()) {
-                //TODO publish ReadableSelectedKeyEvent
+                dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
             if (key.isWritable()) {
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
@@ -62,25 +62,20 @@ public class SelectorService implements Runnable {
     }
 
     private void handleRequestWriteKeyEvent(RequestWriteKeyEvent requestWriteKeyEvent)  {
-        try {
-            Set<SelectionKey> keys = selector.keys();
-            for (SelectionKey key : keys) {
-                Channel channel = key.channel();
-                if (channel instanceof ServerSocketChannel) {
-                    continue;
-                }
-                SocketChannel socketChannel = (SocketChannel) key.channel();
-                InetAddress channelAddress = ((InetSocketAddress)socketChannel.getLocalAddress()).getAddress();
-                InetAddress gatewayAddress = requestWriteKeyEvent.gateway();
-                if(channelAddress.equals(gatewayAddress)) {
-                    key.interestOpsOr(SelectionKey.OP_WRITE);
-                    selector.wakeup();
-                    break;
-                }
+        Set<SelectionKey> keys = selector.keys();
+        for (SelectionKey key : keys) {
+            Channel channel = key.channel();
+            if (channel instanceof ServerSocketChannel) {
+                continue;
             }
-        }
-        catch (IOException e) {
-            System.err.println("Can't handle send message event: " + e.getMessage());
+            SocketChannel socketChannel = (SocketChannel) key.channel();
+            InetAddress channelAddress = socketChannel.socket().getInetAddress();
+            InetAddress gatewayAddress = requestWriteKeyEvent.gateway();
+            if(channelAddress.equals(gatewayAddress)) {
+                key.interestOpsOr(SelectionKey.OP_WRITE);
+                selector.wakeup();
+                break;
+            }
         }
     }
 }

@@ -21,7 +21,7 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getLocalHost().getHostAddress(), 8081);
+        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getByName("10.8.0.10"), 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);
@@ -33,7 +33,7 @@ public class ConnectionService {
 
         dispatcher.getEvents()
                 .ofType(AcceptableSelectedKeyEvent.class)
-                .subscribe(this::handleSelectedKey);
+                .subscribe(this::handleAcceptableSelectedKey);
 
         dispatcher.getEvents()
                 .ofType(ConnectToNewUserEvent.class)
@@ -55,7 +55,7 @@ public class ConnectionService {
         }
     }
 
-    private void handleSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
+    private void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
         SelectionKey key = acceptableSelectedKeyEvent.key();
 
         if (key.isAcceptable()) {

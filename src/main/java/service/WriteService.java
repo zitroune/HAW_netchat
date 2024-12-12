@@ -40,15 +40,14 @@ public class WriteService implements IWriteService {
             System.err.println("No message found for " + channelAddress);
             return;
         }
-
         String messageAsJson = message.toJSONString();
         byte[] messageByte = messageAsJson.getBytes();
-
         ByteBuffer buffer = ByteBuffer.wrap(messageByte);
+
         try {
             channel.write(buffer);
         } catch (IOException e) {
-            System.err.println("sending failed. Error: " + e.getMessage());
+            System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
         }
         System.out.println("send message: " + messageAsJson);
 
