@@ -42,7 +42,7 @@ public class ConnectionService {
     }
 
     private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
-        InetSocketAddress userAddress = connectToNewUserEvent.userAddress();
+        InetSocketAddress userAddress = new InetSocketAddress(connectToNewUserEvent.userAddress(), 8080);
 
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);

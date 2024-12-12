@@ -33,7 +33,7 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) throws IOException, InterruptedException {
         Dispatcher dispatcher = new Dispatcher();
-        /*
+
         ApplicationContext context = SpringApplication.run(Main.class, args);
         RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
         //UserRepository userRepository = context.getBean(UserRepository.class);
@@ -61,9 +61,7 @@ public class Main {
         // Benutzeroberfläche starten
         userInterface.start();
 
-        // Spring-Kontext beenden
-        // SpringApplication.exit(context);
-        */
+        /*
         Selector selector = Selector.open();
         WriteService writeService = new WriteService(dispatcher);
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
@@ -75,6 +73,8 @@ public class Main {
         Message message = Message.deserializeJson(messageJson);
         dispatcher.publish(new SendMessageEvent(InetAddress.getByName("127.0.2.2"), message));
         selectorService.join();
+        */
+
 
     }
 }

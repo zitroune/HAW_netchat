@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import entity.Route;
 import fachwert.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +55,25 @@ public class RoutingService implements IRoutingService  {
         dispatcher.getEvents()
                 .ofType(RequestUserListEvent.class)
                 .subscribe(this::handleRequestUserListEvent);
+
+        dispatcher.getEvents()
+                .ofType(RequestSendMessageEvent.class)
+                .subscribe(this::handleRequestSendMessageEvent);
+
+        dispatcher.getEvents()
+                .ofType(DisconnectUserEvent.class)
+                .subscribe(this::handleDisconnectUserEvent);
+    }
+
+    private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
+    }
+
+    private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
+        Message sendMessage = requestSendMessageEvent.msg();
+        InetAddress destination = requestSendMessageEvent.destination();
+
+        InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+        dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
     }
 
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {

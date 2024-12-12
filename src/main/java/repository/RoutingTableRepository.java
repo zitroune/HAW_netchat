@@ -34,6 +34,9 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Route> findByGateway(InetAddress gateway);
 
+    @Transactional
+    Route findGatewayByDestination(InetAddress destination);
+
     @Modifying
     @Transactional
     @Query("DELETE FROM Route r WHERE r.gateway = :gateway")
