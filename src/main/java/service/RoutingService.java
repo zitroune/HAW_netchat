@@ -4,13 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import entity.Route;
 import fachwert.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import reactor.core.scheduler.Schedulers;
 import repository.RoutingTableRepository;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -20,7 +16,6 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 @Service
 public class RoutingService implements IRoutingService  {
@@ -45,7 +40,7 @@ public class RoutingService implements IRoutingService  {
 
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
-                .ofType(RoutingInformationEvent.class)
+                .ofType(ReceiveRoutingInformationEvent.class)
                 .subscribe(this::handleRoutingInformationEvent);
 
         dispatcher.getEvents()
@@ -63,9 +58,13 @@ public class RoutingService implements IRoutingService  {
         dispatcher.getEvents()
                 .ofType(DisconnectUserEvent.class)
                 .subscribe(this::handleDisconnectUserEvent);
+
+
     }
 
+
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
+        // TODO implement
     }
 
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
@@ -90,7 +89,7 @@ public class RoutingService implements IRoutingService  {
     }
 
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
-    protected void handleRoutingInformationEvent(RoutingInformationEvent routingInformation) {
+    protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
         //System.out.println("received RoutingInformationPayload");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 

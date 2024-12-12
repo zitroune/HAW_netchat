@@ -23,7 +23,7 @@ public class ReceivingService implements IReceivingService {
                 case TEXT -> dispatcher.publish(new ReceiveTextEvent(message));
                 case ACKNOWLEDGE -> dispatcher.publish(new ReceiveAcknowledgeEvent(message));
                 case NOT_ACKNOWLEDGE -> dispatcher.publish(new ReceiveNotAcknowledgeEvent(message));
-                case ROUTING_INFORMATION -> dispatcher.publish(new RoutingInformationEvent((RoutingInformationPayload) message.getPayload()));
+                case ROUTING_INFORMATION -> dispatcher.publish(new ReceiveRoutingInformationEvent((RoutingInformationPayload) message.getPayload()));
             }
         } else {
             // Nachricht ist für jemand anderes, ClientService muss auf TTL und SplitHorizon checken

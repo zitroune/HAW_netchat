@@ -1,7 +1,6 @@
 package main;
 
 import fachwert.*;
-import org.aspectj.bridge.MessageHandler;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import service.*;
@@ -19,10 +18,6 @@ import entity.Route;
 
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-import java.nio.channels.Selector;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,7 +50,7 @@ public class Main {
         RoutingInformationPayload routePayload = new RoutingInformationPayload();
         routePayload.setRoutingTable(routingTable);
 
-        dispatcher.publish(new RoutingInformationEvent(routePayload));
+        dispatcher.publish(new ReceiveRoutingInformationEvent(routePayload));
 
 
         // Benutzeroberfläche starten
