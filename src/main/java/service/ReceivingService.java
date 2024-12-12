@@ -129,7 +129,7 @@ public class ReceivingService implements IReceivingService {
             case TEXT -> new ReceiveTextEvent(message);
             case ACKNOWLEDGE -> new ReceiveAcknowledgeEvent(message);
             case NOT_ACKNOWLEDGE -> new ReceiveNotAcknowledgeEvent(message);
-            case ROUTING_INFORMATION -> new RoutingInformationEvent((RoutingInformationPayload) message.getPayload());
+            case ROUTING_INFORMATION -> new ReceiveRoutingInformationEvent((RoutingInformationPayload) message.getPayload());
             default -> null;
         };
     }

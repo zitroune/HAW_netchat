@@ -262,7 +262,7 @@ public class UserService implements IUserService {
     private void handleDisconnectFromUserInput(String input) {
         boolean success = false;
         try {
-            InetAddress userAddress = InetAddress.getByAddress(input.getBytes());
+            InetAddress userAddress = InetAddress.getByName(input);
             dispatcher.publish(new DisconnectUserEvent(userAddress));
             // TODO handle DisconnectUserEvent in RoutingService
             success = true;

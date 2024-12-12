@@ -2,7 +2,10 @@ package service;
 
 import fachwert.AcceptableSelectedKeyEvent;
 import fachwert.ConnectToNewUserEvent;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
+import werkzeug.IpProvider;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -21,7 +24,10 @@ public class ConnectionService {
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetSocketAddress serverAddress = new InetSocketAddress(InetAddress.getByName("10.8.0.10"), 8080);
+        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+
+
+        InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
         serverSocketChannel.configureBlocking(false);
