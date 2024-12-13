@@ -1,5 +1,6 @@
 package service;
 
+import entity.Route;
 import fachwert.*;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -12,6 +13,8 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConnectionService {
     private final Selector selector;
@@ -76,7 +79,21 @@ public class ConnectionService {
             logSocketInfo(userSocketChannel);
 
             Message routingInformationMessage = Message.build(connectToNewUserEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
+
+            // TODO Dummy, ich sende erstmal nur mich selber als Routing Information in erster Nachricht
+//            InetAddress destination = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+//            Route route = new Route(destination, 24, destination, 1);
+//            List<Route> routingTable = new ArrayList<>();
+//            routingTable.add(route);
+//            RoutingInformationPayload routePayload = new RoutingInformationPayload();
+//            routePayload.setRoutingTable(routingTable);
+//            routingInformationMessage.setPayload(routePayload);
+
             dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, connectToNewUserEvent.userAddress()));
+
+
+            // TODO Send RequestRoutingTable
+            // Problem: muss ich hier warten?
 
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);

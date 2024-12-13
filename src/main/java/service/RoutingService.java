@@ -8,6 +8,7 @@ import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import repository.RoutingTableRepository;
+import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
@@ -75,17 +76,23 @@ public class RoutingService implements IRoutingService  {
         Message sendMessage = requestSendMessageEvent.msg();
         InetAddress destination = requestSendMessageEvent.destination();
 
-        InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT -> {
-               // all done
+               InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+               if (gateway == null) {
+                   DebugPrinter.debug("Error: Gateway could not be found in database");
+                   return;
+               }
+               dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
            }
            case ROUTING_INFORMATION -> {
                RoutingInformationPayload routingPayload = new RoutingInformationPayload();
                routingPayload.setRoutingTable(getAllRoutes());
 
                sendMessage.setPayload(routingPayload);
+               dispatcher.publish(new SendMessageEvent(requestSendMessageEvent.destination(), sendMessage)); // Send to WriteService
            }
            case ACKNOWLEDGE ->  {
                // TODO?
@@ -94,7 +101,7 @@ public class RoutingService implements IRoutingService  {
                // TODO
            }
        }
-       dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
+
     }
 
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
