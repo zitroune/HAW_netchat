@@ -50,7 +50,7 @@ public class IpProvider {
      */
     public static void initialize() throws UnknownHostException {
         getNonLoopbackIP();
-        ipAddress = InetAddressHelper.InetAddressToLong(InetAddress.getLocalHost());
+        //ipAddress = InetAddressHelper.InetAddressToLong(InetAddress.getLocalHost());
     }
 
     /**

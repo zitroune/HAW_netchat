@@ -1,5 +1,6 @@
 package fachwert;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import entity.Route;
 import lombok.Data;
@@ -18,6 +19,7 @@ public class RoutingInformationPayload implements IPayload {
      * @return
      */
     @Override
+    @JsonIgnore
     public long getMsgID() {
         return -1;
     }
