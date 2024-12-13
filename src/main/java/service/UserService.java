@@ -34,6 +34,7 @@ public class UserService implements IUserService {
         //this.userRepository = userRepository;
         this.userList = new LinkedList<>();
         this.msgID = 0;
+        this.sendMessages = new ArrayList<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
