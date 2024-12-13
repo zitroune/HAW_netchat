@@ -29,7 +29,8 @@ public class IpProvider {
                             String ip = addr.getHostAddress();
                             // Prüfe, ob die IP mit "10." beginnt
                             if (ip.startsWith("10.")) {
-                                System.out.println("Found 10er IP-Adresse: " + ip);
+                                DebugPrinter.debug("Found 10er IP-Adresse: " + ip);
+                                ipAddress = InetAddressHelper.InetAddressToLong(addr);
                                 return; // 10er IP gefunden, beenden
                             }
                         }
