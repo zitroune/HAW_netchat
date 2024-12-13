@@ -3,6 +3,7 @@ package service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.*;
+import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
@@ -87,6 +88,7 @@ public class ReceivingService implements IReceivingService {
 
     @Override
     public void handleMessage(InetAddress senderAddress, Message message) {
+        DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {
             IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, INVALID_MESSAGE_FORMAT_ERROR, null);
             dispatcher.publish(sendNotAckMessageEvent);
@@ -96,11 +98,12 @@ public class ReceivingService implements IReceivingService {
 
         long destinationAddress = message.getHeader().getDestinationIP();
         if (isMessageForUs(destinationAddress)) {
+            DebugPrinter.debug("Received Message for us");
             IEvent receiveMessageEvent = createReceiveMessageEvent(message);
             IEvent sendAckMessageEvent = createSendAckMessageEvent(message, destinationAddress);
-
             dispatcher.publish(receiveMessageEvent);
             dispatcher.publish(sendAckMessageEvent);
+
         } else {
             IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
             dispatcher.publish(messageForwardingEvent);

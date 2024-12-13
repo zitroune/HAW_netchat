@@ -72,11 +72,8 @@ public class RoutingService implements IRoutingService  {
     }
 
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
-
         Message sendMessage = requestSendMessageEvent.msg();
         InetAddress destination = requestSendMessageEvent.destination();
-
-
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT -> {
@@ -107,6 +104,7 @@ public class RoutingService implements IRoutingService  {
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
         List<InetAddress> users = routingTableRepository.findDistinctDestinations();
         //System.out.println("UserListConversion: " + users.toString());
+        DebugPrinter.debug("User List from Repository: " + users.toString());
         dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
     }
 
@@ -120,7 +118,19 @@ public class RoutingService implements IRoutingService  {
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
     protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
         //System.out.println("received RoutingInformationPayload");
+        DebugPrinter.debug("RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
+
+        DebugPrinter.debug("IDs neue Route: ");
+        for (Route route : newRoutes) {
+
+            DebugPrinter.debug(route.getId().toString());
+        }
+        DebugPrinter.debug("Ende");
+
+        DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
+
+        // TODO muss ich selber das Gateway auf den Absender setzen für alle Routen von diesem Nachbarn?
 
         if (newRoutes.isEmpty()) {
             throw new IllegalArgumentException("Routing information payload cannot be empty");
@@ -137,7 +147,7 @@ public class RoutingService implements IRoutingService  {
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
-
+        DebugPrinter.debug(getAllRoutes().toString());
         // TODO Optimiere nach schnellster Route
 
     }

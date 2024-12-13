@@ -26,12 +26,14 @@ public class UserService implements IUserService {
 
     private State currentState = State.START;
 
+    private long msgID;
+
     @Autowired
     public UserService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         //this.userRepository = userRepository;
         this.userList = new LinkedList<>();
-
+        this.msgID = 0;
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
@@ -136,6 +138,7 @@ public class UserService implements IUserService {
             index++;
         }
         userList = newUserListTemp;
+        DebugPrinter.debug("User List from US: " + userList.toString());
 
         currentState = State.SHOWING_USER_LIST;
         showUserList();
@@ -597,6 +600,8 @@ public class UserService implements IUserService {
     private Message composeMessage(String text) {
         TextPayload payload = new TextPayload();
         payload.setText(text);
+        payload.setMessageId(msgID);
+        msgID++;
         return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
 }

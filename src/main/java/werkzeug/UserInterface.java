@@ -73,6 +73,10 @@ public class UserInterface implements IUserInterface {
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
+                    if (line.trim().isEmpty()) {
+                        // Ignoriere leere Eingaben
+                        continue;
+                    }
                     dispatcher.publish(new UserInputEvent(line));
                 }
             } catch (IOException e) {

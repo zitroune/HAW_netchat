@@ -1,7 +1,10 @@
 package entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import jakarta.persistence.*;
+import org.springframework.context.annotation.Primary;
+
 import java.net.InetAddress;
 
 /**
@@ -17,6 +20,8 @@ import java.net.InetAddress;
 public class Route {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonIgnore
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(nullable = false)
