@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 public interface IRoutingService {
-    /**
-     * Aktualisiert die Routing-Tabelle basierend auf einer anderen Tabelle.
-     */
-    void update(@NonNull IRoutingService other, InetAddress srcClient);
 
     /**
      * Gibt die Tabelle als Liste von Routen zurück.

@@ -1,6 +1,5 @@
 package main;
 
-import fachwert.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import service.*;
@@ -10,21 +9,14 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
 //import repository.UserRepository;
-import service.RoutingInformationFeeder;
+import werkzeug.RoutingInformationFeeder;
 import service.RoutingService;
 import werkzeug.Dispatcher;
-import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 import werkzeug.UserInterface;
-import entity.Route;
 
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.UnknownHostException;
 import java.nio.channels.Selector;
-import java.util.ArrayList;
-import java.util.List;
 
 @SpringBootApplication
 @EnableJpaRepositories(basePackages = "repository")

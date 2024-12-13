@@ -1,8 +1,6 @@
 package service;
 
-import fachwert.AcceptableSelectedKeyEvent;
-import fachwert.ConnectToNewUserEvent;
-import jakarta.persistence.criteria.CriteriaBuilder;
+import fachwert.*;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
@@ -45,6 +43,26 @@ public class ConnectionService {
                 .ofType(ConnectToNewUserEvent.class)
                 .subscribe(this::handleConnectToNewUser);
 
+        dispatcher.getEvents()
+                .ofType(RequestSendeTextMessageEvent.class)
+                .subscribe(this::handleRequestSendeTextMessageEvent);
+
+    }
+
+    private void handleRequestSendeTextMessageEvent(RequestSendeTextMessageEvent requestSendeTextMessageEvent) {
+        InetSocketAddress userAddress = new InetSocketAddress(requestSendeTextMessageEvent.destination(), 8080);
+
+        try {
+            SocketChannel userSocketChannel = SocketChannel.open(userAddress);
+            userSocketChannel.configureBlocking(false);
+            userSocketChannel.register(selector, SelectionKey.OP_READ);
+            selector.wakeup();
+            logSocketInfo(userSocketChannel);
+            dispatcher.publish(new RequestSendMessageEvent(requestSendeTextMessageEvent.msg(), requestSendeTextMessageEvent.destination()));
+        } catch (IOException e) {
+            System.err.println("Could not connect to " + userAddress);
+        }
+
     }
 
     private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
@@ -56,9 +74,15 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_READ);
             selector.wakeup();
             logSocketInfo(userSocketChannel);
+
+            Message routingInformationMessage = Message.build(connectToNewUserEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
+            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, connectToNewUserEvent.userAddress()));
+
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
         }
+
+
     }
 
     private void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {

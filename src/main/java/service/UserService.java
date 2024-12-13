@@ -5,6 +5,7 @@ import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 //import repository.UserRepository;
+import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
@@ -21,7 +22,7 @@ public class UserService implements IUserService {
     private User currentUser;
 
     private List<User> userList;
-    private List<Integer> sendMessagesID;
+    private List<Message> sendMessages;
 
     private State currentState = State.START;
 
@@ -218,10 +219,8 @@ public class UserService implements IUserService {
 
     private void handleConnectingToUserInput(String input) {
         try {
-            // 1. Eingabe in zwei Teile splitten
             String[] parts = input.split(" ", 2);
 
-            // 2. Überprüfen, ob die Eingabe aus genau zwei Teilen besteht
             if (parts.length != 2) {
                 currentState = State.MAIN_MENU;
                 showMainMenu();
@@ -232,7 +231,6 @@ public class UserService implements IUserService {
             String ipString = parts[0];
             String username = parts[1];
 
-            // 3. Überprüfen, ob der erste Teil eine gültige IPv4-Adresse ist
             InetAddress ipDestination;
             try {
                 ipDestination = InetAddress.getByName(ipString);
@@ -243,15 +241,16 @@ public class UserService implements IUserService {
                 return;
             }
 
-            // 4. Überprüfen, ob der zweite Teil (Username) nicht länger als 30 Zeichen ist
             if (username.length() > 30) {
                 currentState = State.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("Error: Username must not exceed 30 characters\n"));
                 return;
             }
-            // 5. Wenn alles gültig ist, Ereignis veröffentlichen
+            DebugPrinter.debug("ConnectToNewUserEvent send from UserService");
             dispatcher.publish(new ConnectToNewUserEvent(ipDestination));
+
+
         } catch (Exception e) {
             currentState = State.MAIN_MENU;
             showMainMenu();
@@ -393,7 +392,10 @@ public class UserService implements IUserService {
 
         Message msg = composeMessage(input);
         currentUser.getChat().addMessage(msg);
-        dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
+        //dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
+        dispatcher.publish(new RequestSendeTextMessageEvent(msg, currentUser.getAddress()));
+
+        sendMessages.add(msg);
         currentState = State.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();

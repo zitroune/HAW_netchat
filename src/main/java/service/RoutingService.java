@@ -54,6 +54,14 @@ public class RoutingService implements IRoutingService  {
                 .ofType(DisconnectUserEvent.class)
                 .subscribe(this::handleDisconnectUserEvent);
 
+        dispatcher.getEvents()
+                .ofType(DisconnectFromNetworkEvent.class)
+                .subscribe(this::handleDisconnectFromNetworkEvent);
+
+
+    }
+
+    private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
 
     }
 
@@ -63,11 +71,30 @@ public class RoutingService implements IRoutingService  {
     }
 
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
+
         Message sendMessage = requestSendMessageEvent.msg();
         InetAddress destination = requestSendMessageEvent.destination();
 
         InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
-        dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
+
+       switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
+           case TEXT -> {
+               // all done
+           }
+           case ROUTING_INFORMATION -> {
+               RoutingInformationPayload routingPayload = new RoutingInformationPayload();
+               routingPayload.setRoutingTable(getAllRoutes());
+
+               sendMessage.setPayload(routingPayload);
+           }
+           case ACKNOWLEDGE ->  {
+               // TODO?
+           }
+           case NOT_ACKNOWLEDGE -> {
+               // TODO
+           }
+       }
+       dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
     }
 
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
@@ -105,6 +132,7 @@ public class RoutingService implements IRoutingService  {
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
 
         // TODO Optimiere nach schnellster Route
+
     }
 
     @Override
@@ -126,59 +154,6 @@ public class RoutingService implements IRoutingService  {
         return new ObjectMapper().writeValueAsString(routes);
     }
 
-    // change IRoutingService to real routing information input
-    @Override
-    public void update(@NonNull IRoutingService other, InetAddress srcGateway) {
-        Map<InetAddress, List<Route>> otherRoutes = other.getTableData();
-
-        for (Map.Entry<InetAddress, List<Route>> entry : otherRoutes.entrySet()) {
-            InetAddress destination = entry.getKey();
-            List<Route> routesFromOther = entry.getValue();
-
-            // Filter Routen mit zu vielen Hops
-            routesFromOther.removeIf(route -> route.getHopCount() > MAX_HOP_COUNT);
-
-            // Prüfe, ob bereits Routen für die Zieladresse existieren
-            List<Route> existingRoutes = routingTableRepository.findByDestination(destination);
-
-            if (existingRoutes.isEmpty()) {
-                // Neue Routen speichern
-                for (Route route : routesFromOther) {
-                    route.setGateway(srcGateway); // Setze die Gateway-Adresse
-                    routingTableRepository.save(route);
-                }
-            } else {
-                // Bestehende Routen aktualisieren oder zusammenführen
-                mergeRoutesForDestination(destination, routesFromOther, srcGateway);
-            }
-        }
-    }
-
-    private void mergeRoutesForDestination(InetAddress destination, List<Route> newRoutes, InetAddress srcGateway) {
-        List<Route> existingRoutes = routingTableRepository.findByDestination(destination);
-
-        for (Route newRoute : newRoutes) {
-            boolean routeExists = existingRoutes.stream()
-                .anyMatch(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()));
-
-            if (!routeExists) {
-                // Neue Route hinzufügen
-                newRoute.setGateway(srcGateway);
-                routingTableRepository.save(newRoute);
-            } else {
-                // Aktualisiere die bestehende Route, falls die Hop-Anzahl niedriger ist
-                existingRoutes.stream()
-                    .filter(existingRoute -> existingRoute.getGateway().equals(newRoute.getGateway()))
-                    .findFirst()
-                    .ifPresent(existingRoute -> {
-                        if (newRoute.getHopCount() < existingRoute.getHopCount()) {
-                            existingRoute.setHopCount(newRoute.getHopCount());
-                            routingTableRepository.save(existingRoute);
-                        }
-                    });
-            }
-        }
-    }
 
     public List<Route> getAllRoutes() {
         return routingTableRepository.findAll();
