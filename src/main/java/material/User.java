@@ -1,6 +1,7 @@
 package material;
 
 import fachwert.Message;
+import fachwert.TextPayload;
 import lombok.Data;
 import werkzeug.InetAddressHelper;
 
@@ -43,7 +44,8 @@ public class User {
             long msgAddress = msg.getHeader().getSenderIP();
             if (InetEqualsLongAddress(address, msgAddress)) {
                 // Message ist vom eigenen User
-                String myText = "you: " + msg.getPayload();
+                TextPayload txt = (TextPayload) msg.getPayload();
+                String myText = "you: " + txt.getText();
                 history.append(String.format("%-50s\n", myText)); // Links ausgerichteter String mit Breite 50
             } else {
                 // Message ist vom anderen User

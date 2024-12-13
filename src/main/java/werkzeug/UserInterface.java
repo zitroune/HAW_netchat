@@ -3,16 +3,19 @@ package werkzeug;
 
 import fachwert.UserInputCancelEvent;
 import fachwert.UserInputEvent;
+import fachwert.UserOutputClearEvent;
 import fachwert.UserOutputEvent;
 import org.jline.reader.*;
 import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
+import org.jline.utils.InfoCmp;
 
 import java.io.IOException;
 
 public class UserInterface implements IUserInterface {
     private final Dispatcher dispatcher;
+    Terminal terminal;
 
     public UserInterface(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
@@ -21,6 +24,14 @@ public class UserInterface implements IUserInterface {
         dispatcher.getEvents()
                 .ofType(UserOutputEvent.class)
                 .subscribe(this::handleOutputEventEvent);
+
+        dispatcher.getEvents()
+                .ofType(UserOutputClearEvent.class)
+                .subscribe(this::handleOutputClearEventEvent);
+    }
+
+    private void handleOutputClearEventEvent(UserOutputClearEvent userOutputClearEvent) {
+        clearScreen();
     }
 
     private void handleOutputEventEvent(UserOutputEvent oe) {
@@ -31,7 +42,7 @@ public class UserInterface implements IUserInterface {
     public void start() {
         new Thread(() -> {
             try {
-                Terminal terminal = TerminalBuilder.terminal();
+                terminal = TerminalBuilder.terminal();
                 LineReader reader = LineReaderBuilder.builder()
                         .terminal(terminal)
                         .parser(new DefaultParser())
@@ -45,20 +56,20 @@ public class UserInterface implements IUserInterface {
 
                 reader.getWidgets().put("handle-esc", handleEsc);
 
+                //terminal.puts(InfoCmp.Capability.clear_screen);
+                terminal.flush();
+                System.out.println("Terminal type: " + terminal.getType());
 
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
-                System.out.println();
-                System.out.println("-----------------------------------------------------------");
-                System.out.println("-------------------- NETCHAT INTERFACE --------------------");
-                System.out.println("----------- based on network chat protocol v05 ------------");
-                System.out.println("-----------------------------------------------------------");
-                System.out.println();
-                Thread.sleep(250);
-                System.out.println("👋 welcome, user\n");
-                System.out.println("                                  connect to RN people ✉️\n");
-
-                Thread.sleep(250);
+                clearScreen();
                 dispatcher.publish(new UserInputEvent("Start"));
+
+//                Thread.sleep(250);
+//                System.out.println("👋 welcome, user\n");
+//                System.out.println("                                  connect to RN people ✉️\n");
+//
+//
+//
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
@@ -66,8 +77,6 @@ public class UserInterface implements IUserInterface {
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
             }
         }).start();
     }
@@ -76,5 +85,18 @@ public class UserInterface implements IUserInterface {
         System.out.println(message);
     }
 
+    private void clearScreen() {
+        terminal.writer().print("\u001b[H\u001b[2J");
+        terminal.flush();
+        showHeader();
+    }
 
+    private void showHeader() {
+        System.out.println();
+        System.out.println("-----------------------------------------------------------");
+        System.out.println("-------------------- NETCHAT INTERFACE --------------------");
+        System.out.println("----------- based on network chat protocol v05 ------------");
+        System.out.println("-----------------------------------------------------------");
+        System.out.println();
+    }
 }
