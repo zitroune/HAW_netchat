@@ -1,9 +1,11 @@
+
 plugins {
     id("java")
     //id("io.freefair.lombok") version "8.3"
     id("org.springframework.boot") version "3.1.4"
     id("io.spring.dependency-management") version "1.1.0"
     application
+    id("com.github.johnrengelman.shadow") version "8.1.1" // Version anpassen
 }
 
 group = "org.example"
@@ -31,6 +33,15 @@ dependencies {
 application {
     // Hauptklasse deiner Anwendung
     mainClass.set("main.Main")
+}
+
+// Konfiguration für das Shadow-JAR
+tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+    manifest {
+        attributes(
+                "Main-Class" to "com.example.Main"
+        )
+    }
 }
 
 tasks.test {

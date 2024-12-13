@@ -30,8 +30,14 @@ public class User {
     public String getChatHistory() {
 
         StringBuilder history = new StringBuilder();
-        history.append("--- USER CHAT").append("\n").
+        history.append("\n--------------------- USER CHAT ---------------------------").append("\n").
                 append(address.getHostAddress()).append(" ").append(name).append("\n");
+
+        if (chat.getMessages().isEmpty()) {
+            history.append("chat is empty\n");
+        } else {
+
+        }
 
         for (Message msg : chat.getMessages()) {
             long msgAddress = msg.getHeader().getSenderIP();

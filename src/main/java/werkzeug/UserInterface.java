@@ -44,17 +44,21 @@ public class UserInterface implements IUserInterface {
                 };
 
                 reader.getWidgets().put("handle-esc", handleEsc);
+
+
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
                 System.out.println();
-                System.out.println("-------- NETCHAT INTERFACE --------");
-                System.out.println("based on network chat protocol v05");
+                System.out.println("-----------------------------------------------------------");
+                System.out.println("-------------------- NETCHAT INTERFACE --------------------");
+                System.out.println("----------- based on network chat protocol v05 ------------");
+                System.out.println("-----------------------------------------------------------");
                 System.out.println();
                 Thread.sleep(250);
-                System.out.println("👋 welcome, user");
+                System.out.println("👋 welcome, user\n");
+                System.out.println("                                  connect to RN people ✉️\n");
+
                 Thread.sleep(250);
-
                 dispatcher.publish(new UserInputEvent("Start"));
-
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {

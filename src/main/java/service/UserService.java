@@ -22,8 +22,6 @@ public class UserService implements IUserService {
     private List<User> userList;
     private List<Integer> sendMessagesID;
 
-    //private final UserRepository userRepository;
-
     private State currentState = State.START;
 
     @Autowired
@@ -109,6 +107,62 @@ public class UserService implements IUserService {
         }
     }
 
+    private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
+
+        List<User> newUserListTemp = new LinkedList<>();
+        List<InetAddress> usersAddresses = listEvent.users();
+
+        int index = 0;
+
+        for (InetAddress userAddress : usersAddresses) {
+            boolean found = false;
+            for (User user : userList) {
+                if (user.getAddress().equals(userAddress)) {
+                    user.setIndex(index);
+                    newUserListTemp.add(user);
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                String username = "user" + index;
+                User newUser = new User(userAddress, username, index);
+                newUserListTemp.add(newUser);
+            }
+            index++;
+        }
+
+        userList = newUserListTemp;
+
+        StringBuilder userListString = new StringBuilder();
+
+        userListString.append("\n--------------------- USER LIST ---------------------------\n");
+
+        // Kopfzeile
+        userListString.append(String.format("%-3s | %-20s | %-32s%n", "   ", "IPv4", "USER NAME"));
+
+        // Trennzeile
+        userListString.append(String.format("%-3s-+-%-20s-+-%-32s%n", "---", "--------------------", "------------------------------"));
+
+        for (User user : userList) {
+            // ID mit eckigen Klammern, z.B. "[0]", wird in einem 5 Zeichen breiten Feld
+            // linksbündig ausgegeben. "[0]" hat 3 Zeichen, wird also mit Leerzeichen aufgefüllt.
+            userListString.append(String.format("%-3s | %-20s | %-32s%n",
+                    "[" + user.getIndex() + "]",
+                    user.getAddress().getHostAddress(),
+                    user.getName()));
+        }
+
+        userListString.append("-----------------------------------------------------------\n")
+                .append("[X] back\n")
+                .append("enter [?] for USER OPTIONS\n");
+
+        // Ausgabe
+        dispatcher.publish(new UserOutputEvent(userListString.toString()));
+    }
+
+
     private void handleUserInputEvent(UserInputEvent inEvent) {
         String input = inEvent.input();
         switch (currentState) {
@@ -150,13 +204,9 @@ public class UserService implements IUserService {
         }
     }
 
-    private void handleShowingChatOptions(String input) {
-//        --- CHAT OPTIONS
-//                [0] send new message
-//                [1] refresh
-//                [x] back
-//        enter [?]
+    // HANDLE INPUT
 
+    private void handleShowingChatOptions(String input) {
         switch (input.toLowerCase()) {
             case "0":
                 currentState = State.ENTER_CHAT;
@@ -173,14 +223,6 @@ public class UserService implements IUserService {
                 currentState = State.SHOWING_USER_OPTIONS;
                 dispatcher.publish(new UserOutputEvent("Error: Invalid Input"));
         }
-
-
-    }
-
-    private Message composeMessage(String text) {
-        TextPayload payload = new TextPayload();
-        payload.setText(text);
-        return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
 
     private void handleShowUserOptionsInput(String input) {
@@ -207,20 +249,7 @@ public class UserService implements IUserService {
         }
     }
 
-    private void showChatOfUser() {
-        String chatHistory = "";
-        for (User user : userList) {
-            if (currentUser.getIndex()==user.getIndex()) {
-
-                chatHistory = user.getChatHistory();
-                break;
-            }
-        }
-        dispatcher.publish(new UserOutputEvent(chatHistory));
-    }
-
     private void handleShowUserListInput(String input) {
-
         if (input.equalsIgnoreCase("x")) {
             currentState = State.MAIN_MENU;
             showMainMenu();
@@ -240,19 +269,6 @@ public class UserService implements IUserService {
             }
         }
         currentState = State.SHOWING_USER_OPTIONS;
-    }
-
-    private void showUserOptions() {
-        StringBuilder userOptions = new StringBuilder();
-        userOptions.append("--- USER OPTIONS").append("\n").
-                append(currentUser.getAddress().getHostAddress()).append(" ").append(currentUser.getName()).append("\n");
-        userOptions.
-                append("[0] open chat\n").
-                append("[1] set user name\n").
-                append("[2] disconnect\n").
-                append("[x] back\n").
-                append("enter [?] for user options");
-        dispatcher.publish(new UserOutputEvent(userOptions.toString()));
     }
 
     private void handleExitInput(String input) {
@@ -311,25 +327,15 @@ public class UserService implements IUserService {
         showUserOptions();
     }
 
-    private void showChatOptions() {
-        String chatOptions = """
-                --- CHAT OPTIONS
-                [0] send new message
-                [1] refresh
-                [x] back
-                enter [?]
-                """;
-        //currentState = State.MAIN_MENU;
-        dispatcher.publish(new UserOutputEvent(chatOptions));
-    }
 
     private void handleConnectingToUserInput(String input) {
         try {
-            InetAddress ipDestination = InetAddress.getByAddress(input.getBytes());
+            InetAddress ipDestination = InetAddress.getByName(input);
             dispatcher.publish(new ConnectToNewUserEvent(ipDestination));
         } catch(java. net. UnknownHostException e) {
-            dispatcher.publish(new UserOutputEvent("Error: invalid IPv4 Address"));
-            currentState = State.SHOWING_USER_OPTIONS;
+            dispatcher.publish(new UserOutputEvent("Error: invalid IPv4 Address\n0"));
+            currentState = State.MAIN_MENU;
+            showMainMenu();
         }
     }
 
@@ -339,7 +345,7 @@ public class UserService implements IUserService {
             if (InetEqualsLongAddress(user.getAddress(), IpProvider.getIpAddress())) {
                 // Wir sind es selbst
                 user.setName(input);
-                dispatcher.publish(new UserOutputEvent(user.getName() +  " set to: " + user.getName()));
+                dispatcher.publish(new UserOutputEvent(user.getName() +  " set to: " + user.getName() + "\n"));
                 found = true;
                 break;
             }
@@ -372,10 +378,23 @@ public class UserService implements IUserService {
         currentState = State.SHOWING_USER_OPTIONS;
     }
 
+    private void showUserOptions() {
+        StringBuilder userOptions = new StringBuilder();
+
+        userOptions.append("\n--------------------- USER OPTIONS ------------------------").append("\n").
+                append(currentUser.getAddress().getHostAddress()).append(" ").append(currentUser.getName()).append("\n");
+        userOptions.
+                append("[0] open chat\n").
+                append("[1] set user name\n").
+                append("[2] disconnect\n").
+                append("[x] back\n").
+                append("enter [?] for user options\n");
+        dispatcher.publish(new UserOutputEvent(userOptions.toString()));
+    }
 
     private void showMainMenu() {
         String mainMenu = """
-                --- MAIN MENU
+                \n--------------------- MAIN MENU ---------------------------
                 [0] connect to user
                 [1] show user list
                 [2] set your user name
@@ -386,48 +405,21 @@ public class UserService implements IUserService {
         dispatcher.publish(new UserOutputEvent(mainMenu));
     }
 
-
-    private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
-
-        List<User> newUserListTemp = new LinkedList<>();
-        List<InetAddress> usersAddresses = listEvent.users();
-
-        int index = 0;
-
-        for (InetAddress userAddress : usersAddresses) {
-            boolean found = false;
-            for (User user : userList) {
-                if (user.getAddress().equals(userAddress)) {
-                    user.setIndex(index);
-                    newUserListTemp.add(user);
-                    found = true;
-                    break;
-                }
-            }
-
-            if (!found) {
-                String username = "user" + index;
-                User newUser = new User(userAddress, username, index);
-                newUserListTemp.add(newUser);
-            }
-            index++;
-        }
-
-        userList = newUserListTemp;
-
-        StringBuilder userListString = new StringBuilder();
-        userListString.append("--- USER LIST\n");
+    private void showChatOfUser() {
+        String chatHistory = "";
         for (User user : userList) {
-            userListString.append("[")
-                    .append(user.getIndex())
-                    .append("] ")
-                    .append(user.getAddress().getHostAddress())
-                    .append("\t\t") // zwei Tabs
-                    .append(user.getName())
-                    .append("\n");
+            if (currentUser.getIndex()==user.getIndex()) {
+
+                chatHistory = user.getChatHistory();
+                break;
+            }
         }
-        userListString.append("[X] back\n")
-                .append("enter [?]");
-        dispatcher.publish(new UserOutputEvent(userListString.toString()));
+        dispatcher.publish(new UserOutputEvent(chatHistory));
+    }
+
+    private Message composeMessage(String text) {
+        TextPayload payload = new TextPayload();
+        payload.setText(text);
+        return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
 }

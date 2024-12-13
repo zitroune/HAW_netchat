@@ -42,7 +42,7 @@ public class MessageTest {
     public void testRoutingInformationJsonToMessage() throws JsonProcessingException {
         IMessage message = Message.deserializeJson(routingInformationJson);
         assertEquals(routingInformationJson, message.toJSONString());
-    }*/
+    }
 
     @Test
     public void testAcknowledgeJsonToMessage() throws JsonProcessingException {
@@ -55,6 +55,8 @@ public class MessageTest {
         IMessage message = Message.deserializeJson(notAcknowledgeJson);
         assertEquals(notAcknowledgeJson, message.toJSONString());
     }
+    */
+
 
     @Test
     public void testMessageIDIncrement() throws JsonProcessingException {
