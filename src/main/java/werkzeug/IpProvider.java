@@ -1,5 +1,6 @@
 package werkzeug;
-
+import java.net.*;
+import java.util.Enumeration;
 import com.fasterxml.jackson.databind.ser.std.InetAddressSerializer;
 import lombok.Setter;
 
@@ -15,11 +16,39 @@ public class IpProvider {
     @Setter
     private static long ipAddress;
 
+    private static void getNonLoopbackIP() {
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface ni = interfaces.nextElement();
+                if (!ni.isLoopback() && ni.isUp()) {
+                    Enumeration<InetAddress> addresses = ni.getInetAddresses();
+                    while (addresses.hasMoreElements()) {
+                        InetAddress addr = addresses.nextElement();
+                        if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                            String ip = addr.getHostAddress();
+                            // Prüfe, ob die IP mit "10." beginnt
+                            if (ip.startsWith("10.")) {
+                                System.out.println("Found 10er IP-Adresse: " + ip);
+                                return; // 10er IP gefunden, beenden
+                            }
+                        }
+                    }
+                }
+            }
+            System.out.println("No 10er IP-Adresse found.");
+        } catch (SocketException e) {
+            e.printStackTrace();
+            System.out.println("Error while trying to find Non Loopback IP in NetworkInterface");
+        }
+    }
+
     /**
      * Initialisiert die IP-Adresse. Diese Methode sollte beim Systemstart aufgerufen werden.
      * @throws UnknownHostException Wenn die IP-Adresse nicht ermittelt werden kann.
      */
     public static void initialize() throws UnknownHostException {
+        getNonLoopbackIP();
         ipAddress = InetAddressHelper.InetAddressToLong(InetAddress.getLocalHost());
     }
 

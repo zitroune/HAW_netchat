@@ -33,24 +33,9 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) throws IOException, InterruptedException {
 
-        // Check for IP argument
-        if (args.length != 0 && !args[0].isEmpty()) {
-            try {
-                InetAddress ownIP = InetAddress.getByAddress(args[0].getBytes());
-                long longIO = InetAddressHelper.InetAddressToLong(ownIP);
-                IpProvider.setIpAddress(longIO);
-                System.out.println("IP is" + IpProvider.getIpAddress());
-            } catch (UnknownHostException e) {
-                System.out.println("invalid IP argument");
-                throw new RuntimeException();
-            }
-        }
+        // search for your own IP Address
+        IpProvider.initialize();
 
-        InetAddress ownIP = InetAddress.getByName("10.8.0.58");
-        long longIO = InetAddressHelper.InetAddressToLong(ownIP);
-        IpProvider.setIpAddress(longIO);
-        IpProvider.setIpAddress(longIO);
-        System.out.println("IP is" + IpProvider.getIpAddress());
 
         Dispatcher dispatcher = new Dispatcher();
 
@@ -74,11 +59,7 @@ public class Main {
         // routingTable.add(route);
         // RoutingInformationPayload routePayload = new RoutingInformationPayload();
         // routePayload.setRoutingTable(routingTable);
-
         // dispatcher.publish(new ReceiveRoutingInformationEvent(routePayload));
-
-
-        // Benutzeroberfläche starten
 
         Selector selector = Selector.open();
         WriteService writeService = new WriteService(dispatcher);
@@ -86,6 +67,7 @@ public class Main {
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
+
         //dispatcher.publish(new ConnectToNewUserEvent(InetAddress.getByName("10.8.0.22")));
         //Thread.sleep(5000);
         //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
@@ -94,6 +76,7 @@ public class Main {
         //dispatcher.publish(new SendMessageEvent(InetAddress.getByName("10.8.0.22"), message));
         //selectorService.join();
 
+        // Benutzeroberfläche starten
         userInterface.start();
     }
 }
