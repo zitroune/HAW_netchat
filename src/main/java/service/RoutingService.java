@@ -58,12 +58,11 @@ public class RoutingService implements IRoutingService  {
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
                 .subscribe(this::handleDisconnectFromNetworkEvent);
-
-
     }
 
-    private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
 
+    private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
+        // TODO implement
     }
 
 
@@ -87,9 +86,8 @@ public class RoutingService implements IRoutingService  {
            case ROUTING_INFORMATION -> {
                RoutingInformationPayload routingPayload = new RoutingInformationPayload();
                routingPayload.setRoutingTable(getAllRoutes());
-
-               sendMessage.setPayload(routingPayload);
-               dispatcher.publish(new SendMessageEvent(requestSendMessageEvent.destination(), sendMessage)); // Send to WriteService
+               requestSendMessageEvent.msg().setPayload(routingPayload);
+               dispatcher.publish(new SendMessageEvent(requestSendMessageEvent.destination(), requestSendMessageEvent.msg())); // Send to WriteService
            }
            case ACKNOWLEDGE ->  {
                // TODO?
@@ -135,9 +133,6 @@ public class RoutingService implements IRoutingService  {
         if (!allMatchGateway) {
             throw new IllegalArgumentException("All routes must have the same gateway");
         }
-
-        //List<Route> oldRoutes = routingTableRepository.findByGateway(gateway);
-        //routingTableRepository.deleteAll(oldRoutes); // alle alten Routen des Gateways löschen
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen

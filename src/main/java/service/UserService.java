@@ -170,9 +170,6 @@ public class UserService implements IUserService {
             case SETTING_YOUR_USER_NAME:
                 handleSettingYourNameInput(input);
                 break;
-//            case ENTER_CHAT:
-//                handleEnterChatInput(input);
-//                break;
             case SHOWING_CHAT_OPTIONS:
                 handleShowingChatOptions(input);
                 break;
@@ -251,8 +248,9 @@ public class UserService implements IUserService {
                 dispatcher.publish(new UserOutputEvent("Error: Username must not exceed 30 characters\n"));
                 return;
             }
-            DebugPrinter.debug("ConnectToNewUserEvent send from UserService");
-            dispatcher.publish(new ConnectToNewUserEvent(ipDestination));
+            DebugPrinter.debug("RequestSendMessageEvent send from UserService");
+            Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
+            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
 
 
         } catch (Exception e) {
