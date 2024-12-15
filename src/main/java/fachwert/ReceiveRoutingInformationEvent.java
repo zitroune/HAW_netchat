@@ -2,7 +2,9 @@ package fachwert;
 
 import fachwert.message.RoutingInformationPayload;
 
-public record ReceiveRoutingInformationEvent(RoutingInformationPayload routePayload) implements IEvent {
+import java.net.InetAddress;
+
+public record ReceiveRoutingInformationEvent(InetAddress neighborAddress, RoutingInformationPayload routePayload) implements IEvent {
 }
 
 

@@ -107,17 +107,35 @@ public class ReceivingService implements IReceivingService {
         //TODO check Message on errors
 
         long destinationAddress = message.getHeader().getDestinationIP();
-        if (isMessageForUs(destinationAddress)) {
-            DebugPrinter.debug("Received Message for us");
-            IEvent receiveMessageEvent = createReceiveMessageEvent(message);
-            IEvent sendAckMessageEvent = createSendAckMessageEvent(message, destinationAddress);
-            dispatcher.publish(receiveMessageEvent);
-            dispatcher.publish(sendAckMessageEvent);
-
-        } else {
-            IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
-            dispatcher.publish(messageForwardingEvent);
+        if (!isMessageForUs(destinationAddress)) {
+            forwardMessage(message, destinationAddress);
+            return;
         }
+
+        MessageType messageType = message.getHeader().getMsgType();
+        IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
+        DebugPrinter.debug("Received Message for us");
+        dispatcher.publish(receivedMessageEvent);
+        if (messageType == MessageType.TEXT) {
+            IEvent sendAckMessageEvent = createSendAckMessageEvent(message, destinationAddress);
+            dispatcher.publish(sendAckMessageEvent);
+        }
+    }
+
+    private IEvent createReceivedMessageEvent(InetAddress senderAddress, Message message) {
+        return switch (message.getHeader().getMsgType()) {
+            case TEXT -> new ReceiveTextEvent(message);
+            case ACKNOWLEDGE -> new ReceiveAcknowledgeEvent(message);
+            case NOT_ACKNOWLEDGE -> new ReceiveNotAcknowledgeEvent(message);
+            case ROUTING_INFORMATION -> new ReceiveRoutingInformationEvent(senderAddress, (RoutingInformationPayload) message.getPayload());
+            default -> null;
+        };
+
+    }
+
+    private void forwardMessage(Message message, long destinationAddress) {
+        IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
+        dispatcher.publish(messageForwardingEvent);
     }
 
     private IEvent createSendNotAckMessageEvent(InetAddress neighbour, int errorCode, Message message) {
@@ -137,15 +155,6 @@ public class ReceivingService implements IReceivingService {
         return new RequestSendMessageEvent(message, InetAddressHelper.longToInetAddress(destinationAddress));
     }
 
-    private IEvent createReceiveMessageEvent(Message message) {
-        return switch (message.getHeader().getMsgType()) {
-            case TEXT -> new ReceiveTextEvent(message);
-            case ACKNOWLEDGE -> new ReceiveAcknowledgeEvent(message);
-            case NOT_ACKNOWLEDGE -> new ReceiveNotAcknowledgeEvent(message);
-            case ROUTING_INFORMATION -> new ReceiveRoutingInformationEvent((RoutingInformationPayload) message.getPayload());
-            default -> null;
-        };
-    }
 
     private static boolean isMessageForUs(long destinationAddress) {
         return destinationAddress == IpProvider.getIpAddress();
