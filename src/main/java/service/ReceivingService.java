@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 public class ReceivingService implements IReceivingService {
     private static final int BUFFER_SIZE = 1024;
     private static final int INVALID_MESSAGE_FORMAT_ERROR = 3;
+    private static final int TTL_EXPIRED_ERROR = 1;
 
     private final Dispatcher dispatcher;
     public ReceivingService(Dispatcher dispatcher) {
@@ -134,6 +135,12 @@ public class ReceivingService implements IReceivingService {
     }
 
     private void forwardMessage(Message message, long destinationAddress) {
+        int ttl = message.getHeader().getTtl() - 1;
+        if (ttl <= 0) {
+            createSendNotAckMessageEvent(InetAddressHelper.longToInetAddress(destinationAddress), TTL_EXPIRED_ERROR, message);
+            return;
+        }
+        message.getHeader().setTtl((short) ttl);
         IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
         dispatcher.publish(messageForwardingEvent);
     }
