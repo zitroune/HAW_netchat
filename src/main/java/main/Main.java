@@ -9,11 +9,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
 //import repository.UserRepository;
-import werkzeug.RoutingInformationFeeder;
+import werkzeug.*;
 import service.RoutingService;
-import werkzeug.Dispatcher;
-import werkzeug.IpProvider;
-import werkzeug.UserInterface;
 
 import java.io.IOException;
 import java.nio.channels.Selector;
@@ -35,11 +32,19 @@ public class Main {
         RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
         //UserRepository userRepository = context.getBean(UserRepository.class);
 
-        RoutingService routingService = new RoutingService(dispatcher, routingRepository);
-        RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
-        //ReceivingService receivingService = new ReceivingService(dispatcher);
         UserService userService = new UserService(dispatcher);
+        WriteService writeService = new WriteService(dispatcher);
+        ReceivingService receivingService = new ReceivingService(dispatcher);
+        NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);
+        RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
+        RoutingService routingService = new RoutingService(dispatcher, routingRepository);
+        Selector selector = Selector.open();
+        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
+        selectorService.start();
+        // Benutzeroberfläche starten
         UserInterface userInterface = new UserInterface(dispatcher);
+        userInterface.start();
 
         // Beispiel: Eine Route als RoutingInformation senden
         // InetAddress destination = InetAddress.getByName("192.168.0.1");
@@ -53,12 +58,6 @@ public class Main {
         // routePayload.setRoutingTable(routingTable);
         // dispatcher.publish(new ReceiveRoutingInformationEvent(routePayload));
 
-        Selector selector = Selector.open();
-        WriteService writeService = new WriteService(dispatcher);
-        ReceivingService receivingService = new ReceivingService(dispatcher);
-        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
-        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
-        selectorService.start();
 
         //Thread.sleep(5000);
         //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
@@ -67,7 +66,5 @@ public class Main {
         //dispatcher.publish(new SendMessageEvent(InetAddress.getByName("10.8.0.22"), message));
         //selectorService.join();
 
-        // Benutzeroberfläche starten
-        userInterface.start();
     }
 }
