@@ -54,7 +54,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
             selector.wakeup();
             logSocketInfo(userSocketChannel);
-
+x
             // TODO muss hier noch was gepublisht werden?
             //Message routingInformationMessage = Message.build(openChannelToWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
             //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelToWriteEvent.userAddress()));
@@ -70,11 +70,13 @@ public class ConnectionService {
         if (key.isAcceptable()) {
             try {
                 SocketChannel socketChannel = serverSocketChannel.accept();
-                socketChannel.configureBlocking(false);
-                socketChannel.register(selector, SelectionKey.OP_READ);
-                selector.wakeup();
-                //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
-                logSocketInfo(socketChannel);
+                if (socketChannel != null) {
+                    socketChannel.configureBlocking(false);
+                    socketChannel.register(selector, SelectionKey.OP_READ);
+                    selector.wakeup();
+                    //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
+                    logSocketInfo(socketChannel);
+                }
             } catch (IOException e) {
                 System.err.println("Unable to accept new connection. Error: " + e.getMessage());
             }
