@@ -42,7 +42,7 @@ public class ReceivingService implements IReceivingService {
 
         try(socketChannel) {
             String jsonString = readChannel(socketChannel);
-            //System.out.println("Json String:" + jsonString);
+            DebugPrinter.debug("received message: " + jsonString);
             message = parseMessage(jsonString);
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
@@ -53,7 +53,6 @@ public class ReceivingService implements IReceivingService {
         finally {
             key.cancel();
         }
-        //System.out.println("received message: " + message.toJSONString());
         handleMessage(socketChannel.socket().getInetAddress(), message);
     }
 
