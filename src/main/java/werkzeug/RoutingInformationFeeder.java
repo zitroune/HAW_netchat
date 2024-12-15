@@ -34,6 +34,11 @@ public class RoutingInformationFeeder {
         List<Route> routingTable = responseRoutingUpdateEvent.routingTable();
         RoutingInformationPayload payload;
         for (InetAddress neighbour : neighbours) {
+
+            if (neighbour.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+                continue;
+            }
+
             payload = new RoutingInformationPayload();
             payload.setRoutingTable(routingTable);
             Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
