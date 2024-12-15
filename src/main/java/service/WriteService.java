@@ -2,6 +2,7 @@ package service;
 
 import fachwert.*;
 import fachwert.message.IMessage;
+import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 
 import java.io.IOException;
@@ -13,7 +14,7 @@ import java.util.*;
 
 public class WriteService implements IWriteService {
     private final Dispatcher dispatcher;
-    private Map<InetAddress, Queue<IMessage>> messages;
+    private final Map<InetAddress, Queue<IMessage>> messages;
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
@@ -39,20 +40,26 @@ public class WriteService implements IWriteService {
             System.err.println("No message found for " + channelAddress);
             return;
         }
+
         String messageAsJson = message.toJSONString();
         byte[] messageByte = messageAsJson.getBytes();
         ByteBuffer buffer = ByteBuffer.wrap(messageByte);
 
-        try {
+        try(channel) {
             channel.write(buffer);
         } catch (IOException e) {
             System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
         }
-        System.out.println("send message: " + messageAsJson);
+        finally {
+            key.cancel();
+        }
+        DebugPrinter.debug("send message: " + messageAsJson);
 
-        key.interestOpsAnd(~SelectionKey.OP_WRITE);
         if(!queue.isEmpty()) {
-            dispatcher.publish(new RequestWriteKeyEvent(channelAddress));
+            dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
+        }
+        else {
+            messages.remove(channelAddress);
         }
     }
 
@@ -60,7 +67,7 @@ public class WriteService implements IWriteService {
         InetAddress gatewayAddress = sendMessageEvent.gatewayAddress();
         messages.putIfAbsent(gatewayAddress, new ArrayDeque<>());
         messages.get(gatewayAddress).add(sendMessageEvent.message());
-        dispatcher.publish(new RequestWriteKeyEvent(gatewayAddress));
+        dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
     }
 
 }

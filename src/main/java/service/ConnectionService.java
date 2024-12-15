@@ -50,7 +50,7 @@ public class ConnectionService {
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             userSocketChannel.configureBlocking(false);
-            userSocketChannel.register(selector, SelectionKey.OP_READ);
+            userSocketChannel.register(selector, SelectionKey.OP_WRITE);
             selector.wakeup();
             logSocketInfo(userSocketChannel);
 

@@ -34,6 +34,11 @@ public class ReceivingService implements IReceivingService {
         SocketChannel socketChannel = (SocketChannel) key.channel();
         Message message = null;
 
+        if (!socketChannel.isOpen()) {
+            key.cancel();
+            return;
+        }
+
         try {
             String jsonString = readChannel(socketChannel);
             System.out.println("Json String:" + jsonString);
@@ -41,10 +46,11 @@ public class ReceivingService implements IReceivingService {
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
             //TODO Channel dann schliessen weil Kommunikation nicht gegeben?
+
             return;
         }
         System.out.println("received message: " + message.toJSONString());
-        handleMessage(socketChannel.socket().getInetAddress() ,message);
+        handleMessage(socketChannel.socket().getInetAddress(), message);
     }
 
     private static String readChannel(SocketChannel socketChannel) throws IOException {
