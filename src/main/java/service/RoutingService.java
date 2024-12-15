@@ -147,7 +147,6 @@ public class RoutingService implements IRoutingService  {
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
         DebugPrinter.debug(getAllRoutes().toString());
         // TODO Optimiere nach schnellster Route
-
     }
 
     @Override

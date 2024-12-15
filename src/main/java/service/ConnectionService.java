@@ -73,7 +73,7 @@ public class ConnectionService {
                 if (socketChannel != null) {
                     socketChannel.configureBlocking(false);
                     socketChannel.register(selector, SelectionKey.OP_READ);
-                    //selector.wakeup();
+                    selector.wakeup();
                     //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
                     logSocketInfo(socketChannel);
                 }

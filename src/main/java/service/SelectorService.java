@@ -60,7 +60,7 @@ public class SelectorService implements Runnable {
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
-            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            //System.err.println("Error processing key: " + key + " - " + e.getMessage());
             key.cancel();
         }
     }
