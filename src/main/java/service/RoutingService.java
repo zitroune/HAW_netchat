@@ -76,7 +76,7 @@ public class RoutingService implements IRoutingService  {
         InetAddress destination = requestSendMessageEvent.destination();
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
-           case TEXT -> {
+           case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
                InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
                if (gateway == null) {
                    DebugPrinter.debug("Error: Gateway could not be found in database");
@@ -90,14 +90,7 @@ public class RoutingService implements IRoutingService  {
                requestSendMessageEvent.msg().setPayload(routingPayload);
                dispatcher.publish(new SendMessageEvent(requestSendMessageEvent.destination(), requestSendMessageEvent.msg())); // Send to WriteService
            }
-           case ACKNOWLEDGE ->  {
-               // TODO?
-           }
-           case NOT_ACKNOWLEDGE -> {
-               // TODO
-           }
        }
-
     }
 
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
