@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.message;
 
 import service.JsonSerializable;
 

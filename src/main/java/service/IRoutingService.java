@@ -1,8 +1,7 @@
 package service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import entity.Route;
-import lombok.NonNull;
+import fachwert.entity.Route;
 
 import java.net.InetAddress;
 import java.util.List;

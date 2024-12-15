@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 

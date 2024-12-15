@@ -1,10 +1,6 @@
-package fachwert;
+package fachwert.message;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import service.JsonSerializable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 
 public interface IPayload extends JsonSerializable {
     static Class<? extends IPayload> getPayloadClass(MessageType type) {

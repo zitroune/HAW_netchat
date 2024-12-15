@@ -1,6 +1,6 @@
 package fachwert;
 
-import entity.Route;
+import fachwert.entity.Route;
 
 import java.net.InetAddress;
 import java.util.List;

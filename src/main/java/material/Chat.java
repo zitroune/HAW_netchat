@@ -1,6 +1,6 @@
 package material;
 
-import fachwert.Message;
+import fachwert.message.Message;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -1,6 +1,7 @@
-package fachwert;
+package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import fachwert.message.IPayload;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

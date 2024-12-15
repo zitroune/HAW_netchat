@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -6,16 +6,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import entity.Route;
+import fachwert.state.MsgState;
 import lombok.*;
-import org.w3c.dom.Text;
-import werkzeug.ChecksumHelper;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
-import java.util.Arrays;
-import java.util.List;
+
+import static fachwert.state.MsgState.UNUSED;
 
 @Getter
 @Setter
@@ -26,6 +24,9 @@ public class Message implements IMessage {
 
     @JsonIgnore
     private Long messageId;
+
+    @JsonIgnore
+    private MsgState msgState = UNUSED;
 
     @JsonProperty("HEADER")
     private Header header;
@@ -49,15 +50,21 @@ public class Message implements IMessage {
         return messageId;
     }
 
+    @JsonIgnore
+    public MsgState getMsgState() {
+        return msgState;
+    }
+
     public static Message deserializeJson(String json) throws JsonProcessingException {
+
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
-            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
-            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
-            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
-            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
+            case MessageType.TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
+            case MessageType.ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
+            case MessageType.ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
+            case MessageType.NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
             default -> null;
         };
         return new Message(header, payload);

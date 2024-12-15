@@ -1,6 +1,11 @@
 package service;
 
 import fachwert.*;
+import fachwert.message.Message;
+import fachwert.message.MessageType;
+import fachwert.message.TextPayload;
+import fachwert.state.MsgState;
+import fachwert.state.UiState;
 import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,7 +29,7 @@ public class UserService implements IUserService {
     private List<User> userList;
     private List<Message> sendMessages;
 
-    private State currentState = State.START;
+    private UiState currentUiState = UiState.START;
 
     private long msgID;
 
@@ -34,6 +39,7 @@ public class UserService implements IUserService {
         //this.userRepository = userRepository;
         this.userList = new LinkedList<>();
         this.msgID = 0;
+        this.sendMessages = new ArrayList<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
@@ -62,19 +68,19 @@ public class UserService implements IUserService {
     }
 
     private void handleUserInputCancelEvent(UserInputCancelEvent userInputCancelEvent) {
-        switch (currentState) {
+        switch (currentUiState) {
 
             case CONNECTING_TO_USER, SETTING_YOUR_USER_NAME, DISCONNECTING_FROM_USER:
                 dispatcher.publish(new UserOutputEvent("canceled"));
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 break;
             case ENTER_CHAT:
                 dispatcher.publish(new UserOutputEvent("chat closed"));
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 break;
             case SETTING_USER_NAME:
                 dispatcher.publish(new UserOutputEvent("canceled"));
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 break;
             default:
                 break;
@@ -84,11 +90,58 @@ public class UserService implements IUserService {
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
         dispatcher.publish(new UserOutputEvent("message NACK for msgID " + msg.getMessageId()));
+
+        long msgID = msg.getMessageId();
+        boolean found = false;
+        for (Message message : sendMessages) {
+            if (message.getMessageId() == msgID) {
+                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+                assert destination != null;
+
+                setMsgStateInUserChatForMsgID(MsgState.NACK, msgID);
+
+                found = true;
+                TextPayload content = (TextPayload)msg.getPayload();
+                dispatcher.publish(new UserOutputEvent(destination.getHostAddress() + " was not able to receive your message: " + content.getText()));
+                break;
+            }
+
+        }
+        if (!found) {
+            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getMessageId()));
+
+        }
+    }
+
+    private void setMsgStateInUserChatForMsgID(MsgState state, long msgID) {
+        for (User user : userList) {
+            for (Message savedMessage : user.getChat().getMessages()) {
+                if (savedMessage.getMessageId() == msgID) {
+                    // found in user chat
+                    savedMessage.setMsgState(state);
+                }
+            }
+        }
     }
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
         Message msg = receiveAcknowledgeEvent.ackMessage();
         dispatcher.publish(new UserOutputEvent("message ACK for msgID " + msg.getMessageId()));
+        long msgID = msg.getMessageId();
+        boolean found = false;
+        for (Message message : sendMessages) {
+            if (message.getMessageId() == msgID) {
+                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+                assert destination != null;
+                setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getMessageId()));
+
+        }
     }
 
     private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
@@ -96,19 +149,28 @@ public class UserService implements IUserService {
         try {
             long senderIP = msg.getHeader().getSenderIP();
             InetAddress inetAddress = InetAddressHelper.longToInetAddress(senderIP);
+            boolean found = false;
+            TextPayload text = (TextPayload)msg.getPayload();
+
 
             for (User user : userList) {
                 if (user.getAddress()==inetAddress) {
                     user.getChat().addMessage(msg);
-
+                    found = true;
                     dispatcher.publish(new UserOutputEvent("new message by " + user.getName() + ": "));
-                    TextPayload text = (TextPayload)msg.getPayload();
-
                     dispatcher.publish(new UserOutputEvent(text.getText()));
+                    break;
                 }
             }
+
+            if (!found) {
+                dispatcher.publish(new UserOutputEvent("new message by unknown user: "));
+                dispatcher.publish(new UserOutputEvent(text.getText()));
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
+            DebugPrinter.debug("Error: IP from received Message invalid");
         }
     }
 
@@ -140,7 +202,7 @@ public class UserService implements IUserService {
         userList = newUserListTemp;
         DebugPrinter.debug("User List from US: " + userList.toString());
 
-        currentState = State.SHOWING_USER_LIST;
+        currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
     }
 
@@ -149,9 +211,9 @@ public class UserService implements IUserService {
 
     private void handleUserInputEvent(UserInputEvent inEvent) {
         String input = inEvent.input();
-        switch (currentState) {
+        switch (currentUiState) {
             case START:
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 break;
             case MAIN_MENU:
@@ -169,9 +231,6 @@ public class UserService implements IUserService {
             case SETTING_YOUR_USER_NAME:
                 handleSettingYourNameInput(input);
                 break;
-//            case ENTER_CHAT:
-//                handleEnterChatInput(input);
-//                break;
             case SHOWING_CHAT_OPTIONS:
                 handleShowingChatOptions(input);
                 break;
@@ -198,20 +257,20 @@ public class UserService implements IUserService {
             case "0":
                 dispatcher.publish(new UserOutputEvent("please enter [IPv4 address] [user name] to connect"));
                 dispatcher.publish(new UserOutputEvent("example: 192.168.141.7 user1"));
-                currentState = State.CONNECTING_TO_USER;
+                currentUiState = UiState.CONNECTING_TO_USER;
                 break;
             case "1":
                 dispatcher.publish(new RequestUserListEvent());
-                currentState = State.SHOWING_USER_LIST;
+                currentUiState = UiState.SHOWING_USER_LIST;
                 break;
             case "2":
                 dispatcher.publish(new UserOutputEvent("please enter your new [user name]: "));
-                currentState = State.SETTING_YOUR_USER_NAME;
+                currentUiState = UiState.SETTING_YOUR_USER_NAME;
                 break;
             case "x":
                 dispatcher.publish(new UserOutputEvent("Are you sure you want to Disconnect from all users?"));
                 dispatcher.publish(new UserOutputEvent("enter [y] to proceed or [n] to abort"));
-                currentState = State.DISCONNECT_FROM_NETWORK;
+                currentUiState = UiState.DISCONNECT_FROM_NETWORK;
                 break;
             default:
                 showMainMenu();
@@ -225,7 +284,7 @@ public class UserService implements IUserService {
             String[] parts = input.split(" ", 2);
 
             if (parts.length != 2) {
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("Error: Input must be in the format [IPv4] [username]\n"));
                 return;
@@ -238,24 +297,25 @@ public class UserService implements IUserService {
             try {
                 ipDestination = InetAddress.getByName(ipString);
             } catch (UnknownHostException e) {
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("Error: Invalid IPv4 address\n"));
                 return;
             }
 
             if (username.length() > 30) {
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("Error: Username must not exceed 30 characters\n"));
                 return;
             }
-            DebugPrinter.debug("ConnectToNewUserEvent send from UserService");
-            dispatcher.publish(new ConnectToNewUserEvent(ipDestination));
+            DebugPrinter.debug("RequestSendMessageEvent send from UserService");
+            Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
+            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
 
 
         } catch (Exception e) {
-            currentState = State.MAIN_MENU;
+            currentUiState = UiState.MAIN_MENU;
             showMainMenu();
             dispatcher.publish(new UserOutputEvent("An unexpected error occurred: " + e.getMessage() + "\n"));
 
@@ -266,21 +326,21 @@ public class UserService implements IUserService {
 
     private void handleShowUserListInput(String input) {
         if (input.equalsIgnoreCase("x")) {
-            currentState = State.MAIN_MENU;
+            currentUiState = UiState.MAIN_MENU;
             showMainMenu();
             return;
         }
 
         int index = Integer.parseInt(input);
         if (index >= userList.size() || index < 0) {
-            currentState = State.SHOWING_USER_OPTIONS;
+            currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserOptions();
             dispatcher.publish(new UserOutputEvent("Error: Invalid Input"));
         } else {
             for (User user : userList) {
                 if (user.getIndex()==index) {
                     currentUser = user;
-                    currentState = State.SHOWING_USER_OPTIONS;
+                    currentUiState = UiState.SHOWING_USER_OPTIONS;
                     showUserOptions();
                     break;
                 }
@@ -290,7 +350,7 @@ public class UserService implements IUserService {
 
     private void handleSettingYourNameInput(String input) {
         if (input.length() > 30) {
-            currentState = State.MAIN_MENU;
+            currentUiState = UiState.MAIN_MENU;
             showMainMenu();
             dispatcher.publish(new UserOutputEvent("Error: Username must not exceed 30 characters\n"));
             return;
@@ -309,7 +369,7 @@ public class UserService implements IUserService {
             }
         }
 
-        currentState = State.MAIN_MENU;
+        currentUiState = UiState.MAIN_MENU;
         showMainMenu();
         if (!found) {
             dispatcher.publish(new UserOutputEvent("User not found"));
@@ -325,32 +385,32 @@ public class UserService implements IUserService {
             case "0":
                 showChatOfUser();
                 dispatcher.publish(new UserOutputEvent("please enter your message"));
-                currentState = State.SENDING_MESSAGE;
+                currentUiState = UiState.SENDING_MESSAGE;
                 break;
             case "1":
                 dispatcher.publish(new UserOutputEvent("Routing Information not yet implemented"));
-                currentState = State.SHOWING_CHAT_OPTIONS;
+                currentUiState = UiState.SHOWING_CHAT_OPTIONS;
                 break;
             case "2":
                 dispatcher.publish(new UserOutputEvent("ACK not yet implemented"));
-                currentState = State.SHOWING_CHAT_OPTIONS;
+                currentUiState = UiState.SHOWING_CHAT_OPTIONS;
                 break;
             case "3":
                 dispatcher.publish(new UserOutputEvent("NACK not yet implemented"));
-                currentState = State.SHOWING_CHAT_OPTIONS;
+                currentUiState = UiState.SHOWING_CHAT_OPTIONS;
                 break;
             case "4":
                 dispatcher.publish(new UserOutputEvent("refreshed"));
                 showChatOfUser();
                 showChatOptions();
-                currentState = State.SHOWING_CHAT_OPTIONS;
+                currentUiState = UiState.SHOWING_CHAT_OPTIONS;
                 break;
             case "x":
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 showUserOptions();
                 break;
             default:
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 showUserOptions();
                 dispatcher.publish(new UserOutputEvent("Error: unknown Option"));
                 break;
@@ -360,25 +420,25 @@ public class UserService implements IUserService {
     private void handleShowUserOptionsInput(String input) {
         switch (input.toLowerCase()) {
             case "0":
-                currentState = State.SHOWING_CHAT_OPTIONS;
+                currentUiState = UiState.SHOWING_CHAT_OPTIONS;
                 showChatOfUser();
                 showChatOptions();
                 break;
             case "1":
-                currentState = State.SETTING_USER_NAME;
+                currentUiState = UiState.SETTING_USER_NAME;
                 dispatcher.publish(new UserOutputEvent("Enter new user name for " + currentUser.getName() + ": "));
                 break;
             case "2":
-                currentState = State.DISCONNECTING_FROM_USER;
+                currentUiState = UiState.DISCONNECTING_FROM_USER;
                 dispatcher.publish(new UserOutputEvent("Are you sure you want to Disconnect from user " + currentUser.getName() + "?"));
                 dispatcher.publish(new UserOutputEvent("enter [y] to proceed or [n] to abort"));
                 break;
             case "x":
-                currentState = State.SHOWING_USER_LIST;
+                currentUiState = UiState.SHOWING_USER_LIST;
                 dispatcher.publish(new RequestUserListEvent());
                 break;
             default:
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 showUserOptions();
                 dispatcher.publish(new UserOutputEvent("Error: Invalid Input"));
         }
@@ -386,7 +446,7 @@ public class UserService implements IUserService {
 
     private void handleSendingMessage(String input) {
         if (input.length() > 256) {
-            currentState = State.SHOWING_CHAT_OPTIONS;
+            currentUiState = UiState.SHOWING_CHAT_OPTIONS;
             showChatOfUser();
             showChatOptions();
             dispatcher.publish(new UserOutputEvent("Error: Message length must not exceed 256 characters\n"));
@@ -399,7 +459,7 @@ public class UserService implements IUserService {
         dispatcher.publish(new RequestSendeTextMessageEvent(msg, currentUser.getAddress()));
 
         sendMessages.add(msg);
-        currentState = State.SHOWING_CHAT_OPTIONS;
+        currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
         dispatcher.publish(new UserOutputEvent("Message Send\n"));
@@ -414,21 +474,21 @@ public class UserService implements IUserService {
                     dispatcher.publish(new DisconnectUserEvent(userAddress));
                     // TODO handle DisconnectUserEvent in RoutingService
                 } catch (UnknownHostException e) {
-                    currentState = State.SHOWING_USER_OPTIONS;
+                    currentUiState = UiState.SHOWING_USER_OPTIONS;
                     showUserOptions();
                     dispatcher.publish(new UserOutputEvent("Error: invalid IPv4 Address"));
                 }
-                currentState = State.SHOWING_USER_LIST;
+                currentUiState = UiState.SHOWING_USER_LIST;
                 showUserList();
                 dispatcher.publish(new UserOutputEvent("successfully disconnected from user" + currentUser.getName()));
                 break;
             case "n":
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 showUserOptions();
                 dispatcher.publish(new UserOutputEvent("disconnection aborted"));
                 break;
             default:
-                currentState = State.SHOWING_USER_OPTIONS;
+                currentUiState = UiState.SHOWING_USER_OPTIONS;
                 showUserOptions();
                 dispatcher.publish(new UserOutputEvent("Error: unknown Option"));
                 break;
@@ -450,7 +510,7 @@ public class UserService implements IUserService {
             dispatcher.publish(new UserOutputEvent("Error: invalid IPv4 Address"));
         }
 
-        currentState = State.SHOWING_USER_OPTIONS;
+        currentUiState = UiState.SHOWING_USER_OPTIONS;
         showUserOptions();
         if (success) {
             dispatcher.publish(new UserOutputEvent("disconnection from user" + currentUser.getName()));
@@ -462,7 +522,7 @@ public class UserService implements IUserService {
 
     private void handleSettingNameInput(String input) {
         if (input.length() > 30) {
-            currentState = State.SHOWING_USER_OPTIONS;
+            currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserOptions();
             dispatcher.publish(new UserOutputEvent("Error: Username must not exceed 30 characters\n"));
             return;
@@ -480,7 +540,7 @@ public class UserService implements IUserService {
                 break;
             }
         }
-        currentState = State.SHOWING_USER_OPTIONS;
+        currentUiState = UiState.SHOWING_USER_OPTIONS;
         showUserOptions();
         if (!found) {
             dispatcher.publish(new UserOutputEvent("User not found"));
@@ -493,20 +553,20 @@ public class UserService implements IUserService {
 
         switch (input.toLowerCase()) {
             case "y":
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("👋 goodbye, user"));
                 dispatcher.publish(new DisconnectFromNetworkEvent());
 
                 break;
             case "n":
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("😎 glad you keep hanging around"));
 
                 break;
             default:
-                currentState = State.MAIN_MENU;
+                currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 dispatcher.publish(new UserOutputEvent("Error: unknown Option"));
                 break;
@@ -534,7 +594,7 @@ public class UserService implements IUserService {
                 [x] exit
                 enter [?]
                 """;
-        //currentState = State.MAIN_MENU;
+        //currentUiState = UiState.MAIN_MENU;
         dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
         dispatcher.publish(new UserOutputEvent(mainMenu));
     }

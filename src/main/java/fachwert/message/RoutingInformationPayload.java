@@ -1,8 +1,9 @@
-package fachwert;
+package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import entity.Route;
+import fachwert.entity.Route;
+import fachwert.message.IPayload;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

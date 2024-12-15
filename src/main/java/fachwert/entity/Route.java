@@ -1,4 +1,4 @@
-package entity;
+package fachwert.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
