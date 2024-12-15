@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 public class NeighbourWatchDog {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final ConcurrentHashMap<InetAddress, ScheduledFuture<?>> neighborWatchdogs = new ConcurrentHashMap<>();
-    private final long TIMEOUT = 5;
+    private final long TIMEOUT = 20;
     private final Dispatcher dispatcher;
 
     public NeighbourWatchDog(Dispatcher dispatcher) {
