@@ -67,7 +67,7 @@ public class RoutingService implements IRoutingService  {
 
 
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
-        // TODO implement
+        routingTableRepository.deleteByGateway(disconnectUserEvent.disconnectUser());
     }
 
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
