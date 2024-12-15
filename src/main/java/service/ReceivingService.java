@@ -17,7 +17,7 @@ import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
 public class ReceivingService implements IReceivingService {
-    private static final int BUFFER_SIZE = 1024;
+    private static final int BUFFER_SIZE = 4096;
     private static final int INVALID_MESSAGE_FORMAT_ERROR = 3;
     private static final int TTL_EXPIRED_ERROR = 1;
 

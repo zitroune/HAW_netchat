@@ -121,6 +121,7 @@ public class RoutingService implements IRoutingService  {
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
         newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));
+        newRoutes.forEach(route -> route.setGateway(routingInformation.neighborAddress()));
         // TODO check if HopCount > 16
 
 //        List<Route> newRoutes = new ArrayList<>();
