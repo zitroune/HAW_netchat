@@ -120,6 +120,9 @@ public class RoutingService implements IRoutingService  {
         DebugPrinter.debug("RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
+        newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));
+        // TODO check if HopCount > 16
+
 //        List<Route> newRoutes = new ArrayList<>();
 //
 //        for (Route route : newRoutesTmp) {
