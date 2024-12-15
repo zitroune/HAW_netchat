@@ -455,8 +455,7 @@ public class UserService implements IUserService {
 
         Message msg = composeMessage(input);
         currentUser.getChat().addMessage(msg);
-        //dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
-        dispatcher.publish(new RequestSendeTextMessageEvent(msg, currentUser.getAddress()));
+        dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
 
         sendMessages.add(msg);
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
