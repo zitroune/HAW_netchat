@@ -117,7 +117,8 @@ public class ReceivingService implements IReceivingService {
         DebugPrinter.debug("Received Message for us");
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
-            IEvent sendAckMessageEvent = createSendAckMessageEvent(message, destinationAddress);
+            long sourceAddress = message.getHeader().getSenderIP();
+            IEvent sendAckMessageEvent = createSendAckMessageEvent(message, sourceAddress);
             dispatcher.publish(sendAckMessageEvent);
         }
     }
@@ -166,8 +167,8 @@ public class ReceivingService implements IReceivingService {
         return destinationAddress == IpProvider.getIpAddress();
     }
 
-    private IEvent createSendAckMessageEvent(Message message, long destinationAddress) {
-        InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(destinationAddress);
+    private IEvent createSendAckMessageEvent(Message message, long sourceAddress) {
+        InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(sourceAddress);
         AcknowledgePayload payload = new AcknowledgePayload(message.getPayload().getMsgID());
         Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
         return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
