@@ -45,6 +45,10 @@ public class SelectorService implements Runnable {
     }
 
     private void handleKey(SelectionKey key) {
+        if (!key.isValid()) {
+            key.cancel();
+            return;
+        }
         try {
             if (key.isAcceptable()) {
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
