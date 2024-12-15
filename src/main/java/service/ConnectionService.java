@@ -50,15 +50,16 @@ public class ConnectionService {
         InetSocketAddress userAddress = new InetSocketAddress(openChannelToWriteEvent.userAddress(), 8080);
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
+            Thread.sleep(100);
             userSocketChannel.configureBlocking(false);
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
-            //selector.wakeup();
+            selector.wakeup();
             logSocketInfo(userSocketChannel);
             // TODO muss hier noch was gepublisht werden?
             //Message routingInformationMessage = Message.build(openChannelToWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
             //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelToWriteEvent.userAddress()));
 
-        } catch (IOException e) {
+        } catch (IOException | InterruptedException e) {
             System.err.println("Could not connect to " + userAddress);
         }
     }

@@ -35,10 +35,10 @@ public class ReceivingService implements IReceivingService {
         SocketChannel socketChannel = (SocketChannel) key.channel();
         Message message = null;
 
-        if (!socketChannel.isOpen()) {
-            key.cancel();
-            return;
-        }
+        //if (!socketChannel.isOpen()) {
+        //    key.cancel();
+        //    return;
+        //}
 
         try(socketChannel) {
             String jsonString = readChannel(socketChannel);
