@@ -1,4 +1,6 @@
 package fachwert;
 
-public record OpenChannelToWriteEvent() implements IEvent {
+import java.net.InetAddress;
+
+public record OpenChannelToWriteEvent(InetAddress userAddress) implements IEvent {
 }

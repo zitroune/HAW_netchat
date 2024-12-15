@@ -1,10 +1,9 @@
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fachwert.Header;
-import fachwert.IMessageHeader;
-import fachwert.MessageType;
+import fachwert.message.Header;
+import fachwert.message.IMessageHeader;
+import fachwert.message.MessageType;
 import org.junit.jupiter.api.Test;
-import service.Serializer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

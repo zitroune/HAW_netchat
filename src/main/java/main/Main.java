@@ -20,7 +20,7 @@ import java.nio.channels.Selector;
 
 @SpringBootApplication
 @EnableJpaRepositories(basePackages = "repository")
-@EntityScan(basePackages = {"entity"})
+@EntityScan(basePackages = {"fachwert/entity"})
 @EnableAsync
 public class Main {
     public static void main(String[] args) throws IOException, InterruptedException {
@@ -60,7 +60,6 @@ public class Main {
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
 
-        //dispatcher.publish(new ConnectToNewUserEvent(InetAddress.getByName("10.8.0.22")));
         //Thread.sleep(5000);
         //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
         //String messageJson  = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":"+dest+",\"CHECKSUM\":0},\"BODY\":{\"MSG_ID\":0,\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\"}}";

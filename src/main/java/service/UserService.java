@@ -1,6 +1,11 @@
 package service;
 
 import fachwert.*;
+import fachwert.message.Message;
+import fachwert.message.MessageType;
+import fachwert.message.TextPayload;
+import fachwert.state.MsgState;
+import fachwert.state.UiState;
 import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

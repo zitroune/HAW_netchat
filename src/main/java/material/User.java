@@ -1,11 +1,8 @@
 package material;
 
-import fachwert.Message;
-import fachwert.TextPayload;
+import fachwert.message.Message;
+import fachwert.message.TextPayload;
 import lombok.Data;
-import werkzeug.InetAddressHelper;
-
-import java.util.List;
 
 import java.net.InetAddress;
 

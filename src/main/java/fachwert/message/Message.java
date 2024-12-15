@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -6,13 +6,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fachwert.state.MsgState;
 import lombok.*;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
 
-import static fachwert.MsgState.UNUSED;
+import static fachwert.state.MsgState.UNUSED;
 
 @Getter
 @Setter
@@ -60,10 +61,10 @@ public class Message implements IMessage {
         JsonNode rootNode = mapper.readTree(json);
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);
         IPayload payload = switch (header.getMsgType()) {
-            case TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
-            case ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
-            case ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
-            case NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
+            case MessageType.TEXT -> mapper.treeToValue(rootNode.get("BODY"), TextPayload.class);
+            case MessageType.ROUTING_INFORMATION -> mapper.treeToValue(rootNode.get("BODY"), RoutingInformationPayload.class);
+            case MessageType.ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), AcknowledgePayload.class);
+            case MessageType.NOT_ACKNOWLEDGE -> mapper.treeToValue(rootNode.get("BODY"), NotAcknowledgePayload.class);
             default -> null;
         };
         return new Message(header, payload);

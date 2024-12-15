@@ -1,8 +1,10 @@
 package werkzeug;
 
-import entity.Route;
+import fachwert.entity.Route;
 import fachwert.*;
-import werkzeug.*;
+import fachwert.message.Message;
+import fachwert.message.MessageType;
+import fachwert.message.RoutingInformationPayload;
 
 import java.net.InetAddress;
 import java.util.List;

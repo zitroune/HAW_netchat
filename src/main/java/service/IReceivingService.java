@@ -1,6 +1,6 @@
 package service;
 
-import fachwert.Message;
+import fachwert.message.Message;
 
 import java.net.InetAddress;
 

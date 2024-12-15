@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.state;
 
 public enum UiState {
     START,

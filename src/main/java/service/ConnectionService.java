@@ -1,6 +1,5 @@
 package service;
 
-import entity.Route;
 import fachwert.*;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -13,8 +12,6 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
-import java.util.ArrayList;
-import java.util.List;
 
 public class ConnectionService {
     private final Selector selector;
@@ -44,12 +41,12 @@ public class ConnectionService {
 
 
         dispatcher.getEvents()
-                .ofType(OpenChannelForWriteEvent.class)
+                .ofType(OpenChannelToWriteEvent.class)
                 .subscribe(this::handleOpenChannelForWriteEvent);
     }
 
-    private void handleOpenChannelForWriteEvent(OpenChannelForWriteEvent openChannelForWriteEvent) {
-        InetSocketAddress userAddress = new InetSocketAddress(openChannelForWriteEvent.userAddress(), 8080);
+    private void handleOpenChannelForWriteEvent(OpenChannelToWriteEvent openChannelToWriteEvent) {
+        InetSocketAddress userAddress = new InetSocketAddress(openChannelToWriteEvent.userAddress(), 8080);
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             userSocketChannel.configureBlocking(false);
@@ -58,8 +55,8 @@ public class ConnectionService {
             logSocketInfo(userSocketChannel);
 
             // TODO muss hier noch was gepublisht werden?
-            //Message routingInformationMessage = Message.build(openChannelForWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
-            //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelForWriteEvent.userAddress()));
+            //Message routingInformationMessage = Message.build(openChannelToWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
+            //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelToWriteEvent.userAddress()));
 
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
