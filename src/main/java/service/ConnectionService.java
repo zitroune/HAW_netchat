@@ -1,6 +1,7 @@
 package service;
 
 import fachwert.*;
+import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
@@ -84,8 +85,8 @@ public class ConnectionService {
         InetSocketAddress localAddress = (InetSocketAddress) socketChannel.getLocalAddress();
         InetSocketAddress remoteAddress = (InetSocketAddress) socketChannel.getRemoteAddress();
 
-        System.out.println("Connection Info: ");
-        System.out.println("Local Address: " + localAddress.getAddress().getHostAddress() + ":" + localAddress.getPort());
-        System.out.println("Remote Address: " + remoteAddress.getAddress().getHostAddress() + ":" + remoteAddress.getPort());
+        DebugPrinter.debug("Connection Info: ");
+        DebugPrinter.debug("Local Address: " + localAddress.getAddress().getHostAddress() + ":" + localAddress.getPort());
+        DebugPrinter.debug("Remote Address: " + remoteAddress.getAddress().getHostAddress() + ":" + remoteAddress.getPort());
     }
 }

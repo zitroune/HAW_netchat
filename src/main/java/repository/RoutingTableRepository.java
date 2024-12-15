@@ -44,6 +44,12 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     @Query("SELECT DISTINCT r.gateway FROM Route r")
     //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<InetAddress> findDistinctGateways();
+
+    @Transactional(readOnly = true)
+    @Query("SELECT DISTINCT r.gateway FROM Route r WHERE r.hopCount = 1")
+        //@Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<InetAddress> findNeighbours();
+
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.destination FROM Route r")
     //@Lock(LockModeType.PESSIMISTIC_WRITE)

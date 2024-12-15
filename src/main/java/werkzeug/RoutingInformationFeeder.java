@@ -7,6 +7,7 @@ import fachwert.message.MessageType;
 import fachwert.message.RoutingInformationPayload;
 
 import java.net.InetAddress;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -33,14 +34,18 @@ public class RoutingInformationFeeder {
         List<InetAddress> neighbours = responseRoutingUpdateEvent.neighbours();
         List<Route> routingTable = responseRoutingUpdateEvent.routingTable();
         RoutingInformationPayload payload;
+
         for (InetAddress neighbour : neighbours) {
+            List<Route> routesWithOutNeighbour = new ArrayList<>(routingTable);
+            // SplitHorizon
+            routesWithOutNeighbour.removeIf(route -> route.getGateway().equals(neighbour));
 
             if (neighbour.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
                 continue;
             }
 
             payload = new RoutingInformationPayload();
-            payload.setRoutingTable(routingTable);
+            payload.setRoutingTable(routesWithOutNeighbour);
             Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
             DebugPrinter.debug("Send RT to neighbour " + neighbour.getHostAddress());
             dispatcher.publish(new SendMessageEvent(neighbour, message)); // Send back Set of direct Neighbours

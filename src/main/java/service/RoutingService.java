@@ -15,6 +15,7 @@ import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -107,7 +108,7 @@ public class RoutingService implements IRoutingService  {
     }
 
     protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
-        List<InetAddress> neighbours = routingTableRepository.findDistinctGateways();
+        List<InetAddress> neighbours = routingTableRepository.findNeighbours();
         List<Route> routingTable = getAllRoutes();
 
         dispatcher.publish(new ResponseRoutingUpdateEvent(neighbours, routingTable)); // Send back list of neighbours and routing table
@@ -119,6 +120,15 @@ public class RoutingService implements IRoutingService  {
         DebugPrinter.debug("RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
+//        List<Route> newRoutes = new ArrayList<>();
+//
+//        for (Route route : newRoutesTmp) {
+//            if (route.getGateway().equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+//                continue;
+//            } else {
+//                newRoutes.add(route);
+//            }
+//        }
 
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
 
