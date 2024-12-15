@@ -6,16 +6,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import entity.Route;
 import lombok.*;
-import org.w3c.dom.Text;
-import werkzeug.ChecksumHelper;
 import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
-import java.util.Arrays;
-import java.util.List;
+
+import static fachwert.MsgState.UNUSED;
 
 @Getter
 @Setter
@@ -26,6 +23,9 @@ public class Message implements IMessage {
 
     @JsonIgnore
     private Long messageId;
+
+    @JsonIgnore
+    private MsgState msgState = UNUSED;
 
     @JsonProperty("HEADER")
     private Header header;
@@ -49,7 +49,13 @@ public class Message implements IMessage {
         return messageId;
     }
 
+    @JsonIgnore
+    public MsgState getMsgState() {
+        return msgState;
+    }
+
     public static Message deserializeJson(String json) throws JsonProcessingException {
+
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = mapper.readTree(json);
         Header header = mapper.treeToValue(rootNode.get("HEADER"), Header.class);

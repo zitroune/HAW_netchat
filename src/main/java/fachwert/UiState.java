@@ -1,6 +1,6 @@
 package fachwert;
 
-public enum State {
+public enum UiState {
     START,
     MAIN_MENU,
     CONNECTING_TO_USER,

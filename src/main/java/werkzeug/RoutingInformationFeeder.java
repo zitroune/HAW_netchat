@@ -25,30 +25,18 @@ public class RoutingInformationFeeder {
         dispatcher.getEvents()
                 .ofType(ResponseRoutingUpdateEvent.class)
                 .subscribe(this::handleRoutingUpdateEventEvent);
-
     }
 
     private void handleRoutingUpdateEventEvent(ResponseRoutingUpdateEvent responseRoutingUpdateEvent) {
-
-        // TODO USe Messag build
         List<InetAddress> neighbours = responseRoutingUpdateEvent.neighbours();
         List<Route> routingTable = responseRoutingUpdateEvent.routingTable();
-        long destinationIP;
-        long ownIP = IpProvider.getIpAddress();
-        Header header;
         RoutingInformationPayload payload;
-        Message message;
-        String messageJson;
-
         for (InetAddress neighbour : neighbours) {
-            destinationIP = InetAddressHelper.InetAddressToLong(neighbour);
-            header = new Header(MessageType.ROUTING_INFORMATION, (short) 16, 16, ownIP, destinationIP, ChecksumHelper.computeChecksum("ROUTING_INFORMATION"));
             payload = new RoutingInformationPayload();
             payload.setRoutingTable(routingTable);
-            message = new Message(header, payload);
-            messageJson = message.toJSONString();
-
-            dispatcher.publish(new SendRoutingInformationEvent(messageJson)); // Send back Set of direct Neighbours
+            Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
+            DebugPrinter.debug("Send RT to neighbour " + neighbour.getHostAddress());
+            dispatcher.publish(new SendMessageEvent(neighbour, message)); // Send back Set of direct Neighbours
         }
     }
 
