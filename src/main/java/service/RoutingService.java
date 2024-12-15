@@ -121,12 +121,6 @@ public class RoutingService implements IRoutingService  {
         DebugPrinter.debug("RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
-        DebugPrinter.debug("IDs neue Route: ");
-        for (Route route : newRoutes) {
-
-            DebugPrinter.debug(route.getId().toString());
-        }
-        DebugPrinter.debug("Ende");
 
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
 
