@@ -42,35 +42,14 @@ public class ConnectionService {
                 .ofType(AcceptableSelectedKeyEvent.class)
                 .subscribe(this::handleAcceptableSelectedKey);
 
-        dispatcher.getEvents()
-                .ofType(ConnectToNewUserEvent.class)
-                .subscribe(this::handleConnectToNewUser);
 
         dispatcher.getEvents()
-                .ofType(RequestSendeTextMessageEvent.class)
-                .subscribe(this::handleRequestSendeTextMessageEvent);
-
+                .ofType(OpenChannelForWriteEvent.class)
+                .subscribe(this::handleOpenChannelForWriteEvent);
     }
 
-    private void handleRequestSendeTextMessageEvent(RequestSendeTextMessageEvent requestSendeTextMessageEvent) {
-        InetSocketAddress userAddress = new InetSocketAddress(requestSendeTextMessageEvent.destination(), 8080);
-
-        try {
-            SocketChannel userSocketChannel = SocketChannel.open(userAddress);
-            userSocketChannel.configureBlocking(false);
-            userSocketChannel.register(selector, SelectionKey.OP_READ);
-            selector.wakeup();
-            logSocketInfo(userSocketChannel);
-            dispatcher.publish(new RequestSendMessageEvent(requestSendeTextMessageEvent.msg(), requestSendeTextMessageEvent.destination()));
-        } catch (IOException e) {
-            System.err.println("Could not connect to " + userAddress);
-        }
-
-    }
-
-    private void handleConnectToNewUser(ConnectToNewUserEvent connectToNewUserEvent) {
-        InetSocketAddress userAddress = new InetSocketAddress(connectToNewUserEvent.userAddress(), 8080);
-
+    private void handleOpenChannelForWriteEvent(OpenChannelForWriteEvent openChannelForWriteEvent) {
+        InetSocketAddress userAddress = new InetSocketAddress(openChannelForWriteEvent.userAddress(), 8080);
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             userSocketChannel.configureBlocking(false);
@@ -78,28 +57,13 @@ public class ConnectionService {
             selector.wakeup();
             logSocketInfo(userSocketChannel);
 
-            Message routingInformationMessage = Message.build(connectToNewUserEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
-
-            // TODO Dummy, ich sende erstmal nur mich selber als Routing Information in erster Nachricht
-//            InetAddress destination = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-//            Route route = new Route(destination, 24, destination, 1);
-//            List<Route> routingTable = new ArrayList<>();
-//            routingTable.add(route);
-//            RoutingInformationPayload routePayload = new RoutingInformationPayload();
-//            routePayload.setRoutingTable(routingTable);
-//            routingInformationMessage.setPayload(routePayload);
-
-            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, connectToNewUserEvent.userAddress()));
-
-
-            // TODO Send RequestRoutingTable
-            // Problem: muss ich hier warten?
+            // TODO muss hier noch was gepublisht werden?
+            //Message routingInformationMessage = Message.build(openChannelForWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
+            //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelForWriteEvent.userAddress()));
 
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
         }
-
-
     }
 
     private void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
