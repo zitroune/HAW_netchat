@@ -1,5 +1,6 @@
 package fachwert.message;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import service.JsonSerializable;
 
 public interface IPayload extends JsonSerializable {
@@ -12,6 +13,6 @@ public interface IPayload extends JsonSerializable {
             case UNKNOWN -> null;
         };
     };
-
+    @JsonIgnore
     long getMsgID();
 }

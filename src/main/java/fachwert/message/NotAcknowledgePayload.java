@@ -1,5 +1,6 @@
 package fachwert.message;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fachwert.message.IPayload;
 import lombok.Data;
@@ -19,6 +20,7 @@ public class NotAcknowledgePayload implements IPayload {
      * @return
      */
     @Override
+    @JsonIgnore
     public long getMsgID() {
         return messageId;
     }
