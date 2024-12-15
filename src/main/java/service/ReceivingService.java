@@ -39,7 +39,7 @@ public class ReceivingService implements IReceivingService {
             return;
         }
 
-        try {
+        try(socketChannel) {
             String jsonString = readChannel(socketChannel);
             System.out.println("Json String:" + jsonString);
             message = parseMessage(jsonString);
@@ -48,6 +48,9 @@ public class ReceivingService implements IReceivingService {
             //TODO Channel dann schliessen weil Kommunikation nicht gegeben?
 
             return;
+        }
+        finally {
+            key.cancel();
         }
         System.out.println("received message: " + message.toJSONString());
         handleMessage(socketChannel.socket().getInetAddress(), message);
