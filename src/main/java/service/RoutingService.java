@@ -128,11 +128,7 @@ public class RoutingService implements IRoutingService  {
             throw new IllegalArgumentException("Routing information payload cannot be empty");
         }
 
-        InetAddress gateway = newRoutes.getFirst().getGateway();
-        boolean allMatchGateway = newRoutes.stream().allMatch(route -> route.getGateway().equals(gateway));
-        if (!allMatchGateway) {
-            throw new IllegalArgumentException("All routes must have the same gateway");
-        }
+        InetAddress gateway = routingInformation.neighborAddress();
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
