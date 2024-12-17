@@ -2,6 +2,7 @@ package main;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ComponentScan;
 import service.*;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.ApplicationContext;
@@ -15,7 +16,8 @@ import service.RoutingService;
 import java.io.IOException;
 import java.nio.channels.Selector;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"main", "service", "repository", "werkzeug", "fachwert", "material"})
+@ComponentScan(basePackages = {"main", "service", "repository", "werkzeug"})
 @EnableJpaRepositories(basePackages = "repository")
 @EntityScan(basePackages = {"fachwert/entity"})
 @EnableAsync
@@ -25,49 +27,34 @@ public class Main {
         // search for your own IP Address
         IpProvider.initialize();
 
-
-        Dispatcher dispatcher = new Dispatcher();
-
         ApplicationContext context = SpringApplication.run(Main.class, args);
-        RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
-        //UserRepository userRepository = context.getBean(UserRepository.class);
 
-        UserService userService = new UserService(dispatcher);
-        userService.startListening();
-        WriteService writeService = new WriteService(dispatcher);
-        ReceivingService receivingService = new ReceivingService(dispatcher);
+        Dispatcher dispatcher = context.getBean(Dispatcher.class);
+        System.out.println("Dispatcher bean loaded: " + dispatcher);
+        Selector selector = context.getBean(Selector.class);
+        RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
+        System.out.println("RoutingTableRepository bean loaded: " + (routingRepository != null));
+
+
+        // Services laden
+        RoutingService routingService = context.getBean(RoutingService.class);
+        ReceivingService receivingService = context.getBean(ReceivingService.class);
+        UserService userService = context.getBean(UserService.class);
+        context.getBean(WriteService.class);
+        context.getBean(NeighbourWatchDog.class);
+        context.getBean(RoutingInformationFeeder.class);
+        context.getBean(ConnectionService.class);
+
+        routingService.startListening();
         receivingService.startListening();
-        NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);
-        RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
-        RoutingService routingService = new RoutingService(dispatcher, routingRepository);
-        Selector selector = Selector.open();
-        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        userService.startListening();
+
+        // SelectorService separat starten
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
-        // Benutzeroberfläche starten
-        UserInterface userInterface = new UserInterface(dispatcher);
+
+        // UserInterface starten
+        UserInterface userInterface = context.getBean(UserInterface.class);
         userInterface.start();
-
-
-        // Beispiel: Eine Route als RoutingInformation senden
-        // InetAddress destination = InetAddress.getByName("192.168.0.1");
-        // InetAddress gateway = InetAddress.getByName("192.168.0.254");
-        // Route route = new Route(destination, 24, gateway, 2);
-        //routingRepository.save(route);
-
-        // List<Route> routingTable = new ArrayList<>();
-        // routingTable.add(route);
-        // RoutingInformationPayload routePayload = new RoutingInformationPayload();
-        // routePayload.setRoutingTable(routingTable);
-        // dispatcher.publish(new ReceiveRoutingInformationEvent(routePayload));
-
-
-        //Thread.sleep(5000);
-        //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
-        //String messageJson  = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":"+dest+",\"CHECKSUM\":0},\"BODY\":{\"MSG_ID\":0,\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\"}}";
-        //Message message = Message.deserializeJson(messageJson);
-        //dispatcher.publish(new SendMessageEvent(InetAddress.getByName("10.8.0.22"), message));
-        //selectorService.join();
-
     }
 }

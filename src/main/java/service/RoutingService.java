@@ -7,6 +7,7 @@ import fachwert.*;
 import fachwert.message.Message;
 import fachwert.message.RoutingInformationPayload;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import repository.RoutingTableRepository;
 import werkzeug.DebugPrinter;
@@ -15,14 +16,13 @@ import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
 @Service
-public class RoutingService implements IRoutingService  {
+public class RoutingService  {
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
@@ -35,10 +35,9 @@ public class RoutingService implements IRoutingService  {
         this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
 
-        // TODO own netMask?
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
         Route ownRoute = new Route(address, 24, address, 0);
-        routingTableRepository.save(ownRoute);
+        this.routingTableRepository.save(ownRoute);
 
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
@@ -59,7 +58,25 @@ public class RoutingService implements IRoutingService  {
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
                 .subscribe(eventQueue::offer);
+
+        System.out.println("RoutingService bean initialized");
     }
+
+    @Async
+    public void startListening() {
+        while (true) {
+            // Hier werden Events verarbeitet.
+            try {
+                IEvent event = eventQueue.take(); // Blockiert bis ein Event verfügbar ist
+                processEvent(event);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Thread wurde unterbrochen: " + e.getMessage());
+                break;
+            }
+        }
+    }
+
 
     private void processEvent(IEvent event) {
         if (event instanceof ReceiveRoutingInformationEvent routingEvent) {
@@ -162,19 +179,16 @@ public class RoutingService implements IRoutingService  {
         // TODO Optimiere nach schnellster Route
     }
 
-    @Override
     public Map<InetAddress, List<Route>> getTableData() {
         return Map.of();
     }
 
     // TODO implement
-    @Override
     public Route getFastestRouteToClient(InetAddress clientAddress) {
         return null;
     }
 
     // TODO implement
-    @Override
     public String toJSONString() throws JsonProcessingException {
         List<Route> routes = routingTableRepository.findAll();
         // JSON-Serialisierung (z. B. mit Jackson)

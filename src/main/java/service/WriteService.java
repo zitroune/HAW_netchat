@@ -2,6 +2,7 @@ package service;
 
 import fachwert.*;
 import fachwert.message.IMessage;
+import org.springframework.stereotype.Service;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 
@@ -12,6 +13,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 
+@Service
 public class WriteService implements IWriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;

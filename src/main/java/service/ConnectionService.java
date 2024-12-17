@@ -1,6 +1,8 @@
 package service;
 
 import fachwert.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -14,12 +16,13 @@ import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 
+@Service
 public class ConnectionService {
     private final Selector selector;
     private final ServerSocketChannel serverSocketChannel;
     private final Dispatcher dispatcher;
 
-
+    @Autowired
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 

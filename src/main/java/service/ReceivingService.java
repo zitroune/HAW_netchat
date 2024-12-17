@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.*;
 import fachwert.message.*;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.stereotype.Service;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -19,7 +21,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-public class ReceivingService implements IReceivingService {
+@Service
+@EnableAsync
+public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
     private static final int INVALID_MESSAGE_FORMAT_ERROR = 3;
     private static final int TTL_EXPIRED_ERROR = 1;
@@ -106,7 +110,6 @@ public class ReceivingService implements IReceivingService {
         }
     }
 
-    @Override
     public void handleMessage(InetAddress senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {

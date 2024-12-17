@@ -5,6 +5,8 @@ import fachwert.*;
 import fachwert.message.Message;
 import fachwert.message.MessageType;
 import fachwert.message.RoutingInformationPayload;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
@@ -13,6 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+@Service
 public class RoutingInformationFeeder {
 
     private final Dispatcher dispatcher;
@@ -20,7 +23,7 @@ public class RoutingInformationFeeder {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
 
-
+    @Autowired
     public RoutingInformationFeeder(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         scheduler.scheduleAtFixedRate(this::scheduleRequestRoutingUpdateEvent, 1, 1, TimeUnit.SECONDS);

@@ -10,9 +10,10 @@ import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.InfoCmp;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-
+@Component
 public class UserInterface implements IUserInterface {
     private final Dispatcher dispatcher;
     Terminal terminal;

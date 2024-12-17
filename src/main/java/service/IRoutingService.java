@@ -2,11 +2,12 @@ package service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import fachwert.entity.Route;
+import org.springframework.stereotype.Service;
 
 import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
-
+@Service
 public interface IRoutingService {
 
     /**
