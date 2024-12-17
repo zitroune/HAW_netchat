@@ -26,13 +26,13 @@ public class UserInterface implements IUserInterface {
                 .ofType(UserOutputEvent.class)
                 .subscribe(this::handleOutputEventEvent);
 
-        dispatcher.getEvents()
-                .ofType(UserOutputClearEvent.class)
-                .subscribe(this::handleOutputClearEventEvent);
+//        dispatcher.getEvents()
+//                .ofType(UserOutputClearEvent.class)
+//                .subscribe(this::handleOutputClearEventEvent);
     }
 
     private void handleOutputClearEventEvent(UserOutputClearEvent userOutputClearEvent) {
-        clearScreen();
+        //clearScreen();
     }
 
     private void handleOutputEventEvent(UserOutputEvent oe) {
@@ -65,13 +65,6 @@ public class UserInterface implements IUserInterface {
                 clearScreen();
                 dispatcher.publish(new UserInputEvent("Start"));
 
-//                Thread.sleep(250);
-//                System.out.println("👋 welcome, user\n");
-//                System.out.println("                                  connect to RN people ✉️\n");
-//
-//
-//
-
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
                     if (line.trim().isEmpty()) {
@@ -87,11 +80,12 @@ public class UserInterface implements IUserInterface {
     }
 
     private void displayOutput(String message) {
+        clearScreen();
         System.out.println(message);
     }
 
     private void clearScreen() {
-        terminal.writer().print("\u001b[H\u001b[2J");
+        terminal.writer().print("\033[1;1H\033[J"); // Cursor nach oben + Rest löschen
         terminal.flush();
         showHeader();
     }

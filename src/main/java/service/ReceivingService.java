@@ -65,7 +65,8 @@ public class ReceivingService {
             Message message = parseMessage(jsonString);
             handleMessage(socketChannel.socket().getInetAddress(), message);
         } catch (Exception e) {
-            System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
+            // TODO  wirf jetzt einen null Error
+            //System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
         } finally {
             key.cancel();
         }
