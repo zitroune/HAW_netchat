@@ -71,6 +71,7 @@ public class UserInterface implements IUserInterface {
                         // Ignoriere leere Eingaben
                         continue;
                     }
+                    
                     dispatcher.publish(new UserInputEvent(line));
                 }
             } catch (IOException e) {
@@ -80,7 +81,7 @@ public class UserInterface implements IUserInterface {
     }
 
     private void displayOutput(String message) {
-        clearScreen();
+        //clearScreen();
         System.out.println(message);
     }
 

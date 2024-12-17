@@ -294,8 +294,8 @@ public class UserService implements IUserService {
     private void handleMainMenuInput(String input) {
         switch (input.toLowerCase()) {
             case "0":
-                dispatcher.publish(new UserOutputEvent("please enter [IPv4 address] [user name] to connect"));
-                dispatcher.publish(new UserOutputEvent("example: 192.168.141.7 user1"));
+                dispatcher.publish(new UserOutputEvent("please enter [IPv4 address] [user name] to connect\n example: 192.168.141.7 user1"));
+                //dispatcher.publish(new UserOutputEvent("example: 192.168.141.7 user1"));
                 currentUiState = UiState.CONNECTING_TO_USER;
                 break;
             case "1":
