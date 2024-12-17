@@ -71,11 +71,13 @@ public class UserInterface implements IUserInterface {
                         // Ignoriere leere Eingaben
                         continue;
                     }
-                    
+                    Thread.sleep(20); // 20 Millisekunden schlafen
                     dispatcher.publish(new UserInputEvent(line));
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         }).start();
     }
@@ -83,6 +85,7 @@ public class UserInterface implements IUserInterface {
     private void displayOutput(String message) {
         //clearScreen();
         System.out.println(message);
+        System.out.println();
     }
 
     private void clearScreen() {
