@@ -18,12 +18,17 @@ import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 @Service
 public class RoutingService implements IRoutingService  {
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
+
+    private final BlockingQueue<IEvent> eventQueue = new LinkedBlockingQueue<>();
+
 
     @Autowired
     public RoutingService(Dispatcher dispatcher, RoutingTableRepository routingTableRepository) {
@@ -38,28 +43,42 @@ public class RoutingService implements IRoutingService  {
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
                 .ofType(ReceiveRoutingInformationEvent.class)
-                .subscribe(this::handleRoutingInformationEvent);
-
+                .subscribe(eventQueue::offer);
         dispatcher.getEvents()
                 .ofType(RequestRoutingUpdateEvent.class)
-                .subscribe(this::handleRequestRoutingUpdateEvent);
-
+                .subscribe(eventQueue::offer);
         dispatcher.getEvents()
                 .ofType(RequestUserListEvent.class)
-                .subscribe(this::handleRequestUserListEvent);
-
+                .subscribe(eventQueue::offer);
         dispatcher.getEvents()
                 .ofType(RequestSendMessageEvent.class)
-                .subscribe(this::handleRequestSendMessageEvent);
-
+                .subscribe(eventQueue::offer);
         dispatcher.getEvents()
                 .ofType(DisconnectUserEvent.class)
-                .subscribe(this::handleDisconnectUserEvent);
-
+                .subscribe(eventQueue::offer);
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
-                .subscribe(this::handleDisconnectFromNetworkEvent);
+                .subscribe(eventQueue::offer);
     }
+
+    private void processEvent(IEvent event) {
+        if (event instanceof ReceiveRoutingInformationEvent routingEvent) {
+            handleRoutingInformationEvent(routingEvent);
+        } else if (event instanceof RequestRoutingUpdateEvent updateEvent) {
+            handleRequestRoutingUpdateEvent(updateEvent);
+        } else if (event instanceof RequestUserListEvent userListEvent) {
+            handleRequestUserListEvent(userListEvent);
+        } else if (event instanceof RequestSendMessageEvent sendMessageEvent) {
+            handleRequestSendMessageEvent(sendMessageEvent);
+        } else if (event instanceof DisconnectUserEvent disconnectEvent) {
+            handleDisconnectUserEvent(disconnectEvent);
+        } else if (event instanceof DisconnectFromNetworkEvent networkEvent) {
+            handleDisconnectFromNetworkEvent(networkEvent);
+        } else {
+            System.out.println("Unhandled event type: " + event.getClass().getSimpleName());
+        }
+    }
+
 
 
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {

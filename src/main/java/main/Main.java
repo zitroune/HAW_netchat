@@ -33,8 +33,10 @@ public class Main {
         //UserRepository userRepository = context.getBean(UserRepository.class);
 
         UserService userService = new UserService(dispatcher);
+        userService.startListening();
         WriteService writeService = new WriteService(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
+        receivingService.startListening();
         NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
@@ -45,6 +47,7 @@ public class Main {
         // Benutzeroberfläche starten
         UserInterface userInterface = new UserInterface(dispatcher);
         userInterface.start();
+
 
         // Beispiel: Eine Route als RoutingInformation senden
         // InetAddress destination = InetAddress.getByName("192.168.0.1");

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.*;
 import fachwert.message.*;
+import org.springframework.scheduling.annotation.Async;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -15,6 +16,8 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class ReceivingService implements IReceivingService {
     private static final int BUFFER_SIZE = 4096;
@@ -22,40 +25,47 @@ public class ReceivingService implements IReceivingService {
     private static final int TTL_EXPIRED_ERROR = 1;
 
     private final Dispatcher dispatcher;
+    private final BlockingQueue<ReadableSelectedKeyEvent> eventQueue = new LinkedBlockingQueue<>();
+
     public ReceivingService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
 
+        // Events werden in die Queue eingefügt
         dispatcher.getEvents()
                 .ofType(ReadableSelectedKeyEvent.class)
-                .subscribe(this::handleReadableSelectedKeyEvent);
+                .subscribe(eventQueue::offer);
     }
 
-    public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
-        SelectionKey key = readableSelectedKeyEvent.key();
-        SocketChannel socketChannel = (SocketChannel) key.channel();
-        Message message = null;
-
-        //if (!socketChannel.isOpen()) {
-        //    key.cancel();
-        //    return;
-        //}
-
-        try(socketChannel) {
-            String jsonString = readChannel(socketChannel);
-            DebugPrinter.debug("received message: " + jsonString);
-            message = parseMessage(jsonString);
-        } catch (IOException e) {
-            System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
-            //TODO Channel dann schliessen weil Kommunikation nicht gegeben?
-
-            return;
+    @Async
+    public void startListening() {
+        while (true) {
+            try {
+                // Blockiert, bis ein Event verfügbar ist
+                ReadableSelectedKeyEvent event = eventQueue.take();
+                processEvent(event);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Thread wurde unterbrochen: " + e.getMessage());
+                break;
+            }
         }
-        finally {
+    }
+
+    private void processEvent(ReadableSelectedKeyEvent event) {
+        SelectionKey key = event.key();
+        SocketChannel socketChannel = (SocketChannel) key.channel();
+
+        try (socketChannel) {
+            String jsonString = readChannel(socketChannel);
+            DebugPrinter.debug("Received message: " + jsonString);
+            Message message = parseMessage(jsonString);
+            handleMessage(socketChannel.socket().getInetAddress(), message);
+        } catch (Exception e) {
+            System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
+        } finally {
             key.cancel();
         }
-        handleMessage(socketChannel.socket().getInetAddress(), message);
     }
-
     private static String readChannel(SocketChannel socketChannel) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
         StringBuilder jsonBuilder = new StringBuilder();
