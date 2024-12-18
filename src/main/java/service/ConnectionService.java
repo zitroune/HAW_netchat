@@ -1,6 +1,7 @@
 package service;
 
 import fachwert.events.AcceptableSelectedKeyEvent;
+import fachwert.events.DisconnectFromNetworkEvent;
 import fachwert.events.OpenChannelToWriteEvent;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
@@ -45,6 +46,14 @@ public class ConnectionService {
         dispatcher.getEvents()
                 .ofType(OpenChannelToWriteEvent.class)
                 .subscribe(this::handleOpenChannelForWriteEvent);
+
+        dispatcher.getEvents()
+                .ofType(DisconnectFromNetworkEvent.class)
+                .subscribe(this::handleDisconnectFromNetworkEvent);
+    }
+
+    private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
+        serverSocketChannel.keyFor(selector).cancel();
     }
 
     private void handleOpenChannelForWriteEvent(OpenChannelToWriteEvent openChannelToWriteEvent) {
