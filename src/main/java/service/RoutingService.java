@@ -148,6 +148,7 @@ public class RoutingService implements IRoutingService  {
         InetAddress gateway = routingInformation.neighborAddress();
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
+        //TODO nur einfuegen falls keine andere schnellere Route existiert
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
         DebugPrinter.debug(getAllRoutes().toString());
         // TODO Optimiere nach schnellster Route
