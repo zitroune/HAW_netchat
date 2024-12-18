@@ -1,5 +1,6 @@
 package werkzeug;
 
+import fachwert.events.DisconnectFromNetworkEvent;
 import fachwert.events.DisconnectUserEvent;
 import fachwert.events.ReceiveRoutingInformationEvent;
 
@@ -22,6 +23,14 @@ public class NeighbourWatchDog {
         dispatcher.getEvents()
                 .ofType(ReceiveRoutingInformationEvent.class)
                 .subscribe(this::handleRoutingInformationEvent);
+
+        dispatcher.getEvents()
+                .ofType(DisconnectFromNetworkEvent.class)
+                .subscribe(this::handleDisconnectFromNetworkEvent);
+    }
+
+    private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
+        stopWatchdog();
     }
 
     private void handleRoutingInformationEvent(ReceiveRoutingInformationEvent receiveRoutingInformationEvent) {
@@ -29,12 +38,10 @@ public class NeighbourWatchDog {
     }
 
     public void neighborPingReceived(InetAddress neighborAddress) {
-        // Bestehenden Timer für den Nachbarn stoppen
         if (neighborWatchdogs.containsKey(neighborAddress)) {
             neighborWatchdogs.get(neighborAddress).cancel(false);
         }
 
-        // Timer neu starten
         ScheduledFuture<?> task = scheduler.schedule(() -> {
             DebugPrinter.debug("Watchdog triggered for neighbor: " + neighborAddress);
             sendNeighborLostEvent(neighborAddress);
@@ -49,7 +56,7 @@ public class NeighbourWatchDog {
 
     public void stopWatchdog() {
         neighborWatchdogs.values().forEach(task -> task.cancel(false));
-        scheduler.shutdown();
+        neighborWatchdogs.clear();
        DebugPrinter.debug("All Watchdogs were stopped.");
     }
 
