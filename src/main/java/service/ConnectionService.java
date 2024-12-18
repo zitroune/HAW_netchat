@@ -1,6 +1,7 @@
 package service;
 
 import fachwert.events.AcceptableSelectedKeyEvent;
+import fachwert.events.ConnectToNetworkEvent;
 import fachwert.events.DisconnectFromNetworkEvent;
 import fachwert.events.OpenChannelToWriteEvent;
 import werkzeug.DebugPrinter;
@@ -11,10 +12,7 @@ import werkzeug.IpProvider;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.nio.channels.SelectionKey;
-import java.nio.channels.Selector;
-import java.nio.channels.ServerSocketChannel;
-import java.nio.channels.SocketChannel;
+import java.nio.channels.*;
 
 public class ConnectionService {
     private final Selector selector;
@@ -50,6 +48,18 @@ public class ConnectionService {
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
                 .subscribe(this::handleDisconnectFromNetworkEvent);
+
+        dispatcher.getEvents()
+                .ofType(ConnectToNetworkEvent.class)
+                .subscribe(this::handleConnectToNetworkEvent);
+    }
+
+    private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
+        try {
+            serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        } catch (ClosedChannelException e) {
+            DebugPrinter.debug("Unable to register ServerSocketChannel");
+        }
     }
 
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
