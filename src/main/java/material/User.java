@@ -13,12 +13,14 @@ public class User {
     private InetAddress address;
     private String name;
     private int index;
+    private Long sendMessageIDs;
     private final Chat chat = new Chat();
 
     public User(InetAddress address, String name, int index) {
         this.address = address;
         this.name = name;
         this.index = index;
+        this.sendMessageIDs = 0L;
     }
 
     public void receiveMessage(Message msg) {
@@ -51,5 +53,9 @@ public class User {
             }
         }
         return history.toString();
+    }
+
+    public Long getNextMessageID() {
+        return ++sendMessageIDs;
     }
 }

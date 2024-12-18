@@ -659,8 +659,8 @@ public class UserService implements IUserService {
     private Message composeMessage(String text) {
         TextPayload payload = new TextPayload();
         payload.setText(text);
-        payload.setMessageId(msgID);
-        msgID++;
+        Long messageID = currentUser.getNextMessageID();
+        payload.setMessageId(messageID);
         return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
 }
