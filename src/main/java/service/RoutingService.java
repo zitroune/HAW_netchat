@@ -4,8 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.entity.Route;
 import fachwert.events.*;
-import fachwert.message.Message;
-import fachwert.message.RoutingInformationPayload;
+import fachwert.message.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import repository.RoutingTableRepository;
@@ -82,8 +81,16 @@ public class RoutingService implements IRoutingService  {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
                InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
                if (gateway == null) {
-                   DebugPrinter.debug("Error: Gateway could not be found in database");
-                   return;
+                   long senderIP = sendMessage.getHeader().getSenderIP();
+                   InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
+                   NotAcknowledgePayload payload = new NotAcknowledgePayload();
+                   payload.setErrorCode(NotAcknowledgeErrorCodes.DESTINATION_IP_NOT_FOUND_ERROR.ordinal());
+                   sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
+                   gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+                   if (gateway == null) {
+                       DebugPrinter.debug("Error: Gateway could not be found in database");
+                       return;
+                   }
                }
                dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
            }

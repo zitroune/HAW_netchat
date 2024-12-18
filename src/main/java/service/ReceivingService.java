@@ -16,10 +16,10 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
+import static fachwert.message.NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR;
+
 public class ReceivingService implements IReceivingService {
     private static final int BUFFER_SIZE = 4096;
-    private static final int INVALID_MESSAGE_FORMAT_ERROR = 3;
-    private static final int TTL_EXPIRED_ERROR = 1;
 
     private final Dispatcher dispatcher;
     public ReceivingService(Dispatcher dispatcher) {
@@ -98,7 +98,7 @@ public class ReceivingService implements IReceivingService {
     public void handleMessage(InetAddress senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {
-            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, INVALID_MESSAGE_FORMAT_ERROR, null);
+            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
             dispatcher.publish(sendNotAckMessageEvent);
             return;
         }
@@ -135,7 +135,7 @@ public class ReceivingService implements IReceivingService {
     private void forwardMessage(Message message, long destinationAddress) {
         int ttl = message.getHeader().getTtl() - 1;
         if (ttl <= 0) {
-            createSendNotAckMessageEvent(InetAddressHelper.longToInetAddress(destinationAddress), TTL_EXPIRED_ERROR, message);
+            createSendNotAckMessageEvent(InetAddressHelper.longToInetAddress(destinationAddress), NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR.ordinal(), message);
             return;
         }
         message.getHeader().setTtl((short) ttl);
@@ -150,7 +150,7 @@ public class ReceivingService implements IReceivingService {
         InetAddress destinationAddress = neighbour;
 
         if(message != null) {
-            destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getDestinationIP());
+            destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP());
         }
         Message notAckMessage = Message.build(destinationAddress, type, notAcknowledgePayload);
         return new RequestSendMessageEvent(notAckMessage, destinationAddress);
