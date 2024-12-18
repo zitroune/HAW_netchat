@@ -1,7 +1,9 @@
 package werkzeug;
 
 import fachwert.entity.Route;
-import fachwert.*;
+import fachwert.events.RequestRoutingUpdateEvent;
+import fachwert.events.ResponseRoutingUpdateEvent;
+import fachwert.events.SendMessageEvent;
 import fachwert.message.Message;
 import fachwert.message.MessageType;
 import fachwert.message.RoutingInformationPayload;

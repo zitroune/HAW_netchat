@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.events;
 
 import java.nio.channels.SelectionKey;
 

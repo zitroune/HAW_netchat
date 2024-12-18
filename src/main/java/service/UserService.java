@@ -1,6 +1,6 @@
 package service;
 
-import fachwert.*;
+import fachwert.events.*;
 import fachwert.message.Message;
 import fachwert.message.MessageType;
 import fachwert.message.TextPayload;

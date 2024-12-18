@@ -1,15 +1,14 @@
 package werkzeug;
 
 
-import fachwert.UserInputCancelEvent;
-import fachwert.UserInputEvent;
-import fachwert.UserOutputClearEvent;
-import fachwert.UserOutputEvent;
+import fachwert.events.UserInputCancelEvent;
+import fachwert.events.UserInputEvent;
+import fachwert.events.UserOutputClearEvent;
+import fachwert.events.UserOutputEvent;
 import org.jline.reader.*;
 import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
-import org.jline.utils.InfoCmp;
 
 import java.io.IOException;
 

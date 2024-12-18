@@ -1,6 +1,8 @@
 package service;
 
-import fachwert.*;
+import fachwert.events.OpenChannelToWriteEvent;
+import fachwert.events.ResponseSelectedKeyWritableEvent;
+import fachwert.events.SendMessageEvent;
 import fachwert.message.IMessage;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;

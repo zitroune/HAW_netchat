@@ -1,6 +1,6 @@
 package werkzeug;
 
-import fachwert.IEvent;
+import fachwert.events.IEvent;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 

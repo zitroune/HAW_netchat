@@ -2,8 +2,7 @@ package fachwert.message;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import fachwert.IEvent;
-import fachwert.message.IPayload;
+import fachwert.events.IEvent;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

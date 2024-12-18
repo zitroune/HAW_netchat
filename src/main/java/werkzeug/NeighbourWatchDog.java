@@ -1,6 +1,7 @@
 package werkzeug;
 
-import fachwert.*;
+import fachwert.events.DisconnectUserEvent;
+import fachwert.events.ReceiveRoutingInformationEvent;
 
 import java.net.InetAddress;
 import java.util.concurrent.*;

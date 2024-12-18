@@ -2,7 +2,7 @@ package service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fachwert.*;
+import fachwert.events.*;
 import fachwert.message.*;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;

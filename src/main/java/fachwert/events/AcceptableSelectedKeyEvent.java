@@ -1,7 +1,6 @@
-package fachwert;
+package fachwert.events;
 
 import java.nio.channels.SelectionKey;
-import java.nio.channels.Selector;
 
 public record AcceptableSelectedKeyEvent(SelectionKey key) implements IEvent {
 }

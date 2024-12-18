@@ -1,6 +1,7 @@
 package service;
 
-import fachwert.*;
+import fachwert.events.AcceptableSelectedKeyEvent;
+import fachwert.events.OpenChannelToWriteEvent;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;

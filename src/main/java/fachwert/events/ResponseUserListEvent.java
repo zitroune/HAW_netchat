@@ -1,4 +1,4 @@
-package fachwert;
+package fachwert.events;
 
 import java.net.InetAddress;
 import java.util.List;
