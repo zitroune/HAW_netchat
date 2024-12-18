@@ -30,10 +30,7 @@ public class RoutingService implements IRoutingService  {
         this.dispatcher = dispatcher;
         this.routingTableRepository = routingTableRepository;
 
-        // TODO own netMask?
-        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-        Route ownRoute = new Route(address, 24, address, 0);
-        routingTableRepository.save(ownRoute);
+        registerOwnRoute();
 
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
@@ -61,9 +58,16 @@ public class RoutingService implements IRoutingService  {
                 .subscribe(this::handleDisconnectFromNetworkEvent);
     }
 
+    private void registerOwnRoute() {
+        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+        Route ownRoute = new Route(address, 24, address, 0);
+        routingTableRepository.save(ownRoute);
+    }
+
 
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
-        // TODO implement
+        routingTableRepository.deleteAll();
+        registerOwnRoute();
     }
 
 

@@ -55,10 +55,6 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
             selector.wakeup();
             logSocketInfo(userSocketChannel);
-            // TODO muss hier noch was gepublisht werden?
-            //Message routingInformationMessage = Message.build(openChannelToWriteEvent.userAddress(), MessageType.ROUTING_INFORMATION, null);
-            //dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, openChannelToWriteEvent.userAddress()));
-
         } catch (IOException | InterruptedException e) {
             System.err.println("Could not connect to " + userAddress);
         }

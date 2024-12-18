@@ -46,8 +46,6 @@ public class ReceivingService implements IReceivingService {
             message = parseMessage(jsonString);
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
-            //TODO Channel dann schliessen weil Kommunikation nicht gegeben?
-
             return;
         }
         finally {
