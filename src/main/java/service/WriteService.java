@@ -36,6 +36,9 @@ public class WriteService {
         SocketChannel channel = (SocketChannel) key.channel();
         InetAddress channelAddress = channel.socket().getInetAddress();
         Queue<IMessage> queue = messages.get(channelAddress);
+        if (queue == null) {
+            return;
+        }
         IMessage message = queue.poll();
 
         if(message == null) {
