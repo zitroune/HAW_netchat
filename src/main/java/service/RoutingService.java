@@ -58,7 +58,7 @@ public class RoutingService implements IRoutingService  {
 
     private void registerOwnRoute() {
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-        Route ownRoute = new Route(address, 24, address, 0);
+        Route ownRoute = new Route(address, address, 0);
         routingTableRepository.save(ownRoute);
     }
 
