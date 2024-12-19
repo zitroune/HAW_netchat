@@ -100,7 +100,16 @@ public class RoutingService extends AService {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
                Route tryRoute = routingTableRepository.findGatewayByDestination(destination);
                if (tryRoute == null) {
-
+                   long senderIP = sendMessage.getHeader().getSenderIP();
+                   InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
+                   NotAcknowledgePayload payload = new NotAcknowledgePayload();
+                   payload.setErrorCode(NotAcknowledgeErrorCodes.DESTINATION_IP_NOT_FOUND_ERROR.ordinal());
+                   sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
+                   tryRoute = routingTableRepository.findGatewayByDestination(destination);
+                   if (tryRoute == null) {
+                       DebugPrinter.debug("Error: Gateway could not be found in database");
+                       return;
+                   }
                }
 
                InetAddress gateway = tryRoute.getGateway();
