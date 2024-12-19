@@ -57,8 +57,8 @@ public class RoutingService implements IRoutingService  {
     }
 
     private void registerOwnRoute() {
-        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-        Route ownRoute = new Route(address, 24, address, 0);
+        long address = IpProvider.getIpAddress();
+        Route ownRoute = new Route(address, address, 0);
         routingTableRepository.save(ownRoute);
     }
 
@@ -79,20 +79,20 @@ public class RoutingService implements IRoutingService  {
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
-               InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
-               if (gateway == null) {
+               long gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+               if (gateway == 0) {
                    long senderIP = sendMessage.getHeader().getSenderIP();
                    InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
                    NotAcknowledgePayload payload = new NotAcknowledgePayload();
                    payload.setErrorCode(NotAcknowledgeErrorCodes.DESTINATION_IP_NOT_FOUND_ERROR.ordinal());
                    sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
                    gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
-                   if (gateway == null) {
+                   if (gateway == 0) {
                        DebugPrinter.debug("Error: Gateway could not be found in database");
                        return;
                    }
                }
-               dispatcher.publish(new SendMessageEvent(gateway, sendMessage)); // Send to WriteService
+               dispatcher.publish(new SendMessageEvent(InetAddressHelper.longToInetAddress(gateway), sendMessage)); // Send to WriteService
            }
            case ROUTING_INFORMATION -> {
                RoutingInformationPayload routingPayload = new RoutingInformationPayload();
@@ -125,21 +125,11 @@ public class RoutingService implements IRoutingService  {
 
         newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
-        newRoutes.forEach(route -> route.setGateway(routingInformation.neighborAddress()));
 
-//        List<Route> newRoutes = new ArrayList<>();
-//
-//        for (Route route : newRoutesTmp) {
-//            if (route.getGateway().equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
-//                continue;
-//            } else {
-//                newRoutes.add(route);
-//            }
-//        }
+        long neighbourAddress = InetAddressHelper.InetAddressToLong(routingInformation.neighborAddress());
+        newRoutes.forEach(route -> route.setGateway(neighbourAddress));
 
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
-
-        // TODO muss ich selber das Gateway auf den Absender setzen für alle Routen von diesem Nachbarn?
 
         if (newRoutes.isEmpty()) {
             throw new IllegalArgumentException("Routing information payload cannot be empty");

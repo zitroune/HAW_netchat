@@ -25,21 +25,17 @@ public class Route {
     private Long id;
 
     @Column(nullable = false)
-    private InetAddress destination;
+    private long destination;
 
     @Column(nullable = false)
-    private int netMask;
-
-    @Column(nullable = false)
-    private InetAddress gateway;
+    private long gateway;
 
     @Column(nullable = false)
     private int hopCount; // hops
 
     // Custom constructor ohne ID
-    public Route(InetAddress destination, int netMask, InetAddress gateway, int hopCount) {
+    public Route(long destination, long gateway, int hopCount) {
         this.destination = destination;
-        this.netMask = netMask;
         this.gateway = gateway;
         this.hopCount = hopCount;
     }

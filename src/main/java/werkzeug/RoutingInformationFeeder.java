@@ -40,7 +40,7 @@ public class RoutingInformationFeeder {
         for (InetAddress neighbour : neighbours) {
             List<Route> routesWithOutNeighbour = new ArrayList<>(routingTable);
             // SplitHorizon
-            routesWithOutNeighbour.removeIf(route -> route.getGateway().equals(neighbour));
+            routesWithOutNeighbour.removeIf(route -> route.getGateway() == InetAddressHelper.InetAddressToLong(neighbour));
 
             if (neighbour.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
                 continue;
