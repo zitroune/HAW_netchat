@@ -33,6 +33,7 @@ public class ReceivingService extends AService {
 
     @Override
     void handleEvent(IEvent event) {
+        DebugPrinter.debug("Entered RS handleEvent");
         try {
             if (Objects.requireNonNull(event) instanceof ReadableSelectedKeyEvent readableSelectedKeyEvent) {
                 handleReadableSelectedKeyEvent(readableSelectedKeyEvent);
