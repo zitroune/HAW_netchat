@@ -46,6 +46,8 @@ public class ReceivingService extends AService {
     }
 
     public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
+        DebugPrinter.debug("Entered handleReadableSelectedKeyEvent");
+
         SelectionKey key = readableSelectedKeyEvent.key();
         SocketChannel socketChannel = (SocketChannel) key.channel();
         Message message = null;
