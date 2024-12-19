@@ -14,22 +14,31 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class WriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
+    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
+
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         this.messages = new ConcurrentHashMap<>();
 
+
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
-                .subscribe(this::handleSendMessageEvent);
+                .subscribe(SendMessageEvent -> {
+                    executorService.submit(() -> handleSendMessageEvent(SendMessageEvent));
+                });
 
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
-                .subscribe(this::ResponseSelectedKeyWritableEvent);
+                .subscribe(ResponseSelectedKeyWritableEvent -> {
+                    executorService.submit(() -> ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent));
+                });
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {

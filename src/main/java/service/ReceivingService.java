@@ -15,11 +15,15 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR;
 
 public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
+
+    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
     private final Dispatcher dispatcher;
     public ReceivingService(Dispatcher dispatcher) {
@@ -27,7 +31,9 @@ public class ReceivingService {
 
         dispatcher.getEvents()
                 .ofType(ReadableSelectedKeyEvent.class)
-                .subscribe(this::handleReadableSelectedKeyEvent);
+                .subscribe(ReadableSelectedKeyEvent -> {
+                    executorService.submit(() -> handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent));
+                });
     }
 
     public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
