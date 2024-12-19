@@ -48,34 +48,44 @@ public class WriteService extends AService {
         SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
         SocketChannel channel = (SocketChannel) key.channel();
         InetAddress channelAddress = channel.socket().getInetAddress();
-        Queue<IMessage> queue = messages.get(channelAddress);
-        IMessage message = queue.poll();
+        //Queue<IMessage> queue = messages.get(channelAddress);
 
-        if(message == null) {
-            System.err.println("No message found for " + channelAddress);
-            return;
+        synchronized (messages) {
+            Queue<IMessage> queue = messages.get(channelAddress);
+            IMessage message;
+            if (queue == null) {
+                System.err.println("No message queue found for " + channelAddress);
+                return;
+            }
+            message = queue.poll();
+            if(message == null) {
+                System.err.println("No message found for " + channelAddress);
+                return;
+            }
+
+            String messageAsJson = message.toJSONString();
+            byte[] messageByte = messageAsJson.getBytes();
+            ByteBuffer buffer = ByteBuffer.wrap(messageByte);
+
+            try(channel) {
+                channel.write(buffer);
+            } catch (IOException e) {
+                System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
+            }
+            finally {
+                key.cancel();
+            }
+            DebugPrinter.debug("send message: " + messageAsJson);
+
+            if(!queue.isEmpty()) {
+                dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
+            }
+            else {
+                messages.remove(channelAddress);
+            }
         }
 
-        String messageAsJson = message.toJSONString();
-        byte[] messageByte = messageAsJson.getBytes();
-        ByteBuffer buffer = ByteBuffer.wrap(messageByte);
 
-        try(channel) {
-            channel.write(buffer);
-        } catch (IOException e) {
-            System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
-        }
-        finally {
-            key.cancel();
-        }
-        DebugPrinter.debug("send message: " + messageAsJson);
-
-        if(!queue.isEmpty()) {
-            dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
-        }
-        else {
-            messages.remove(channelAddress);
-        }
     }
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
