@@ -98,7 +98,12 @@ public class RoutingService extends AService {
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
-               InetAddress gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+               Route tryRoute = routingTableRepository.findGatewayByDestination(destination);
+               if (tryRoute == null) {
+
+               }
+
+               InetAddress gateway = tryRoute.getGateway();
                if (gateway == null) {
                    long senderIP = sendMessage.getHeader().getSenderIP();
                    InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
