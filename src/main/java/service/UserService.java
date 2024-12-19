@@ -130,7 +130,7 @@ public class UserService implements IUserService {
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
         for (Message message : sendMessages) {
-            if (message.getMessageId() == msgID) {
+            if (message.getPayload().getMsgID() == msgID) {
                 InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
                 assert destination != null;
                 setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
