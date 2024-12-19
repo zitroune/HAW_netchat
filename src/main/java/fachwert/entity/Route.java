@@ -30,14 +30,12 @@ public class Route {
     private Long id;
 
     @Column(nullable = false)
+    @JsonIgnore // Ignoriere den Lombok-Getter/Setter
     private InetAddress destination;
 
     @Column(nullable = false)
+    @JsonIgnore // Ignoriere den Lombok-Getter/Setter
     private InetAddress gateway;
-
-    @Column(nullable = false)
-    @JsonProperty("HOP_COUNT")
-    private int hopCount; // hops
 
     // Custom getter for "DESTINATION"
     @JsonGetter("DESTINATION")
@@ -50,6 +48,10 @@ public class Route {
     public long getGatewayAsInt() {
         return InetAddressHelper.InetAddressToLong(gateway);
     }
+
+    @Column(nullable = false)
+    @JsonProperty("HOP_COUNT")
+    private int hopCount; // hops
 
     // Custom setter for "DESTINATION"
     @JsonSetter("DESTINATION")
