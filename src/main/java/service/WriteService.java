@@ -13,6 +13,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class WriteService {
     private final Dispatcher dispatcher;
@@ -20,7 +21,7 @@ public class WriteService {
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
-        this.messages = new HashMap<>();
+        this.messages = new ConcurrentHashMap<>();
 
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
@@ -33,39 +34,35 @@ public class WriteService {
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
         SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
-        SocketChannel channel = (SocketChannel) key.channel();
-        InetAddress channelAddress = channel.socket().getInetAddress();
-        Queue<IMessage> queue = messages.get(channelAddress);
-        if (queue == null) {
-            return;
-        }
-        IMessage message = queue.poll();
+        InetAddress channelAddress = null;
+        String messageAsJson = "";
 
-        if(message == null) {
-            System.err.println("No message found for " + channelAddress);
-            return;
-        }
+        try(SocketChannel channel = (SocketChannel) key.channel()) {
+            channelAddress = channel.socket().getInetAddress();
+            Queue<IMessage> queue = messages.get(channelAddress);
 
-        String messageAsJson = message.toJSONString();
-        byte[] messageByte = messageAsJson.getBytes();
-        ByteBuffer buffer = ByteBuffer.wrap(messageByte);
+            IMessage message = queue.poll();
 
-        try(channel) {
+            messageAsJson = message.toJSONString();
+            byte[] messageByte = messageAsJson.getBytes();
+            ByteBuffer buffer = ByteBuffer.wrap(messageByte);
             channel.write(buffer);
+
+            if(!queue.isEmpty()) {
+                dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
+            }
+            else {
+                messages.remove(channelAddress);
+            }
         } catch (IOException e) {
             System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
+        } catch (NullPointerException n) {
+            System.err.println("message or queue is null");
         }
         finally {
             key.cancel();
         }
         DebugPrinter.debug("send message: " + messageAsJson);
-
-        if(!queue.isEmpty()) {
-            dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
-        }
-        else {
-            messages.remove(channelAddress);
-        }
     }
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
