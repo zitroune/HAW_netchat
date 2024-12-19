@@ -37,13 +37,13 @@ public class Main {
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
 
         //writeService.startListening();
-        receivingService.startListening();
+        //receivingService.startListening();
         routingService.startListening();
         userService.startListening();
 
         Selector selector = Selector.open();
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
-        connectionService.startListening();
+        //connectionService.startListening();
 
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();

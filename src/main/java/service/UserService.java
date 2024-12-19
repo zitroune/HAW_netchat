@@ -84,7 +84,6 @@ public class UserService extends AService {
 
     private void handleUserInputCancelEvent(UserInputCancelEvent userInputCancelEvent) {
         switch (currentUiState) {
-
             case CONNECTING_TO_USER, SETTING_YOUR_USER_NAME, DISCONNECTING_FROM_USER:
                 dispatcher.publish(new UserOutputEvent("canceled"));
                 currentUiState = UiState.MAIN_MENU;

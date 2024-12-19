@@ -1,6 +1,9 @@
 package service;
 
-import fachwert.events.*;
+import fachwert.events.AcceptableSelectedKeyEvent;
+import fachwert.events.ConnectToNetworkEvent;
+import fachwert.events.DisconnectFromNetworkEvent;
+import fachwert.events.OpenChannelToWriteEvent;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -11,7 +14,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.channels.*;
 
-public class ConnectionService extends AService {
+public class ConnectionService {
     private final Selector selector;
     private final ServerSocketChannel serverSocketChannel;
     private final Dispatcher dispatcher;
@@ -21,6 +24,7 @@ public class ConnectionService extends AService {
         this.selector = selector;
 
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+
 
         InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
         serverSocketChannel = ServerSocketChannel.open();
@@ -34,36 +38,20 @@ public class ConnectionService extends AService {
 
         dispatcher.getEvents()
                 .ofType(AcceptableSelectedKeyEvent.class)
-                .subscribe(eventQueue::offer);
+                .subscribe(this::handleAcceptableSelectedKey);
+
 
         dispatcher.getEvents()
                 .ofType(OpenChannelToWriteEvent.class)
-                .subscribe(eventQueue::offer);
+                .subscribe(this::handleOpenChannelForWriteEvent);
 
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
-                .subscribe(eventQueue::offer);
+                .subscribe(this::handleDisconnectFromNetworkEvent);
 
         dispatcher.getEvents()
                 .ofType(ConnectToNetworkEvent.class)
-                .subscribe(eventQueue::offer);
-    }
-
-    @Override
-    void handleEvent(IEvent event) {
-        try {
-            switch (event) {
-                case AcceptableSelectedKeyEvent acceptableSelectedKeyEvent -> handleAcceptableSelectedKey(acceptableSelectedKeyEvent);
-                case OpenChannelToWriteEvent openChannelToWriteEvent -> handleOpenChannelForWriteEvent(openChannelToWriteEvent);
-                case DisconnectFromNetworkEvent disconnectFromNetworkEvent -> handleDisconnectFromNetworkEvent(disconnectFromNetworkEvent);
-                case ConnectToNetworkEvent connectToNetworkEvent -> handleConnectToNetworkEvent(connectToNetworkEvent);
-                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
-            }
-        } catch (Exception e) {
-            DebugPrinter.debug("Error processing event: " + e.getMessage());
-            e.printStackTrace();
-        }
-
+                .subscribe(this::handleConnectToNetworkEvent);
     }
 
     private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
@@ -119,6 +107,5 @@ public class ConnectionService extends AService {
         DebugPrinter.debug("Local Address: " + localAddress.getAddress().getHostAddress() + ":" + localAddress.getPort());
         DebugPrinter.debug("Remote Address: " + remoteAddress.getAddress().getHostAddress() + ":" + remoteAddress.getPort());
     }
-
-
 }
+
