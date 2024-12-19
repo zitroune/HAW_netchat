@@ -37,36 +37,44 @@ public class WriteService {
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
-        SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
-        InetAddress channelAddress = null;
         String messageAsJson = "";
+        InetAddress channelAddress = null;
+        SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
 
-        try(SocketChannel channel = (SocketChannel) key.channel()) {
+        try (SocketChannel channel = (SocketChannel) key.channel()) {
             channelAddress = channel.socket().getInetAddress();
             Queue<IMessage> queue = messages.get(channelAddress);
 
+            if (queue == null || queue.isEmpty()) {
+                System.err.println("No messages or queue for " + channelAddress);
+                return;
+            }
+
             IMessage message = queue.poll();
+            if (message == null) {
+                System.err.println("Message in the queue is null");
+                return;
+            }
 
             messageAsJson = message.toJSONString();
-            byte[] messageByte = messageAsJson.getBytes();
-            ByteBuffer buffer = ByteBuffer.wrap(messageByte);
+            ByteBuffer buffer = ByteBuffer.wrap(messageAsJson.getBytes());
             channel.write(buffer);
 
-            if(!queue.isEmpty()) {
+            if (!queue.isEmpty()) {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
-            }
-            else {
+            } else {
                 messages.remove(channelAddress);
             }
+
         } catch (IOException e) {
-            System.err.println("sending to" + channelAddress + " failed. Error: " + e.getMessage());
-        } catch (NullPointerException n) {
-            System.err.println("message or queue is null");
-        }
-        finally {
+            System.err.println("Sending to " + channelAddress + " failed. Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected error: " + e.getMessage());
+        } finally {
             key.cancel();
         }
-        DebugPrinter.debug("send message: " + messageAsJson);
+
+        DebugPrinter.debug("Sent message: " + messageAsJson);
     }
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {

@@ -17,7 +17,6 @@ import java.util.concurrent.Executors;
 
 public class SelectorService implements Runnable {
     private final int THREAD_POOL_SIZE = 10;
-
     private final Selector selector;
     private final Dispatcher dispatcher;
     private final ExecutorService executorService;
@@ -26,10 +25,6 @@ public class SelectorService implements Runnable {
         this.selector = selector;
         this.dispatcher = dispatcher;
         executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
-
-        dispatcher.getEvents()
-                .ofType(RequestWriteKeyEvent.class)
-                .subscribe(this::handleRequestWriteKeyEvent);
     }
 
     @Override
@@ -37,15 +32,12 @@ public class SelectorService implements Runnable {
          while (selector.isOpen()) {
              try {
                  selector.select();
-
                  Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys());
-                 System.out.println("selectedKeys count: " + selectedKeys.size());
                  selector.selectedKeys().clear();
-                 executorService.submit(() -> selectedKeys.forEach(this::handleKey));
+                 selectedKeys.forEach(this::handleKey);
              } catch (IOException e) {
                  throw new RuntimeException(e);
              }
-
          }
     }
 
@@ -56,38 +48,18 @@ public class SelectorService implements Runnable {
         }
         try {
             if (key.isAcceptable()) {
-                System.out.println("acceptable key for channel: " + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
             if (key.isReadable()) {
-                System.out.println("readable key for channel:" + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
             if (key.isWritable()) {
-                System.out.println("writable key for channel: " + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
             System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            selector.selectedKeys().remove(key);
             key.cancel();
-        }
-    }
-
-    private void handleRequestWriteKeyEvent(RequestWriteKeyEvent requestWriteKeyEvent)  {
-        Set<SelectionKey> keys = selector.keys();
-        for (SelectionKey key : keys) {
-            Channel channel = key.channel();
-            if (channel instanceof ServerSocketChannel) {
-                continue;
-            }
-            SocketChannel socketChannel = (SocketChannel) key.channel();
-            InetAddress channelAddress = socketChannel.socket().getInetAddress();
-            InetAddress gatewayAddress = requestWriteKeyEvent.gateway();
-            if(channelAddress.equals(gatewayAddress)) {
-                key.interestOpsOr(SelectionKey.OP_WRITE);
-                selector.wakeup();
-                break;
-            }
         }
     }
 }

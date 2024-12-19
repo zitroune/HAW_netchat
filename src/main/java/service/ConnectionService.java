@@ -19,13 +19,10 @@ public class ConnectionService {
     private final ServerSocketChannel serverSocketChannel;
     private final Dispatcher dispatcher;
 
-
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-
-
         InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
@@ -70,12 +67,10 @@ public class ConnectionService {
         InetSocketAddress userAddress = new InetSocketAddress(openChannelToWriteEvent.userAddress(), 8080);
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
-            Thread.sleep(100);
+            while (!userSocketChannel.finishConnect()) {}
             userSocketChannel.configureBlocking(false);
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
-            selector.wakeup();
-            logSocketInfo(userSocketChannel);
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
         }
     }
@@ -89,23 +84,12 @@ public class ConnectionService {
                 if (socketChannel != null) {
                     socketChannel.configureBlocking(false);
                     socketChannel.register(selector, SelectionKey.OP_READ);
-                    selector.wakeup();
-                    //TODO Attach Channel with an Object which publish an Event when the channel doesnt send routing information
-                    logSocketInfo(socketChannel);
+                    //selector.wakeup();
                 }
             } catch (IOException e) {
                 System.err.println("Unable to accept new connection. Error: " + e.getMessage());
             }
         }
-    }
-
-    private void logSocketInfo(SocketChannel socketChannel) throws IOException {
-        InetSocketAddress localAddress = (InetSocketAddress) socketChannel.getLocalAddress();
-        InetSocketAddress remoteAddress = (InetSocketAddress) socketChannel.getRemoteAddress();
-
-        DebugPrinter.debug("Connection Info: ");
-        DebugPrinter.debug("Local Address: " + localAddress.getAddress().getHostAddress() + ":" + localAddress.getPort());
-        DebugPrinter.debug("Remote Address: " + remoteAddress.getAddress().getHostAddress() + ":" + remoteAddress.getPort());
     }
 }
 
