@@ -11,6 +11,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class WriteService extends AService {
     private final Dispatcher dispatcher;
@@ -18,7 +19,7 @@ public class WriteService extends AService {
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
-        this.messages = new HashMap<>();
+        this.messages = new ConcurrentHashMap<>();
 
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
