@@ -36,7 +36,7 @@ public class Main {
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
 
-        writeService.startListening();
+        //writeService.startListening();
         receivingService.startListening();
         routingService.startListening();
         userService.startListening();
