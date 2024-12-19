@@ -37,8 +37,9 @@ public class SelectorService implements Runnable {
          while (selector.isOpen()) {
              try {
                  selector.select();
-                 System.out.println("selector selected");
-                 Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys()); //Copy all Keys into a separate Set for Thread safety
+
+                 Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys());
+                 System.out.println("selectedKeys count: " + selectedKeys.size());
                  selector.selectedKeys().clear();
                  executorService.submit(() -> selectedKeys.forEach(this::handleKey));
              } catch (IOException e) {
@@ -55,16 +56,19 @@ public class SelectorService implements Runnable {
         }
         try {
             if (key.isAcceptable()) {
+                System.out.println("acceptable key for channel: " + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
             if (key.isReadable()) {
+                System.out.println("readable key for channel:" + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
             if (key.isWritable()) {
+                System.out.println("writable key for channel: " + ((SocketChannel)key.channel()).getLocalAddress());
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
-            //System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            System.err.println("Error processing key: " + key + " - " + e.getMessage());
             key.cancel();
         }
     }
