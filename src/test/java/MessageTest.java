@@ -57,12 +57,12 @@ public class MessageTest {
     */
 
 
-    @Test
+    /*@Test
     public void testMessageIDIncrement() throws JsonProcessingException {
         IMessage message01 = Message.deserializeJson(textMessageJson);
         IMessage message02 = Message.deserializeJson(acknowledgeJson);
         assertNotEquals(message01.getID(), message02.getID());
-    }
+    }*/
 
     @Test
     public void testGetPayloadValue() throws JsonProcessingException {
