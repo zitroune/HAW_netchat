@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class RoutingService {
+public class RoutingService extends AService {
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
@@ -33,28 +33,47 @@ public class RoutingService {
         // Der RoutingService interessiert sich für RoutingInformationPayload
         dispatcher.getEvents()
                 .ofType(ReceiveRoutingInformationEvent.class)
-                .subscribe(this::handleRoutingInformationEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(RequestRoutingUpdateEvent.class)
-                .subscribe(this::handleRequestRoutingUpdateEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(RequestUserListEvent.class)
-                .subscribe(this::handleRequestUserListEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(RequestSendMessageEvent.class)
-                .subscribe(this::handleRequestSendMessageEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(DisconnectUserEvent.class)
-                .subscribe(this::handleDisconnectUserEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(DisconnectFromNetworkEvent.class)
-                .subscribe(this::handleDisconnectFromNetworkEvent);
+                .subscribe(eventQueue::offer);
     }
+
+    @Override
+    void handleEvent(IEvent event) {
+        try {
+            switch (event) {
+                case ReceiveRoutingInformationEvent receiveRoutingEvent -> handleRoutingInformationEvent(receiveRoutingEvent);
+                case RequestRoutingUpdateEvent requestRoutingEvent -> handleRequestRoutingUpdateEvent(requestRoutingEvent);
+                case RequestUserListEvent userListEvent -> handleRequestUserListEvent(userListEvent);
+                case RequestSendMessageEvent sendMessageEvent -> handleRequestSendMessageEvent(sendMessageEvent);
+                case DisconnectUserEvent disconnectUserEvent -> handleDisconnectUserEvent(disconnectUserEvent);
+                case DisconnectFromNetworkEvent disconnectFromNetworkEvent -> handleDisconnectFromNetworkEvent(disconnectFromNetworkEvent);
+                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
+            }
+        } catch (Exception e) {
+            DebugPrinter.debug("Error processing event: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 
     private void registerOwnRoute() {
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
@@ -174,4 +193,6 @@ public class RoutingService {
     public List<Route> getAllRoutes() {
         return routingTableRepository.findAll();
     }
+
+
 }

@@ -9,7 +9,6 @@ import fachwert.state.UiState;
 import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-//import repository.UserRepository;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -25,21 +24,15 @@ import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 public class UserService extends AService {
     private final Dispatcher dispatcher;
     private User currentUser;
-
     private List<User> userList;
     private List<Message> sendMessages;
-
     private UiState currentUiState = UiState.START;
-
-    private long msgID;
 
     @Autowired
     public UserService(Dispatcher dispatcher) {
 
         this.dispatcher = dispatcher;
         //this.userRepository = userRepository;
-        this.userList = new LinkedList<>();
-        this.msgID = 0;
         this.sendMessages = new ArrayList<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
@@ -70,9 +63,7 @@ public class UserService extends AService {
 
     }
 
-    /**
-     * @param event
-     */
+
     @Override
     void handleEvent(IEvent event) {
         try {
@@ -89,7 +80,6 @@ public class UserService extends AService {
             DebugPrinter.debug("Error processing event: " + e.getMessage());
             e.printStackTrace();
         }
-
     }
 
     private void handleUserInputCancelEvent(UserInputCancelEvent userInputCancelEvent) {

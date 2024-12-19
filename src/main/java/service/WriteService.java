@@ -1,8 +1,6 @@
 package service;
 
-import fachwert.events.OpenChannelToWriteEvent;
-import fachwert.events.ResponseSelectedKeyWritableEvent;
-import fachwert.events.SendMessageEvent;
+import fachwert.events.*;
 import fachwert.message.IMessage;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
@@ -14,7 +12,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 
-public class WriteService {
+public class WriteService extends AService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
 
@@ -24,11 +22,25 @@ public class WriteService {
 
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
-                .subscribe(this::handleSendMessageEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
-                .subscribe(this::ResponseSelectedKeyWritableEvent);
+                .subscribe(eventQueue::offer);
+    }
+
+    @Override
+    void handleEvent(IEvent event) {
+        try {
+            switch (event) {
+                case SendMessageEvent sendMessageEvent -> handleSendMessageEvent(sendMessageEvent);
+                case ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent -> ResponseSelectedKeyWritableEvent(responseSelectedKeyWritableEvent);
+                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
+            }
+        } catch (Exception e) {
+            DebugPrinter.debug("Error processing event: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
@@ -71,5 +83,6 @@ public class WriteService {
         messages.get(gatewayAddress).add(sendMessageEvent.message());
         dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
     }
+
 
 }

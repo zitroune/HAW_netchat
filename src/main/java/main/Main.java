@@ -8,7 +8,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import repository.RoutingTableRepository;
-//import repository.UserRepository;
 import werkzeug.*;
 import service.RoutingService;
 
@@ -20,52 +19,37 @@ import java.nio.channels.Selector;
 @EntityScan(basePackages = {"fachwert/entity"})
 @EnableAsync
 public class Main {
-    public static void main(String[] args) throws IOException, InterruptedException {
+    public static void main(String[] args) throws IOException {
 
         // search for your own IP Address
         IpProvider.initialize();
-
 
         Dispatcher dispatcher = new Dispatcher();
 
         ApplicationContext context = SpringApplication.run(Main.class, args);
         RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
-        //UserRepository userRepository = context.getBean(UserRepository.class);
 
         UserService userService = new UserService(dispatcher);
-        userService.startListening();
         WriteService writeService = new WriteService(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
         NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
+
+        writeService.startListening();
+        receivingService.startListening();
+        routingService.startListening();
+        userService.startListening();
+
         Selector selector = Selector.open();
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
+        connectionService.startListening();
+
         Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
         selectorService.start();
+
         // Benutzeroberfläche starten
         UserInterface userInterface = new UserInterface(dispatcher);
         userInterface.start();
-
-        // Beispiel: Eine Route als RoutingInformation senden
-        // InetAddress destination = InetAddress.getByName("192.168.0.1");
-        // InetAddress gateway = InetAddress.getByName("192.168.0.254");
-        // Route route = new Route(destination, 24, gateway, 2);
-        //routingRepository.save(route);
-
-        // List<Route> routingTable = new ArrayList<>();
-        // routingTable.add(route);
-        // RoutingInformationPayload routePayload = new RoutingInformationPayload();
-        // routePayload.setRoutingTable(routingTable);
-        // dispatcher.publish(new ReceiveRoutingInformationEvent(routePayload));
-
-
-        //Thread.sleep(5000);
-        //long dest = InetAddressHelper.InetAddressToLong(InetAddress.getByName("10.8.0.22"));
-        //String messageJson  = "{\"HEADER\":{\"MSG_TYPE\":0,\"TTL\":16,\"SIZE\":40,\"SENDER_IP\":3232235521,\"DESTINATION_IP\":"+dest+",\"CHECKSUM\":0},\"BODY\":{\"MSG_ID\":0,\"TEXT\":\"Hallo, dies ist eine Beispielnachricht.\"}}";
-        //Message message = Message.deserializeJson(messageJson);
-        //dispatcher.publish(new SendMessageEvent(InetAddress.getByName("10.8.0.22"), message));
-        //selectorService.join();
-
     }
 }
