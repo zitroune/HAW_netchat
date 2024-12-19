@@ -30,16 +30,16 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
      */
     @Transactional(readOnly = true)
     //@Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<Route> findByGateway(InetAddress gateway);
+    List<Route> findByGateway(long gateway);
 
     @Transactional
-    Route findGatewayByDestination(InetAddress destination);
+    Route findGatewayByDestination(long destination);
 
     @Modifying
     @Transactional
     @Query("DELETE FROM Route r WHERE r.gateway = :gateway")
     //@Lock(LockModeType.PESSIMISTIC_WRITE)
-    void deleteByGateway(@Param("gateway") InetAddress gateway);
+    void deleteByGateway(@Param("gateway") long gateway);
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.gateway FROM Route r")
     //@Lock(LockModeType.PESSIMISTIC_WRITE)

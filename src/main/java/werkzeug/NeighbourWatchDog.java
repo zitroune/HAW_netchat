@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 
 public class NeighbourWatchDog {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-    private final ConcurrentHashMap<InetAddress, ScheduledFuture<?>> neighborWatchdogs = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, ScheduledFuture<?>> neighborWatchdogs = new ConcurrentHashMap<>();
     private final long TIMEOUT = 50;
     private final Dispatcher dispatcher;
 
@@ -37,7 +37,7 @@ public class NeighbourWatchDog {
         neighborPingReceived(receiveRoutingInformationEvent.neighborAddress());
     }
 
-    public void neighborPingReceived(InetAddress neighborAddress) {
+    public void neighborPingReceived(long neighborAddress) {
         if (neighborWatchdogs.containsKey(neighborAddress)) {
             neighborWatchdogs.get(neighborAddress).cancel(false);
         }
@@ -50,8 +50,8 @@ public class NeighbourWatchDog {
         neighborWatchdogs.put(neighborAddress, task);
     }
 
-    private void sendNeighborLostEvent(InetAddress neighborAddress) {
-        dispatcher.publish(new DisconnectUserEvent(neighborAddress));
+    private void sendNeighborLostEvent(long neighborAddress) {
+        dispatcher.publish(new DisconnectUserEvent(InetAddressHelper.longToInetAddress(neighborAddress)));
     }
 
     public void stopWatchdog() {

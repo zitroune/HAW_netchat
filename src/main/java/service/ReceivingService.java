@@ -51,7 +51,8 @@ public class ReceivingService implements IReceivingService {
         finally {
             key.cancel();
         }
-        handleMessage(socketChannel.socket().getInetAddress(), message);
+        long address = InetAddressHelper.InetAddressToLong(socketChannel.socket().getInetAddress());
+        handleMessage(address, message);
     }
 
     private static String readChannel(SocketChannel socketChannel) throws IOException {
@@ -95,7 +96,7 @@ public class ReceivingService implements IReceivingService {
     }
 
     @Override
-    public void handleMessage(InetAddress senderAddress, Message message) {
+    public void handleMessage(long senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {
             IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
@@ -121,7 +122,7 @@ public class ReceivingService implements IReceivingService {
         }
     }
 
-    private IEvent createReceivedMessageEvent(InetAddress senderAddress, Message message) {
+    private IEvent createReceivedMessageEvent(long senderAddress, Message message) {
         return switch (message.getHeader().getMsgType()) {
             case TEXT -> new ReceiveTextEvent(message);
             case ACKNOWLEDGE -> new ReceiveAcknowledgeEvent(message);
@@ -135,7 +136,7 @@ public class ReceivingService implements IReceivingService {
     private void forwardMessage(Message message, long destinationAddress) {
         int ttl = message.getHeader().getTtl() - 1;
         if (ttl <= 0) {
-            createSendNotAckMessageEvent(InetAddressHelper.longToInetAddress(destinationAddress), NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR.ordinal(), message);
+            createSendNotAckMessageEvent(destinationAddress, NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR.ordinal(), message);
             return;
         }
         message.getHeader().setTtl((short) ttl);
@@ -143,21 +144,21 @@ public class ReceivingService implements IReceivingService {
         dispatcher.publish(messageForwardingEvent);
     }
 
-    private IEvent createSendNotAckMessageEvent(InetAddress neighbour, int errorCode, Message message) {
+    private IEvent createSendNotAckMessageEvent(long neighbour, int errorCode, Message message) {
         MessageType type = MessageType.NOT_ACKNOWLEDGE;
         NotAcknowledgePayload notAcknowledgePayload = new NotAcknowledgePayload();
         notAcknowledgePayload.setErrorCode(errorCode);
-        InetAddress destinationAddress = neighbour;
+        long destinationAddress = neighbour;
 
         if(message != null) {
-            destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP());
+            destinationAddress = message.getHeader().getSenderIP();
         }
         Message notAckMessage = Message.build(destinationAddress, type, notAcknowledgePayload);
         return new RequestSendMessageEvent(notAckMessage, destinationAddress);
     }
 
     private IEvent createMessageForwardingEvent(Message message, long destinationAddress) {
-        return new RequestSendMessageEvent(message, InetAddressHelper.longToInetAddress(destinationAddress));
+        return new RequestSendMessageEvent(message, destinationAddress);
     }
 
 
@@ -166,9 +167,8 @@ public class ReceivingService implements IReceivingService {
     }
 
     private IEvent createSendAckMessageEvent(Message message, long sourceAddress) {
-        InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(sourceAddress);
         AcknowledgePayload payload = new AcknowledgePayload(message.getPayload().getMsgID());
-        Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
-        return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
+        Message ackMessage = Message.build(sourceAddress, MessageType.ACKNOWLEDGE, payload);
+        return new RequestSendMessageEvent(ackMessage, sourceAddress);
     }
 }

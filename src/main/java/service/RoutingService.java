@@ -70,12 +70,14 @@ public class RoutingService implements IRoutingService  {
 
 
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
-        routingTableRepository.deleteByGateway(disconnectUserEvent.disconnectUser());
+        long address = InetAddressHelper.InetAddressToLong(disconnectUserEvent.disconnectUser());
+        routingTableRepository.deleteByGateway(address);
+
     }
 
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
         Message sendMessage = requestSendMessageEvent.msg();
-        InetAddress destination = requestSendMessageEvent.destination();
+        long destination = InetAddressHelper.InetAddressToLong(requestSendMessageEvent.destination());
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
@@ -126,8 +128,7 @@ public class RoutingService implements IRoutingService  {
         newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
 
-        long neighbourAddress = InetAddressHelper.InetAddressToLong(routingInformation.neighborAddress());
-        newRoutes.forEach(route -> route.setGateway(neighbourAddress));
+        newRoutes.forEach(route -> route.setGateway(routingInformation.neighborAddress()));
 
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
 
@@ -135,8 +136,7 @@ public class RoutingService implements IRoutingService  {
             throw new IllegalArgumentException("Routing information payload cannot be empty");
         }
 
-        InetAddress gateway = routingInformation.neighborAddress();
-        routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
+        routingTableRepository.deleteByGateway(routingInformation.neighborAddress()); // TODO muss getestet werden
 
         //TODO nur einfuegen falls keine andere schnellere Route existiert
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen

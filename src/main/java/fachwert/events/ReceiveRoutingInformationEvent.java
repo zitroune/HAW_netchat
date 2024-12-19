@@ -4,7 +4,7 @@ import fachwert.message.RoutingInformationPayload;
 
 import java.net.InetAddress;
 
-public record ReceiveRoutingInformationEvent(InetAddress neighborAddress, RoutingInformationPayload routePayload) implements IEvent {
+public record ReceiveRoutingInformationEvent(long neighborAddress, RoutingInformationPayload routePayload) implements IEvent {
 }
 
 

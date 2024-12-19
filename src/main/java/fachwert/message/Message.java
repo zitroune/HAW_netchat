@@ -60,12 +60,11 @@ public class Message implements IMessage {
         return new Message(header, payload);
     }
 
-    public static Message build(InetAddress destination, MessageType messageType, IPayload payload) {
+    public static Message build(long destination, MessageType messageType, IPayload payload) {
         Header header;
-        long destinationIP = InetAddressHelper.InetAddressToLong(destination);
         long ownIP = IpProvider.getIpAddress();
 
-        header = new Header(messageType, (short) 16, 16, ownIP, destinationIP, 0);
+        header = new Header(messageType, (short) 16, 16, ownIP, destination, 0);
         //long crc = ChecksumHelper.computeChecksum("ROUTING_INFORMATION");
         // TODO Checksum makes no fucking sense bro.
 

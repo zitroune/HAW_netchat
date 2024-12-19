@@ -4,6 +4,6 @@ import fachwert.message.Message;
 
 import java.net.InetAddress;
 
-public record RequestSendMessageEvent(Message msg, InetAddress destination) implements IEvent {
+public record RequestSendMessageEvent(Message msg, long destination) implements IEvent {
 
 }
