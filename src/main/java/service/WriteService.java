@@ -1,6 +1,8 @@
 package service;
 
-import fachwert.events.*;
+import fachwert.events.OpenChannelToWriteEvent;
+import fachwert.events.ResponseSelectedKeyWritableEvent;
+import fachwert.events.SendMessageEvent;
 import fachwert.message.IMessage;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
@@ -12,7 +14,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 
-public class WriteService extends AService {
+public class WriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
 
@@ -22,25 +24,11 @@ public class WriteService extends AService {
 
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
-                .subscribe(eventQueue::offer);
+                .subscribe(this::handleSendMessageEvent);
 
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
-                .subscribe(eventQueue::offer);
-    }
-
-    @Override
-    void handleEvent(IEvent event) {
-        try {
-            switch (event) {
-                case SendMessageEvent sendMessageEvent -> handleSendMessageEvent(sendMessageEvent);
-                case ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent -> ResponseSelectedKeyWritableEvent(responseSelectedKeyWritableEvent);
-                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
-            }
-        } catch (Exception e) {
-            DebugPrinter.debug("Error processing event: " + e.getMessage());
-            e.printStackTrace();
-        }
+                .subscribe(this::ResponseSelectedKeyWritableEvent);
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
@@ -83,7 +71,6 @@ public class WriteService extends AService {
         messages.get(gatewayAddress).add(sendMessageEvent.message());
         dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
     }
-
 
 }
 

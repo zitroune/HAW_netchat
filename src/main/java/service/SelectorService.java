@@ -38,7 +38,6 @@ public class SelectorService implements Runnable {
              try {
                  selector.select();
                  Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys()); //Copy all Keys into a separate Set for Thread safety
-                 DebugPrinter.debug("selectedKeysSize: " + selectedKeys.size());
                  selector.selectedKeys().clear();
                  executorService.submit(() -> selectedKeys.forEach(this::handleKey));
              } catch (IOException e) {
