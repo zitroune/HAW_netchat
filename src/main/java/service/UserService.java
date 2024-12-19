@@ -127,7 +127,7 @@ public class UserService implements IUserService {
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
         Message msg = receiveAcknowledgeEvent.ackMessage();
         dispatcher.publish(new UserOutputEvent("message ACK for msgID " + msg.getMessageId()));
-        long msgID = msg.getMessageId();
+        long msgID = msg.getPayload().getMsgID();
         boolean found = false;
         for (Message message : sendMessages) {
             if (message.getMessageId() == msgID) {
