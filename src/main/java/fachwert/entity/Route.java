@@ -1,9 +1,6 @@
 package fachwert.entity;
 
-import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.*;
 import lombok.*;
 import jakarta.persistence.*;
 import org.springframework.context.annotation.Primary;
@@ -22,6 +19,7 @@ import java.net.UnknownHostException;
 @AllArgsConstructor
 @ToString
 @EqualsAndHashCode
+@JsonPropertyOrder({"DESTINATION", "GATEWAY", "HOP_COUNT"}) // Reihenfolge der JSON-Felder
 public class Route {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
