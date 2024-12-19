@@ -20,9 +20,9 @@ public abstract class AService {
             try {
                 while (!Thread.currentThread().isInterrupted()) {
                     // Blockiert, bis ein Event verfügbar ist
-                    DebugPrinter.debug("pre take queue size: " + eventQueue.size());
+                    //DebugPrinter.debug("pre take queue size: " + eventQueue.size());
                     IEvent event = eventQueue.take();
-                    DebugPrinter.debug("post take queue size: " + eventQueue.size());
+                    //DebugPrinter.debug("post take queue size: " + eventQueue.size());
                     handleEvent(event);
                 }
             } catch (InterruptedException e) {
