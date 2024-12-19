@@ -37,7 +37,7 @@ public class Main {
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
 
         //writeService.startListening();
-        //receivingService.startListening();
+        receivingService.startListening();
         routingService.startListening();
         userService.startListening();
 
