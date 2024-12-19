@@ -18,6 +18,8 @@ import werkzeug.IpProvider;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
