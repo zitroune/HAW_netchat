@@ -39,17 +39,25 @@ public class ReceivingService {
         //    key.cancel();
         //    return;
         //}
+        String jsonString = "";
 
         try(socketChannel) {
-            String jsonString = readChannel(socketChannel);
+            jsonString = readChannel(socketChannel);
             DebugPrinter.debug("received message: " + jsonString);
-            message = parseMessage(jsonString);
+
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
             return;
         }
         finally {
             key.cancel();
+        }
+
+        try {
+            message = parseMessage(jsonString);
+        } catch (Exception e) {
+            System.err.println("Fehler beim Parsen");
+            return;
         }
         handleMessage(socketChannel.socket().getInetAddress(), message);
     }
@@ -58,7 +66,7 @@ public class ReceivingService {
         ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
         StringBuilder jsonBuilder = new StringBuilder();
 
-        while (socketChannel.read(buffer) > 0) {
+        while (socketChannel!=null && socketChannel.read(buffer) > 0) {
             buffer.flip();
             jsonBuilder.append(StandardCharsets.UTF_8.decode(buffer).toString());
             buffer.clear();
