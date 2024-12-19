@@ -37,6 +37,7 @@ public class SelectorService implements Runnable {
          while (selector.isOpen()) {
              try {
                  selector.select();
+                 System.out.println("selector selected");
                  Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys()); //Copy all Keys into a separate Set for Thread safety
                  selector.selectedKeys().clear();
                  executorService.submit(() -> selectedKeys.forEach(this::handleKey));

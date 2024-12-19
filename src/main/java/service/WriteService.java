@@ -27,18 +27,13 @@ public class WriteService {
         this.dispatcher = dispatcher;
         this.messages = new ConcurrentHashMap<>();
 
-
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
-                .subscribe(SendMessageEvent -> {
-                    executorService.submit(() -> handleSendMessageEvent(SendMessageEvent));
-                });
+                .subscribe(this::handleSendMessageEvent);
 
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
-                .subscribe(ResponseSelectedKeyWritableEvent -> {
-                    executorService.submit(() -> ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent));
-                });
+                .subscribe(this::ResponseSelectedKeyWritableEvent);
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
