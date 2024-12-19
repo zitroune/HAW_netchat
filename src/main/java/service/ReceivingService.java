@@ -15,11 +15,10 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR;
 
-public class ReceivingService extends AService {
+public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
 
     private final Dispatcher dispatcher;
@@ -28,21 +27,7 @@ public class ReceivingService extends AService {
 
         dispatcher.getEvents()
                 .ofType(ReadableSelectedKeyEvent.class)
-                .subscribe(eventQueue::offer);
-    }
-
-    @Override
-    void handleEvent(IEvent event) {
-        try {
-            if (Objects.requireNonNull(event) instanceof ReadableSelectedKeyEvent readableSelectedKeyEvent) {
-                handleReadableSelectedKeyEvent(readableSelectedKeyEvent);
-            } else {
-                DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
-            }
-        } catch (Exception e) {
-            DebugPrinter.debug("Error processing event: " + e.getMessage());
-            e.printStackTrace();
-        }
+                .subscribe(this::handleReadableSelectedKeyEvent);
     }
 
     public void handleReadableSelectedKeyEvent(ReadableSelectedKeyEvent readableSelectedKeyEvent) {
@@ -185,6 +170,4 @@ public class ReceivingService extends AService {
         Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
         return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
     }
-
-
 }
