@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR;
 
-public class ReceivingService implements IReceivingService {
+public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
 
     private final Dispatcher dispatcher;
@@ -94,7 +94,6 @@ public class ReceivingService implements IReceivingService {
         }
     }
 
-    @Override
     public void handleMessage(InetAddress senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {

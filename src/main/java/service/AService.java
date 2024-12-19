@@ -10,15 +10,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public abstract class AService {
-    private final Dispatcher dispatcher;
-    private final BlockingQueue<IEvent> eventQueue = new LinkedBlockingQueue<>();
+    protected final BlockingQueue<IEvent> eventQueue = new LinkedBlockingQueue<>();
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
-    public AService(List<IEvent> events, Dispatcher dispatcher) {
-        this.dispatcher = dispatcher;
-
-        events.forEach(event -> dispatcher.getEvents().ofType(event.getClass()).subscribe(eventQueue::offer));
-    }
 
     public void startListening() {
         executorService.submit(() -> {

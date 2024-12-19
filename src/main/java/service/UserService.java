@@ -18,13 +18,11 @@ import werkzeug.IpProvider;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
-public class UserService implements IUserService {
+public class UserService extends AService {
     private final Dispatcher dispatcher;
     private User currentUser;
 
@@ -37,6 +35,7 @@ public class UserService implements IUserService {
 
     @Autowired
     public UserService(Dispatcher dispatcher) {
+
         this.dispatcher = dispatcher;
         //this.userRepository = userRepository;
         this.userList = new LinkedList<>();
@@ -46,27 +45,51 @@ public class UserService implements IUserService {
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
                 .ofType(ResponseUserListEvent.class)
-                .subscribe(this::handleResponseUserListEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(UserInputEvent.class)
-                .subscribe(this::handleUserInputEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(UserInputCancelEvent.class)
-                .subscribe(this::handleUserInputCancelEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(ReceiveAcknowledgeEvent.class)
-                .subscribe(this::handleReceiveAcknowledgeEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(ReceiveNotAcknowledgeEvent.class)
-                .subscribe(this::handleReceiveNotAcknowledgeEvent);
+                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(ReceiveTextEvent.class)
-                .subscribe(this::handleReceiveTextEvent);
+                .subscribe(eventQueue::offer);
+
+
+    }
+
+    /**
+     * @param event
+     */
+    @Override
+    void handleEvent(IEvent event) {
+        try {
+            switch (event) {
+                case ResponseUserListEvent responseEvent -> handleResponseUserListEvent(responseEvent);
+                case UserInputEvent inputEvent -> handleUserInputEvent(inputEvent);
+                case UserInputCancelEvent cancelEvent -> handleUserInputCancelEvent(cancelEvent);
+                case ReceiveAcknowledgeEvent ackEvent -> handleReceiveAcknowledgeEvent(ackEvent);
+                case ReceiveNotAcknowledgeEvent nackEvent -> handleReceiveNotAcknowledgeEvent(nackEvent);
+                case ReceiveTextEvent textEvent -> handleReceiveTextEvent(textEvent);
+                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
+            }
+        } catch (Exception e) {
+            DebugPrinter.debug("Error processing event: " + e.getMessage());
+            e.printStackTrace();
+        }
+
     }
 
     private void handleUserInputCancelEvent(UserInputCancelEvent userInputCancelEvent) {
@@ -665,4 +688,6 @@ public class UserService implements IUserService {
         payload.setMessageId(messageID);
         return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
+
+
 }

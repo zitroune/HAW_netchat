@@ -14,7 +14,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 
-public class WriteService implements IWriteService {
+public class WriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
 

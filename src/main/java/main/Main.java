@@ -33,6 +33,7 @@ public class Main {
         //UserRepository userRepository = context.getBean(UserRepository.class);
 
         UserService userService = new UserService(dispatcher);
+        userService.startListening();
         WriteService writeService = new WriteService(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
         NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);

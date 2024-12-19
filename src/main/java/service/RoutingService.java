@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class RoutingService implements IRoutingService  {
+public class RoutingService {
     private final Dispatcher dispatcher;
     private final int MAX_HOP_COUNT = 16;
     private final RoutingTableRepository routingTableRepository;
@@ -154,19 +154,16 @@ public class RoutingService implements IRoutingService  {
         // TODO Optimiere nach schnellster Route
     }
 
-    @Override
     public Map<InetAddress, List<Route>> getTableData() {
         return Map.of();
     }
 
     // TODO implement
-    @Override
     public Route getFastestRouteToClient(InetAddress clientAddress) {
         return null;
     }
 
     // TODO implement
-    @Override
     public String toJSONString() throws JsonProcessingException {
         List<Route> routes = routingTableRepository.findAll();
         // JSON-Serialisierung (z. B. mit Jackson)
