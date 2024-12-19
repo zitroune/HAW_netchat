@@ -32,7 +32,7 @@ public class UserService extends AService {
     public UserService(Dispatcher dispatcher) {
 
         this.dispatcher = dispatcher;
-        //this.userRepository = userRepository;
+        userList = new ArrayList<>();
         this.sendMessages = new ArrayList<>();
 
         // Der UserInputHandler interessiert sich z.B. für SystemEvents
