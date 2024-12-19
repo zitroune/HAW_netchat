@@ -20,8 +20,6 @@ import static fachwert.state.MsgState.UNUSED;
 @EqualsAndHashCode
 @ToString
 public class Message implements IMessage {
-    @JsonIgnore
-    private Long messageId;
 
     @JsonIgnore
     private MsgState msgState = UNUSED;
@@ -41,10 +39,6 @@ public class Message implements IMessage {
         this.payload = payload;
     }
 
-    @JsonIgnore
-    public Long getID() {
-        return messageId;
-    }
 
     @JsonIgnore
     public MsgState getMsgState() {

@@ -89,12 +89,12 @@ public class UserService implements IUserService {
 
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
-        dispatcher.publish(new UserOutputEvent("message NACK for msgID " + msg.getMessageId()));
+        dispatcher.publish(new UserOutputEvent("message NACK for msgID " + msg.getPayload().getMsgID()));
 
-        long msgID = msg.getMessageId();
+        long msgID = msg.getPayload().getMsgID();
         boolean found = false;
         for (Message message : sendMessages) {
-            if (message.getMessageId() == msgID) {
+            if (message.getPayload().getMsgID() == msgID) {
                 InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
                 assert destination != null;
 
@@ -108,7 +108,7 @@ public class UserService implements IUserService {
 
         }
         if (!found) {
-            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getMessageId()));
+            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID()));
 
         }
     }
@@ -116,7 +116,7 @@ public class UserService implements IUserService {
     private void setMsgStateInUserChatForMsgID(MsgState state, long msgID) {
         for (User user : userList) {
             for (Message savedMessage : user.getChat().getMessages()) {
-                if (savedMessage.getMessageId() == msgID) {
+                if (savedMessage.getPayload().getMsgID() == msgID) {
                     // found in user chat
                     savedMessage.setMsgState(state);
                 }
@@ -126,7 +126,7 @@ public class UserService implements IUserService {
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
         Message msg = receiveAcknowledgeEvent.ackMessage();
-        dispatcher.publish(new UserOutputEvent("message ACK for msgID " + msg.getMessageId()));
+        dispatcher.publish(new UserOutputEvent("message ACK for msgID " + msg.getPayload().getMsgID()));
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
         for (Message message : sendMessages) {
@@ -139,7 +139,7 @@ public class UserService implements IUserService {
             }
         }
         if (!found) {
-            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getMessageId()));
+            dispatcher.publish(new UserOutputEvent("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID()));
 
         }
     }
