@@ -15,8 +15,13 @@ public class Dispatcher {
         this.flux = sink.asFlux();
     }
 
+
+
     public void publish(IEvent event) {
-        sink.tryEmitNext(event);
+        Sinks.EmitResult result = sink.tryEmitNext(event);
+        if (result.isFailure()) {
+            System.err.println("Error emitting event: " + result.name());
+        }
     }
 
     public Flux<IEvent> getEvents() {
