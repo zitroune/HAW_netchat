@@ -52,12 +52,30 @@ public class SelectorService implements Runnable {
         }
         try {
             if (key.isAcceptable()) {
+                DebugPrinter.debug("key isAcceptable" + key.hashCode());
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
+        } catch (Exception e) {
+            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            selector.selectedKeys().remove(key);
+            key.cancel();
+        }
+
+        try {
             if (key.isReadable()) {
+
+                DebugPrinter.debug("key isReadable" + key.hashCode());
                 dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
+        } catch (Exception e) {
+            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            selector.selectedKeys().remove(key);
+            key.cancel();
+        }
+
+        try {
             if (key.isWritable()) {
+                DebugPrinter.debug("key isWritable" + key.hashCode());
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
