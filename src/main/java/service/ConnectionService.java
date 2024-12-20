@@ -84,7 +84,7 @@ public class ConnectionService {
                 if (socketChannel != null) {
                     socketChannel.configureBlocking(false);
                     socketChannel.register(selector, SelectionKey.OP_READ);
-                    //selector.wakeup();
+                    selector.wakeup();
                 }
             } catch (IOException e) {
                 System.err.println("Unable to accept new connection. Error: " + e.getMessage());
