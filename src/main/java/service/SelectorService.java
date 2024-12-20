@@ -6,6 +6,7 @@ import fachwert.events.RequestWriteKeyEvent;
 import fachwert.events.ResponseSelectedKeyWritableEvent;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -75,7 +76,7 @@ public class SelectorService implements Runnable {
 
         try {
             if (key.isWritable()) {
-                DebugPrinter.debug("key isWritable" + key.hashCode());
+                DebugPrinter.debug("key isWritable " + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
                 key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
