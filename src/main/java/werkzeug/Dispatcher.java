@@ -20,7 +20,7 @@ public class Dispatcher {
     public void publish(IEvent event) {
         Sinks.EmitResult result = sink.tryEmitNext(event);
         if (result.isFailure()) {
-            System.err.println("Error emitting event: " + result.name());
+            System.err.println("Error emitting event: " + result.name() + " from " + event.getClass().getName());
         }
     }
 
