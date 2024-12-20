@@ -76,6 +76,7 @@ public class SelectorService implements Runnable {
         try {
             if (key.isWritable()) {
                 DebugPrinter.debug("key isWritable" + key.hashCode());
+                key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
             }
         } catch (Exception e) {
