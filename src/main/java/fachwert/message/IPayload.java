@@ -14,5 +14,5 @@ public interface IPayload extends JsonSerializable {
         };
     };
     @JsonIgnore
-    long getMsgID();
+    Long getMsgID();
 }

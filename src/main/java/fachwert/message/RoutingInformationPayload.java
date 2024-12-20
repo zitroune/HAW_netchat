@@ -21,7 +21,7 @@ public class RoutingInformationPayload implements IPayload {
      */
     @Override
     @JsonIgnore
-    public long getMsgID() {
-        return -1;
+    public Long getMsgID() {
+        return -1L;
     }
 }

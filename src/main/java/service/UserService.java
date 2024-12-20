@@ -104,11 +104,10 @@ public class UserService extends AService {
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
 
-        if (msg.getPayload() == null) {
+        if (msg.getPayload() == null || msg.getPayload().getMsgID() == null) {
             dispatcher.publish(new UserOutputEvent("message NACK for unknown msgID"));
             return;
         }
-
         dispatcher.publish(new UserOutputEvent("message NACK for msgID " + msg.getPayload().getMsgID()));
 
         long msgID = msg.getPayload().getMsgID();

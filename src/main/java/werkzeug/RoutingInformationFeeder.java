@@ -51,6 +51,11 @@ public class RoutingInformationFeeder {
             Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
             DebugPrinter.debug("Send RT to neighbour " + neighbour.getHostAddress());
             dispatcher.publish(new SendMessageEvent(neighbour, message)); // Send back Set of direct Neighbours
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
