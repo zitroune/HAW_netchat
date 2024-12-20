@@ -77,6 +77,7 @@ public class SelectorService implements Runnable {
             if (key.isWritable()) {
                 DebugPrinter.debug("key isWritable " + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
                 dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
+                DebugPrinter.debug("published ResponseSelectedKeyWritableEvent");
                 key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
             }
         } catch (Exception e) {
