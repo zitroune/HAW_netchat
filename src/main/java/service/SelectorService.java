@@ -31,7 +31,10 @@ public class SelectorService implements Runnable {
     public void run() {
          while (selector.isOpen()) {
              try {
-                 selector.select();
+                 int readyChannels = selector.select();
+                 if (readyChannels == 0) {
+                     continue;
+                 }
                  Set<SelectionKey> selectedKeys = new HashSet<>(selector.selectedKeys());
                  selector.selectedKeys().clear();
                  selectedKeys.forEach(this::handleKey);
