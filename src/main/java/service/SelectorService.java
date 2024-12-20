@@ -19,17 +19,17 @@ import java.util.concurrent.Executors;
 public class SelectorService implements Runnable {
     private final int THREAD_POOL_SIZE = 10;
     private final Selector selector;
-    private final Dispatcher dispatcher;
     private final ExecutorService executorService;
 
     private final WriteService wService;
     private final ReceivingService rService;
+    private final ConnectionService cService;
 
-    public SelectorService(WriteService wService, ReceivingService rService, Selector selector, Dispatcher dispatcher) throws IOException {
+    public SelectorService(WriteService wService, ReceivingService rService, ConnectionService cService, Selector selector) throws IOException {
         this.selector = selector;
-        this.dispatcher = dispatcher;
         this.rService = rService;
         this.wService = wService;
+        this.cService = cService;
         executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
 
     }
@@ -60,7 +60,12 @@ public class SelectorService implements Runnable {
         try {
             if (key.isAcceptable()) {
                 DebugPrinter.debug("key isAcceptable" + key.hashCode());
-                dispatcher.publish(new AcceptableSelectedKeyEvent(key));
+                //dispatcher.publish(new AcceptableSelectedKeyEvent(key));
+
+                executorService.submit( ()-> {
+                    cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
+                });
+
             }
         } catch (Exception e) {
             DebugPrinter.debug("Error: isAcceptable, processing key: " + key + " - " + e.getMessage());
@@ -73,7 +78,7 @@ public class SelectorService implements Runnable {
                 DebugPrinter.debug("key isReadable" + key.hashCode());
                 //dispatcher.publish(new ReadableSelectedKeyEvent(key));
 
-                //key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
+                key.interestOpsAnd(~SelectionKey.OP_READ);
                 executorService.submit( ()-> {
                     rService.handleReadableSelectedKeyEvent(new ReadableSelectedKeyEvent(key));
                 });

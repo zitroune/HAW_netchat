@@ -76,7 +76,7 @@ public class ConnectionService {
         }
     }
 
-    private void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
+    public void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
         SelectionKey key = acceptableSelectedKeyEvent.key();
 
         if (key.isAcceptable()) {
