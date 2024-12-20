@@ -47,7 +47,6 @@ public class WriteService {
             Queue<IMessage> queue = messages.get(channelAddress);
 
             if (queue == null || queue.isEmpty()) {
-                key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
                 System.err.println("No messages or queue for " + channelAddress);
                 return;
             }
@@ -65,7 +64,6 @@ public class WriteService {
             if (!queue.isEmpty()) {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
             } else {
-                key.interestOpsAnd(~SelectionKey.OP_WRITE); // Keine weiteren Daten -> Schreibinteresse entfernen
                 messages.remove(channelAddress);
             }
 
