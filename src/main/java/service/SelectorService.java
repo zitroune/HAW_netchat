@@ -62,9 +62,11 @@ public class SelectorService implements Runnable {
                 DebugPrinter.debug("key isAcceptable" + key.hashCode());
                 //dispatcher.publish(new AcceptableSelectedKeyEvent(key));
 
-                executorService.submit( ()-> {
-                    cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
-                });
+                cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
+
+//                executorService.submit( ()-> {
+//                    cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
+//                });
 
             }
         } catch (Exception e) {
