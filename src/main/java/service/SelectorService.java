@@ -60,7 +60,7 @@ public class SelectorService implements Runnable {
                 dispatcher.publish(new AcceptableSelectedKeyEvent(key));
             }
         } catch (Exception e) {
-            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            DebugPrinter.debug("Error: isAcceptable, processing key: " + key + " - " + e.getMessage());
             selector.selectedKeys().remove(key);
             key.cancel();
         }
@@ -71,7 +71,7 @@ public class SelectorService implements Runnable {
                 dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
         } catch (Exception e) {
-            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            DebugPrinter.debug("Error: isReadable, processing key: " + key + " - " + e.getMessage());
             selector.selectedKeys().remove(key);
             key.cancel();
         }
@@ -90,7 +90,7 @@ public class SelectorService implements Runnable {
 
             }
         } catch (Exception e) {
-            System.err.println("Error processing key: " + key + " - " + e.getMessage());
+            DebugPrinter.debug("Error: isWritable, processing key: " + key + " - " + e.getMessage());
             selector.selectedKeys().remove(key);
             key.cancel();
         }
