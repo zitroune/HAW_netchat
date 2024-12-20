@@ -6,6 +6,7 @@ import fachwert.events.SendMessageEvent;
 import fachwert.message.IMessage;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
+import werkzeug.InetAddressHelper;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -37,10 +38,10 @@ public class WriteService {
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
-        DebugPrinter.debug("entered ResponseSelectedKeyWritableEvent");
+        SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
+        DebugPrinter.debug("entered ResponseSelectedKeyWritableEvent for key" + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
         String messageAsJson = "";
         InetAddress channelAddress = null;
-        SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
 
         try (SocketChannel channel = (SocketChannel) key.channel()) {
             channelAddress = channel.socket().getInetAddress();
