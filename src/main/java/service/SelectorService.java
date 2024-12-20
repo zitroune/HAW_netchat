@@ -22,10 +22,13 @@ public class SelectorService implements Runnable {
     private final Dispatcher dispatcher;
     private final ExecutorService executorService;
 
-    public SelectorService(Selector selector, Dispatcher dispatcher) throws IOException {
+    private final WriteService wService;
+
+    public SelectorService(WriteService wService, Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
         this.dispatcher = dispatcher;
         executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+        this.wService = wService;
     }
 
     @Override
@@ -77,8 +80,8 @@ public class SelectorService implements Runnable {
             if (key.isWritable()) {
                 DebugPrinter.debug("key isWritable " + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
                 //Thread.sleep(50);
-
-                dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
+                wService.ResponseSelectedKeyWritableEvent(new ResponseSelectedKeyWritableEvent(key));
+                //dispatcher.publish(new ResponseSelectedKeyWritableEvent(key));
                 DebugPrinter.debug("published ResponseSelectedKeyWritableEvent for key "  + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
                 //key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
             }

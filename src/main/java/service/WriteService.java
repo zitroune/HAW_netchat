@@ -37,7 +37,7 @@ public class WriteService {
                 .subscribe(this::ResponseSelectedKeyWritableEvent);
     }
 
-    private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
+    public void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
         SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
         DebugPrinter.debug("entered ResponseSelectedKeyWritableEvent for key" + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
         String messageAsJson = "";
@@ -77,6 +77,8 @@ public class WriteService {
         }
         DebugPrinter.debug("Sent message: " + messageAsJson);
     }
+
+
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
         InetAddress gatewayAddress = sendMessageEvent.gatewayAddress();

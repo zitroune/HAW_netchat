@@ -45,7 +45,7 @@ public class Main {
         ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         //connectionService.startListening();
 
-        Thread selectorService = new Thread(new SelectorService(selector, dispatcher));
+        Thread selectorService = new Thread(new SelectorService(writeService, selector, dispatcher));
         selectorService.start();
 
         // Benutzeroberfläche starten
