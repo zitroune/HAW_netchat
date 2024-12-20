@@ -23,12 +23,15 @@ public class SelectorService implements Runnable {
     private final ExecutorService executorService;
 
     private final WriteService wService;
+    private final ReceivingService rService;
 
-    public SelectorService(WriteService wService, Selector selector, Dispatcher dispatcher) throws IOException {
+    public SelectorService(WriteService wService, ReceivingService rService, Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
         this.dispatcher = dispatcher;
-        executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+        this.rService = rService;
         this.wService = wService;
+        executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+
     }
 
     @Override
@@ -68,7 +71,12 @@ public class SelectorService implements Runnable {
         try {
             if (key.isReadable()) {
                 DebugPrinter.debug("key isReadable" + key.hashCode());
-                dispatcher.publish(new ReadableSelectedKeyEvent(key));
+                //dispatcher.publish(new ReadableSelectedKeyEvent(key));
+
+                //key.interestOpsAnd(~SelectionKey.OP_WRITE); // OP_WRITE entfernen
+                executorService.submit( ()-> {
+                    rService.handleReadableSelectedKeyEvent(new ReadableSelectedKeyEvent(key));
+                });
             }
         } catch (Exception e) {
             DebugPrinter.debug("Error: isReadable, processing key: " + key + " - " + e.getMessage());
