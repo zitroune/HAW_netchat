@@ -32,6 +32,7 @@ public class SelectorService implements Runnable {
          while (selector.isOpen()) {
              try {
                  int readyChannels = selector.select();
+                 DebugPrinter.debug("select passed");
                  if (readyChannels == 0) {
                      continue;
                  }
