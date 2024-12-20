@@ -9,24 +9,20 @@ import org.jline.reader.*;
 import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
+import service.UserService;
 
 import java.io.IOException;
 
 public class UserInterface implements IUserInterface {
-    private final Dispatcher dispatcher;
     Terminal terminal;
+    LineReader reader;
 
-    public UserInterface(Dispatcher dispatcher) {
-        this.dispatcher = dispatcher;
 
-    // Der UserInputHandler interessiert sich für UserOutputEvents
-        dispatcher.getEvents()
-                .ofType(UserOutputEvent.class)
-                .subscribe(this::handleOutputEventEvent);
+    private final UserService userService;
 
-        dispatcher.getEvents()
-                .ofType(UserOutputClearEvent.class)
-                .subscribe(this::handleOutputClearEventEvent);
+    public UserInterface(UserService userService) {
+        this.userService = userService;
+        this.userService.setOutputConsumer(this::displayOutput);
     }
 
     private void handleOutputClearEventEvent(UserOutputClearEvent userOutputClearEvent) {
@@ -42,18 +38,18 @@ public class UserInterface implements IUserInterface {
         new Thread(() -> {
             try {
                 terminal = TerminalBuilder.terminal();
-                LineReader reader = LineReaderBuilder.builder()
+                reader = LineReaderBuilder.builder()
                         .terminal(terminal)
                         .parser(new DefaultParser())
                         .build();
 
-                Widget handleEsc = () -> {
-                    System.out.println("cancelled");
-                    dispatcher.publish(new UserInputCancelEvent());
-                    return true;
-                };
+//                Widget handleEsc = () -> {
+//                    System.out.println("cancelled");
+//                    dispatcher.publish(new UserInputCancelEvent());
+//                    return true;
+//                };
 
-                reader.getWidgets().put("handle-esc", handleEsc);
+//                reader.getWidgets().put("handle-esc", handleEsc);
 
                 //terminal.puts(InfoCmp.Capability.clear_screen);
                 terminal.flush();
@@ -61,7 +57,7 @@ public class UserInterface implements IUserInterface {
 
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
                 clearScreen();
-                dispatcher.publish(new UserInputEvent("Start"));
+                //dispatcher.publish(new UserInputEvent("Start"));
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
@@ -69,19 +65,17 @@ public class UserInterface implements IUserInterface {
                         // Ignoriere leere Eingaben
                         continue;
                     }
-                    dispatcher.publish(new UserInputEvent(line));
-                    Thread.sleep(50);
+                    userService.handleUserInput(line); // Direkter Aufruf
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
             }
         }).start();
     }
 
     private void displayOutput(String message) {
-        System.out.println(message);
+        reader.printAbove(message); // Verwende printAbove
+        //System.out.println(message);
     }
 
     private void clearScreen() {
@@ -91,11 +85,10 @@ public class UserInterface implements IUserInterface {
     }
 
     private void showHeader() {
-        System.out.println();
-        System.out.println("-----------------------------------------------------------");
-        System.out.println("-------------------- NETCHAT INTERFACE --------------------");
-        System.out.println("----------- based on network chat protocol v05 ------------");
-        System.out.println("-----------------------------------------------------------");
-        System.out.println();
+        reader.printAbove("-----------------------------------------------------------");
+        reader.printAbove("-------------------- NETCHAT INTERFACE --------------------");
+        reader.printAbove("----------- based on network chat protocol v05 ------------");
+        reader.printAbove("-----------------------------------------------------------");
+        reader.printAbove("");
     }
 }

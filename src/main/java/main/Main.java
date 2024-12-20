@@ -50,7 +50,7 @@ public class Main {
         selectorService.start();
 
         // Benutzeroberfläche starten
-        UserInterface userInterface = new UserInterface(dispatcher);
+        UserInterface userInterface = new UserInterface(userService);
         userInterface.start();
     }
 }
