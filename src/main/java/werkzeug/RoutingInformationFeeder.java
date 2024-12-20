@@ -7,6 +7,7 @@ import fachwert.events.SendMessageEvent;
 import fachwert.message.Message;
 import fachwert.message.MessageType;
 import fachwert.message.RoutingInformationPayload;
+import service.RoutingService;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
@@ -21,10 +22,14 @@ public class RoutingInformationFeeder {
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
+    private final RoutingService routingService;
 
 
-    public RoutingInformationFeeder(Dispatcher dispatcher) {
+
+
+    public RoutingInformationFeeder(RoutingService routingService, Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
+        this.routingService = routingService;
         scheduler.scheduleAtFixedRate(this::scheduleRequestRoutingUpdateEvent, 1, 1, TimeUnit.SECONDS);
 
         dispatcher.getEvents()
@@ -59,7 +64,35 @@ public class RoutingInformationFeeder {
         }
     }
 
+    private void handleRoutingUpdate() {
+        List<Route> routingTable = routingService.getAllRoutes();
+        List<InetAddress> neighbours = routingService.getNeighbours();
+        RoutingInformationPayload payload;
+
+        for (InetAddress neighbour : neighbours) {
+            List<Route> routesWithOutNeighbour = new ArrayList<>(routingTable);
+            // SplitHorizon
+            routesWithOutNeighbour.removeIf(route -> route.getGateway().equals(neighbour));
+
+            if (neighbour.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+                continue;
+            }
+
+            payload = new RoutingInformationPayload();
+            payload.setRoutingTable(routesWithOutNeighbour);
+            Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
+            DebugPrinter.debug("Send RT to neighbour " + neighbour.getHostAddress());
+            dispatcher.publish(new SendMessageEvent(neighbour, message)); // Send back Set of direct Neighbours
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
     private void scheduleRequestRoutingUpdateEvent() {
-        dispatcher.publish(new RequestRoutingUpdateEvent());
+        handleRoutingUpdate();
+        //dispatcher.publish(new RequestRoutingUpdateEvent());
     }
 }

@@ -33,8 +33,9 @@ public class Main {
         WriteService writeService = new WriteService(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
         NeighbourWatchDog neighbourWatchDog = new NeighbourWatchDog(dispatcher);
-        RoutingInformationFeeder feeder = new RoutingInformationFeeder(dispatcher);
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
+        RoutingInformationFeeder feeder = new RoutingInformationFeeder(routingService, dispatcher);
+
 
         //writeService.startListening();
         //receivingService.startListening();

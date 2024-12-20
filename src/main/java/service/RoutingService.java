@@ -147,6 +147,10 @@ public class RoutingService extends AService {
         dispatcher.publish(new ResponseRoutingUpdateEvent(neighbours, routingTable)); // Send back list of neighbours and routing table
     }
 
+    public List<InetAddress> getNeighbours() {
+        return routingTableRepository.findNeighbours();
+    }
+
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
     protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
         //System.out.println("received RoutingInformationPayload");
