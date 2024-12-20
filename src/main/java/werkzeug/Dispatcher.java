@@ -21,6 +21,8 @@ public class Dispatcher {
         Sinks.EmitResult result = sink.tryEmitNext(event);
         if (result.isFailure()) {
             System.err.println("Error emitting event: " + result.name() + " from " + event.getClass().getName());
+        } else {
+            System.out.println("emitting event: " + result.name() + " from " + event.getClass().getName());
         }
     }
 

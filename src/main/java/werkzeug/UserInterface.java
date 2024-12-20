@@ -76,10 +76,13 @@ public class UserInterface implements IUserInterface {
                         // Ignoriere leere Eingaben
                         continue;
                     }
+                    Thread.sleep(50);
                     dispatcher.publish(new UserInputEvent(line));
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         }).start();
     }
