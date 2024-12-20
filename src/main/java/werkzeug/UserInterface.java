@@ -58,6 +58,7 @@ public class UserInterface implements IUserInterface {
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
                 clearScreen();
                 //dispatcher.publish(new UserInputEvent("Start"));
+                userService.handleUserInput("Start");
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
