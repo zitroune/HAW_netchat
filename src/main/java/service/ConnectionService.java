@@ -26,7 +26,7 @@ public class ConnectionService {
         InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
         serverSocketChannel = ServerSocketChannel.open();
         serverSocketChannel.bind(serverAddress);
-        serverSocketChannel.configureBlocking(true);
+        serverSocketChannel.configureBlocking(false);
         serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
         System.out.println("Server listening on address: " + serverSocketChannel.getLocalAddress());
         System.out.println("Listening on port 8080");
@@ -68,7 +68,7 @@ public class ConnectionService {
         try {
             SocketChannel userSocketChannel = SocketChannel.open(userAddress);
             while (!userSocketChannel.finishConnect()) { }
-            userSocketChannel.configureBlocking(true);
+            userSocketChannel.configureBlocking(false);
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
             selector.wakeup();
         } catch (IOException e) {
@@ -83,7 +83,7 @@ public class ConnectionService {
             try {
                 SocketChannel socketChannel = serverSocketChannel.accept();
                 if (socketChannel != null) {
-                    socketChannel.configureBlocking(true);
+                    socketChannel.configureBlocking(false);
                     socketChannel.register(selector, SelectionKey.OP_READ);
                     //selector.wakeup();
                 }
