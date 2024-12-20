@@ -37,6 +37,7 @@ public class WriteService {
     }
 
     private void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
+        DebugPrinter.debug("entered ResponseSelectedKeyWritableEvent");
         String messageAsJson = "";
         InetAddress channelAddress = null;
         SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();

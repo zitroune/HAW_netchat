@@ -64,7 +64,6 @@ public class SelectorService implements Runnable {
 
         try {
             if (key.isReadable()) {
-
                 DebugPrinter.debug("key isReadable" + key.hashCode());
                 dispatcher.publish(new ReadableSelectedKeyEvent(key));
             }
