@@ -24,6 +24,7 @@ public abstract class AService {
                     IEvent event = eventQueue.take();
                     //DebugPrinter.debug("post take queue size: " + eventQueue.size());
                     handleEvent(event);
+                    Thread.sleep(50);
                 }
             } catch (InterruptedException e) {
                 // Thread unterbrochen, beende die Verarbeitung

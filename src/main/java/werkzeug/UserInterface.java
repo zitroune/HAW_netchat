@@ -63,21 +63,14 @@ public class UserInterface implements IUserInterface {
                 clearScreen();
                 dispatcher.publish(new UserInputEvent("Start"));
 
-//                Thread.sleep(250);
-//                System.out.println("👋 welcome, user\n");
-//                System.out.println("                                  connect to RN people ✉️\n");
-//
-//
-//
-
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
                     if (line.trim().isEmpty()) {
                         // Ignoriere leere Eingaben
                         continue;
                     }
-                    Thread.sleep(50);
                     dispatcher.publish(new UserInputEvent(line));
+                    Thread.sleep(50);
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
