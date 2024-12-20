@@ -74,19 +74,16 @@ public class RoutingService extends AService {
         }
     }
 
-
     private void registerOwnRoute() {
         InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
         Route ownRoute = new Route(address, address, 0);
         routingTableRepository.save(ownRoute);
     }
 
-
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
         routingTableRepository.deleteAll();
         registerOwnRoute();
     }
-
 
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
         routingTableRepository.deleteByGateway(disconnectUserEvent.disconnectUser());
@@ -160,16 +157,6 @@ public class RoutingService extends AService {
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
         newRoutes.forEach(route -> route.setGateway(routingInformation.neighborAddress()));
 
-//        List<Route> newRoutes = new ArrayList<>();
-//
-//        for (Route route : newRoutesTmp) {
-//            if (route.getGateway().equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
-//                continue;
-//            } else {
-//                newRoutes.add(route);
-//            }
-//        }
-
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
 
         // TODO muss ich selber das Gateway auf den Absender setzen für alle Routen von diesem Nachbarn?
@@ -196,12 +183,6 @@ public class RoutingService extends AService {
         return null;
     }
 
-    // TODO implement
-    public String toJSONString() throws JsonProcessingException {
-        List<Route> routes = routingTableRepository.findAll();
-        // JSON-Serialisierung (z. B. mit Jackson)
-        return new ObjectMapper().writeValueAsString(routes);
-    }
 
 
     public List<Route> getAllRoutes() {
