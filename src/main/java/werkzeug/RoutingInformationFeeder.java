@@ -25,7 +25,7 @@ public class RoutingInformationFeeder {
 
     public RoutingInformationFeeder(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
-        scheduler.scheduleAtFixedRate(this::scheduleRequestRoutingUpdateEvent, 1, 1, TimeUnit.SECONDS);
+        scheduler.scheduleAtFixedRate(this::scheduleRequestRoutingUpdateEvent, 1, 10, TimeUnit.SECONDS);
 
         dispatcher.getEvents()
                 .ofType(ResponseRoutingUpdateEvent.class)
