@@ -4,8 +4,10 @@ import fachwert.message.Message;
 import fachwert.message.TextPayload;
 import lombok.Data;
 import werkzeug.InetAddressHelper;
+import werkzeug.IpProvider;
 
 import java.net.InetAddress;
+import java.util.Objects;
 
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
@@ -46,13 +48,13 @@ public class User {
 
             InetAddress msgInetAddress = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
             if (address.equals(msgInetAddress)) {
-                // Message ist vom eigenen User
-                TextPayload txt = (TextPayload) msg.getPayload();
-                history.append(String.format("%59s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
-            } else {
                 // Message ist vom anderen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 history.append(String.format("%-59s\n", txt.getText())); // Links ausgerichteter String mit Breite 50
+            } else {
+                // Message ist vom eigenen User
+                TextPayload txt = (TextPayload) msg.getPayload();
+                history.append(String.format("%59s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
             }
         }
         history.append("-----------------------------------------------------------\n");
@@ -65,15 +67,16 @@ public class User {
         // Inhalt links erstellen (IP + name)
         String user = address.getHostAddress() + " " + name;
 
+        String you = Objects.requireNonNull(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress())).getHostAddress() + " you";
+
         // Abstand für "YOU" berechnen
-        int paddingLength = totalWidth - user.length() - 3; // -3 für "| " und "YOU"
+        int paddingLength = totalWidth - user.length() - you.length();
 
         // Padding-String
         String padding = " ".repeat(Math.max(0, paddingLength));
 
         // Zeile zusammenfügen
-        String row = String.format("%s%syou", user, padding);
-        return row;
+        return String.format("%s%s%s", user, padding, you);
     }
 
     public Long getNextMessageID() {
