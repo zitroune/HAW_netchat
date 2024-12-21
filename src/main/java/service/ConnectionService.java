@@ -1,9 +1,6 @@
 package service;
 
-import fachwert.events.AcceptableSelectedKeyEvent;
-import fachwert.events.ConnectToNetworkEvent;
-import fachwert.events.DisconnectFromNetworkEvent;
-import fachwert.events.OpenChannelToWriteEvent;
+import fachwert.events.*;
 import werkzeug.DebugPrinter;
 import werkzeug.Dispatcher;
 import werkzeug.InetAddressHelper;
@@ -73,6 +70,7 @@ public class ConnectionService {
             selector.wakeup();
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
+            dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
         }
     }
 
@@ -82,6 +80,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
         } catch (IOException e) {
             System.err.println("Could not connect to " + userSocketChannel);
+            dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
         }
     }
 
