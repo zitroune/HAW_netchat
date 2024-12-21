@@ -180,6 +180,7 @@ public class UserService extends AService {
 
             for (User user : userList) {
                 if (user.getAddress().equals(inetAddress)) {
+                    user.incrementMessageID();
                     user.getChat().addMessage(msg);
 
                     found = true;

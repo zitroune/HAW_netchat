@@ -83,6 +83,10 @@ public class User {
         return String.format("%s%s%s", user, padding, you);
     }
 
+    public void incrementMessageID() {
+        sendMessageIDs = sendMessageIDs+1;
+    }
+
     public Long getNextMessageID() {
         sendMessageIDs = sendMessageIDs+1;
         return sendMessageIDs;
