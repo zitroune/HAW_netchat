@@ -31,13 +31,12 @@ public class User {
     public String getChatHistory() {
 
         StringBuilder history = new StringBuilder();
-        history.append("\n--------------------- USER CHAT ---------------------------").append("\n").
-                append(address.getHostAddress()).append(" ").append(name).append("\n");
+        history.append("\n--------------------- USER CHAT ---------------------------").append("\n");
 
-        String userNameHeader = name + ":".toUpperCase();
-        history.append(String.format("%50s\n", userNameHeader)); // Rechts ausgerichteter String mit Breite 50
-        String yourNameHeader = "YOU: ";
-        history.append(String.format("%50s\n", yourNameHeader)); // Rechts ausgerichteter String mit Breite 50
+        String chatUsers = getString();
+
+        history.append(chatUsers).append("\n")
+                .append("-----------------------------------------------------------\n");
 
         if (chat.getMessages().isEmpty()) {
             history.append("chat is empty\n");
@@ -49,14 +48,32 @@ public class User {
             if (address.equals(msgInetAddress)) {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                history.append(String.format("%50s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
+                history.append(String.format("%59s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
             } else {
                 // Message ist vom anderen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                history.append(String.format("%-50s\n", txt.getText())); // Links ausgerichteter String mit Breite 50
+                history.append(String.format("%-59s\n", txt.getText())); // Links ausgerichteter String mit Breite 50
             }
         }
+        history.append("-----------------------------------------------------------\n");
         return history.toString();
+    }
+
+    private String getString() {
+        int totalWidth = 59; // Breite der Zeile, basierend auf dem Header
+
+        // Inhalt links erstellen (IP + name)
+        String user = address.getHostAddress() + " " + name;
+
+        // Abstand für "YOU" berechnen
+        int paddingLength = totalWidth - user.length() - 3; // -3 für "| " und "YOU"
+
+        // Padding-String
+        String padding = " ".repeat(Math.max(0, paddingLength));
+
+        // Zeile zusammenfügen
+        String row = String.format("%s%syou", user, padding);
+        return row;
     }
 
     public Long getNextMessageID() {

@@ -5,6 +5,7 @@ import fachwert.message.Message;
 import fachwert.message.MessageType;
 import fachwert.message.TextPayload;
 import fachwert.state.MsgState;
+import fachwert.state.SysState;
 import fachwert.state.UiState;
 import lombok.Setter;
 import material.User;
@@ -29,6 +30,7 @@ public class UserService extends AService {
     private List<User> userList;
     private List<Message> sendMessages;
     private UiState currentUiState = UiState.START;
+    private SysState sysState = SysState.OFFLINE;
 
     @Setter
     private Consumer<String> outputConsumer;
@@ -52,6 +54,10 @@ public class UserService extends AService {
 
         dispatcher.getEvents()
                 .ofType(ReceiveNotAcknowledgeEvent.class)
+                .subscribe(eventQueue::offer);
+
+        dispatcher.getEvents()
+                .ofType(ReceiveTextEvent.class)
                 .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
@@ -188,6 +194,10 @@ public class UserService extends AService {
 
     private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
 
+        if (currentUiState != UiState.SHOWING_USER_LIST) {
+            displayOutput("connected to new user");
+        }
+
         List<User> newUserListTemp = new LinkedList<>();
         List<InetAddress> usersAddresses = listEvent.users();
 
@@ -214,6 +224,12 @@ public class UserService extends AService {
         userList = newUserListTemp;
         DebugPrinter.debug("User List from US: " + userList.toString());
 
+        if (userList.size() <= 1) {
+            sysState = SysState.OFFLINE;
+        } else {
+            sysState = SysState.ONLINE;
+        }
+
         currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
     }
@@ -226,7 +242,20 @@ public class UserService extends AService {
 
     private void clearScreen(String message) {
         if (clearConsumer != null) {
-            clearConsumer.accept(message);
+            String ownIP = Objects.requireNonNull(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress())).getHostAddress();
+            String stateMsg = sysState.name();
+            String start = "|-------------------";
+
+            int totalWidth = 59; // Gesamtlänge der Zeile, inkl. Rand und Zeichen
+
+            String content = String.format("%s %s %s", start, ownIP, stateMsg);
+            int paddingLength = totalWidth - content.length() - 2; // -2 für "| " und " |"
+
+            // Padding-String erstellen
+            String padding = "-".repeat(Math.max(0, paddingLength));
+
+            String headerLine = String.format("%s %s|", content, padding);
+            clearConsumer.accept(headerLine);
         }
     }
 
@@ -345,7 +374,6 @@ public class UserService extends AService {
         }
     }
 
-
     private void handleShowUserListInput(String input) {
         if (input.equalsIgnoreCase("x")) {
             currentUiState = UiState.MAIN_MENU;
@@ -399,7 +427,6 @@ public class UserService extends AService {
             displayOutput(oldName +  " set to: " + currentUser.getName() + "\n");
         }
     }
-
 
     private void handleShowingChatOptions(String input) {
 
@@ -514,7 +541,6 @@ public class UserService extends AService {
                 break;
         }
 
-
         boolean success = false;
         try {
             InetAddress userAddress = InetAddress.getByName(input);
@@ -531,9 +557,6 @@ public class UserService extends AService {
             displayOutput("disconnection from user" + currentUser.getName());
         }
     }
-
-
-
 
     private void handleSettingNameInput(String input) {
         if (input.length() > 30) {
@@ -595,7 +618,7 @@ public class UserService extends AService {
                 "[2] disconnect\n" +
                 "[x] back\n" +
                 "enter [?] for user options\n";
-        //dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
+        clearScreen("");
         displayOutput(userOptions);
     }
 
@@ -608,8 +631,7 @@ public class UserService extends AService {
                 [x] exit
                 enter [?]
                 """;
-        //currentUiState = UiState.MAIN_MENU;
-        //dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
+        clearScreen("");
         displayOutput(mainMenu);
     }
 
@@ -637,7 +659,6 @@ public class UserService extends AService {
                 .append("[X] back\n")
                 .append("enter [?] for USER OPTIONS\n");
 
-        // Ausgabe
         clearScreen("");
         displayOutput(userListString.toString());
     }

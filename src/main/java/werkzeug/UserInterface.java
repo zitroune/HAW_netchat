@@ -31,7 +31,12 @@ public class UserInterface implements IUserInterface {
     public void start() {
         new Thread(() -> {
             try {
-                terminal = TerminalBuilder.terminal();
+                // System-Terminal erzwingen
+                terminal = TerminalBuilder.builder()
+                        .system(true) // Echtes System-Terminal erzwingen
+                        .build();
+
+                // LineReader konfigurieren
                 reader = LineReaderBuilder.builder()
                         .terminal(terminal)
                         .parser(new DefaultParser())
@@ -71,16 +76,27 @@ public class UserInterface implements IUserInterface {
     }
 
     private void clearScreen(String message) {
-        terminal.writer().print("\u001b[H\u001b[2J");
+        if (terminal.getType().equals("dumb")) {
+            // Genug Leerzeilen ausgeben, um das Terminal zu "leeren"
+            for (int i = 0; i < 100; i++) {
+                System.out.println();
+            }
+            System.out.print("\033[H");
+
+        } else {
+            terminal.puts(InfoCmp.Capability.clear_screen);
+            terminal.writer().print("\033[H\033[2J");
+
+        }
         terminal.flush();
-        showHeader();
+        showHeader(message);
     }
 
-    private void showHeader() {
+    private void showHeader(String message) {
         reader.printAbove("-----------------------------------------------------------");
-        reader.printAbove("-------------------- NETCHAT INTERFACE --------------------");
-        reader.printAbove("----------- based on network chat protocol v05 ------------");
+        reader.printAbove("|------------------- NETCHAT INTERFACE -------------------|");
+        reader.printAbove(message);
         reader.printAbove("-----------------------------------------------------------");
-        reader.printAbove("");
+        //reader.printAbove("");
     }
 }

@@ -154,6 +154,9 @@ public class RoutingService extends AService {
 
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
     protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
+
+        long oldSize = routingTableRepository.count();
+
         //System.out.println("received RoutingInformationPayload");
         DebugPrinter.debug("RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
@@ -175,6 +178,14 @@ public class RoutingService extends AService {
 
         //TODO nur einfuegen falls keine andere schnellere Route existiert
         routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
+
+        long newSize = routingTableRepository.count();
+
+        if (newSize > oldSize) {
+            List<InetAddress> users = routingTableRepository.findDistinctDestinations();
+            dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
+        }
+
         DebugPrinter.debug(getAllRoutes().toString());
         // TODO Optimiere nach schnellster Route
     }
