@@ -66,13 +66,22 @@ public class ConnectionService {
     private void handleOpenChannelForWriteEvent(OpenChannelToWriteEvent openChannelToWriteEvent) {
         InetSocketAddress userAddress = new InetSocketAddress(openChannelToWriteEvent.userAddress(), 8080);
         try {
-            SocketChannel userSocketChannel = SocketChannel.open(userAddress);
-            while (!userSocketChannel.finishConnect()) { }
+            SocketChannel userSocketChannel = SocketChannel.open();
             userSocketChannel.configureBlocking(false);
-            userSocketChannel.register(selector, SelectionKey.OP_WRITE);
+            userSocketChannel.connect(userAddress);
+            userSocketChannel.register(selector, SelectionKey.OP_CONNECT);
             selector.wakeup();
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
+        }
+    }
+
+    public void finishConnect(SocketChannel userSocketChannel) {
+        try {
+            userSocketChannel.finishConnect();
+            userSocketChannel.register(selector, SelectionKey.OP_WRITE);
+        } catch (IOException e) {
+            System.err.println("Could not connect to " + userSocketChannel);
         }
     }
 

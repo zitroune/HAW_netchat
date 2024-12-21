@@ -109,5 +109,15 @@ public class SelectorService implements Runnable {
             selector.selectedKeys().remove(key);
             key.cancel();
         }
+
+        try {
+            if (key.isConnectable()) {
+                DebugPrinter.debug("key isConnectable" + key.hashCode());
+                key.interestOpsAnd(~SelectionKey.OP_CONNECT);
+                cService.finishConnect((SocketChannel) key.channel());
+            }
+        } catch (Exception e) {
+            DebugPrinter.debug("Error: isConnectable, processing key: " + key + " - " + e.getMessage());
+        }
     }
 }
