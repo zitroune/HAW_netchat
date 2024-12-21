@@ -62,8 +62,9 @@ public class ConnectionService {
 
     private void handleOpenChannelForWriteEvent(OpenChannelToWriteEvent openChannelToWriteEvent) {
         InetSocketAddress userAddress = new InetSocketAddress(openChannelToWriteEvent.userAddress(), 8080);
+        SocketChannel userSocketChannel = null;
         try {
-            SocketChannel userSocketChannel = SocketChannel.open();
+            userSocketChannel = SocketChannel.open();
             userSocketChannel.configureBlocking(false);
             userSocketChannel.connect(userAddress);
             userSocketChannel.register(selector, SelectionKey.OP_CONNECT);
@@ -71,6 +72,7 @@ public class ConnectionService {
         } catch (IOException e) {
             System.err.println("Could not connect to " + userAddress);
             dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
+            closeChannel(userSocketChannel);
         }
     }
 
@@ -79,8 +81,20 @@ public class ConnectionService {
             userSocketChannel.finishConnect();
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
         } catch (IOException e) {
-            System.err.println("Could not connect to " + userSocketChannel);
+            System.err.println("Could not finish connect to " + userSocketChannel.socket().getInetAddress());
             dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
+            closeChannel(userSocketChannel);
+        }
+    }
+
+    private void closeChannel(SocketChannel userSocketChannel) {
+        if (userSocketChannel == null) {
+            return;
+        }
+        try {
+            userSocketChannel.close();
+        } catch (IOException closeException) {
+            System.err.println("Error while closing channel: " + closeException.getMessage());
         }
     }
 
