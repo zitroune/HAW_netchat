@@ -24,4 +24,9 @@ public class NotAcknowledgePayload implements IPayload {
     public Long getMsgID() {
         return messageId != null ? messageId : -1L; // Standardwert bei null
     }
+
+    @JsonIgnore
+    public Integer getErrorCode() {
+        return errorCode; // Standardwert bei null
+    }
 }

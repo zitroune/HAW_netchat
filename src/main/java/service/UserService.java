@@ -3,6 +3,7 @@ package service;
 import fachwert.events.*;
 import fachwert.message.Message;
 import fachwert.message.MessageType;
+import fachwert.message.NotAcknowledgePayload;
 import fachwert.message.TextPayload;
 import fachwert.state.MsgState;
 import fachwert.state.SysState;
@@ -21,6 +22,7 @@ import java.net.UnknownHostException;
 import java.util.*;
 import java.util.function.Consumer;
 
+import static fachwert.message.NotAcknowledgeErrorCodes.*;
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
@@ -105,8 +107,7 @@ public class UserService extends AService {
             displayOutput("message NACK for unknown msgID");
             return;
         }
-        displayOutput("message NACK for msgID " + msg.getPayload().getMsgID());
-
+        //displayOutput("message NACK for msgID " + msg.getPayload().getMsgID());
 
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
@@ -125,7 +126,16 @@ public class UserService extends AService {
 
         }
         if (!found) {
-            displayOutput("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
+            NotAcknowledgePayload nackPayload = (NotAcknowledgePayload) msg.getPayload();
+            String code = switch (nackPayload.getErrorCode()) {
+                case 0 -> DESTINATION_IP_NOT_FOUND_ERROR.name();
+                case 1 -> TTL_EXPIRED_ERROR.name();
+                case 2 -> CRC_INVALID_ERROR.name();
+                case 3 -> INVALID_MESSAGE_FORMAT_ERROR.name();
+                default -> "unknwon error";
+            };
+
+            displayOutput("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + "ErrorCode: " + code);
         }
     }
 

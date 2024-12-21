@@ -85,6 +85,7 @@ public class WriteService {
             key.cancel();
         }
         DebugPrinter.debug("Sent message: " + messageAsJson);
+        System.out.println("Sent message: " + messageAsJson);
     }
 
 
