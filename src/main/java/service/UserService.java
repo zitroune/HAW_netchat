@@ -33,24 +33,18 @@ public class UserService extends AService {
     @Setter
     private Consumer<String> outputConsumer;
 
+    @Setter
+    private Consumer<String> clearConsumer;
+
     @Autowired
     public UserService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         userList = new ArrayList<>();
         this.sendMessages = new ArrayList<>();
 
-        // Der UserInputHandler interessiert sich z.B. für SystemEvents
         dispatcher.getEvents()
                 .ofType(ResponseUserListEvent.class)
                 .subscribe(eventQueue::offer);
-
-//        dispatcher.getEvents()
-//                .ofType(UserInputEvent.class)
-//                .subscribe(eventQueue::offer);
-//
-//        dispatcher.getEvents()
-//                .ofType(UserInputCancelEvent.class)
-//                .subscribe(eventQueue::offer);
 
         dispatcher.getEvents()
                 .ofType(ReceiveAcknowledgeEvent.class)
@@ -73,7 +67,6 @@ public class UserService extends AService {
         try {
             switch (event) {
                 case ResponseUserListEvent responseEvent -> handleResponseUserListEvent(responseEvent);
-                //case UserInputEvent inputEvent -> handleUserInputEvent(inputEvent);
                 case UserInputCancelEvent cancelEvent -> handleUserInputCancelEvent(cancelEvent);
                 case ReceiveAcknowledgeEvent ackEvent -> handleReceiveAcknowledgeEvent(ackEvent);
                 case ReceiveNotAcknowledgeEvent nackEvent -> handleReceiveNotAcknowledgeEvent(nackEvent);
@@ -228,6 +221,12 @@ public class UserService extends AService {
     private void displayOutput(String message) {
         if (outputConsumer != null) {
             outputConsumer.accept(message);
+        }
+    }
+
+    private void clearScreen(String message) {
+        if (clearConsumer != null) {
+            clearConsumer.accept(message);
         }
     }
 
@@ -639,7 +638,7 @@ public class UserService extends AService {
                 .append("enter [?] for USER OPTIONS\n");
 
         // Ausgabe
-        //dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
+        clearScreen("");
         displayOutput(userListString.toString());
     }
 
@@ -652,7 +651,7 @@ public class UserService extends AService {
                 break;
             }
         }
-        //dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
+        clearScreen("");
         displayOutput(chatHistory);
     }
 
@@ -667,7 +666,7 @@ public class UserService extends AService {
                 [x] back
                 enter [?]
                 """;
-        // dispatcher.publish(new UserOutputClearEvent()); // Clear Screen
+        clearScreen("");
         displayOutput(chatOptions);
     }
 

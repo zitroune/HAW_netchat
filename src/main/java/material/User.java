@@ -34,6 +34,11 @@ public class User {
         history.append("\n--------------------- USER CHAT ---------------------------").append("\n").
                 append(address.getHostAddress()).append(" ").append(name).append("\n");
 
+        String userNameHeader = name + ":".toUpperCase();
+        history.append(String.format("%50s\n", userNameHeader)); // Rechts ausgerichteter String mit Breite 50
+        String yourNameHeader = "YOU: ";
+        history.append(String.format("%50s\n", yourNameHeader)); // Rechts ausgerichteter String mit Breite 50
+
         if (chat.getMessages().isEmpty()) {
             history.append("chat is empty\n");
         }
@@ -44,13 +49,11 @@ public class User {
             if (address.equals(msgInetAddress)) {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                String myText = "you: " + txt.getText();
-                history.append(String.format("%-50s\n", myText)); // Links ausgerichteter String mit Breite 50
+                history.append(String.format("%50s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
             } else {
                 // Message ist vom anderen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                String otherText = name + ": " + txt.getText();
-                history.append(String.format("%50s\n", otherText)); // Rechts ausgerichteter String mit Breite 50
+                history.append(String.format("%-50s\n", txt.getText())); // Links ausgerichteter String mit Breite 50
             }
         }
         return history.toString();
