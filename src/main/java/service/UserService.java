@@ -224,11 +224,11 @@ public class UserService extends AService {
         userList = newUserListTemp;
         DebugPrinter.debug("User List from US: " + userList.toString());
 
-        if (userList.size() <= 1) {
-            sysState = SysState.OFFLINE;
-        } else {
-            sysState = SysState.ONLINE;
-        }
+//        if (userList.size() < 1) {
+//            sysState = SysState.OFFLINE;
+//        } else {
+//            sysState = SysState.ONLINE;
+//        }
 
         currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
@@ -295,17 +295,38 @@ public class UserService extends AService {
             case DISCONNECT_FROM_NETWORK:
                 handleDisconnectionFromNetworkInput(line);
                 break;
+            case GOING_OFFLINE:
+                handleGoingOfflineInput(line);
+                break;
+            case GOING_ONLINE:
+                handleGoingOnlineInput(line);
+                break;
             default:
                 displayOutput("Error: unknown state");
                 break;
         }
     }
 
+    private void handleGoingOnlineInput(String line) {
+    }
+
+    private void handleGoingOfflineInput(String line) {
+    }
+
     private void handleMainMenuInput(String input) {
         switch (input.toLowerCase()) {
             case "0":
-                displayOutput("please enter [IPv4 address] [user name] to connect \n example: 192.168.141.7 user1");
-                currentUiState = UiState.CONNECTING_TO_USER;
+                SysState state = sysState;
+                if (state == SysState.OFFLINE) {
+                    sysState = SysState.ONLINE;
+                    showMainMenu();
+                    displayOutput("you are now " + sysState.name());
+                } else {
+                    // disconnect from everyone
+                    displayOutput("Are you sure you want to Disconnect from all users? \n enter [y] to proceed or [n] to abort");
+                    currentUiState = UiState.DISCONNECT_FROM_NETWORK;
+                    //sysState = SysState.OFFLINE;
+                }
                 break;
             case "1":
                 dispatcher.publish(new RequestUserListEvent());
@@ -315,10 +336,10 @@ public class UserService extends AService {
                 displayOutput("please enter your new [user name]: ");
                 currentUiState = UiState.SETTING_YOUR_USER_NAME;
                 break;
-            case "x":
-                displayOutput("Are you sure you want to Disconnect from all users? \n enter [y] to proceed or [n] to abort");
-                currentUiState = UiState.DISCONNECT_FROM_NETWORK;
-                break;
+//            case "x":
+//                displayOutput("Are you sure you want to Disconnect from all users? \n enter [y] to proceed or [n] to abort");
+//                currentUiState = UiState.DISCONNECT_FROM_NETWORK;
+//                break;
             default:
                 showMainMenu();
                 displayOutput("Error: unknown Option");
@@ -331,8 +352,8 @@ public class UserService extends AService {
             String[] parts = input.split(" ", 2);
 
             if (parts.length != 2) {
-                currentUiState = UiState.MAIN_MENU;
-                showMainMenu();
+                currentUiState = UiState.SHOWING_USER_LIST;
+                showUserList();
                 displayOutput("Error: Input must be in the format [IPv4] [username]\n");
                 return;
             }
@@ -344,15 +365,15 @@ public class UserService extends AService {
             try {
                 ipDestination = InetAddress.getByName(ipString);
             } catch (UnknownHostException e) {
-                currentUiState = UiState.MAIN_MENU;
-                showMainMenu();
+                currentUiState = UiState.SHOWING_USER_LIST;
+                showUserList();
                 displayOutput("Error: Invalid IPv4 address\n");
                 return;
             }
 
             if (username.length() > 30) {
-                currentUiState = UiState.MAIN_MENU;
-                showMainMenu();
+                currentUiState = UiState.SHOWING_USER_LIST;
+                showUserList();
                 displayOutput("Error: Username must not exceed 30 characters\n");
                 return;
             }
@@ -363,7 +384,7 @@ public class UserService extends AService {
             int nextIndex = userList.getLast().getIndex() + 1;
             User newUser = new User(ipDestination, username, nextIndex);
             userList.add(newUser);
-            currentUiState = UiState.MAIN_MENU;
+            currentUiState = UiState.SHOWING_USER_LIST;
             dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
 
         } catch (Exception e) {
@@ -375,9 +396,21 @@ public class UserService extends AService {
     }
 
     private void handleShowUserListInput(String input) {
+
         if (input.equalsIgnoreCase("x")) {
             currentUiState = UiState.MAIN_MENU;
             showMainMenu();
+            return;
+        }
+
+        if (sysState == SysState.OFFLINE) {
+            displayOutput("Error: Invalid Input");
+            return;
+        }
+
+        if (input.equalsIgnoreCase("n")) {
+            displayOutput("please enter [IPv4 address] [user name] to connect \n example: 192.168.141.7 user1");
+            currentUiState = UiState.CONNECTING_TO_USER;
             return;
         }
 
@@ -588,14 +621,13 @@ public class UserService extends AService {
     }
 
     private void handleDisconnectionFromNetworkInput(String input) {
-
         switch (input.toLowerCase()) {
             case "y":
                 currentUiState = UiState.MAIN_MENU;
                 showMainMenu();
                 displayOutput("👋 goodbye, user");
+                sysState = SysState.OFFLINE;
                 dispatcher.publish(new DisconnectFromNetworkEvent());
-
                 break;
             case "n":
                 currentUiState = UiState.MAIN_MENU;
@@ -623,14 +655,22 @@ public class UserService extends AService {
     }
 
     private void showMainMenu() {
-        String mainMenu = """
+
+        String switchState;
+        if (sysState == SysState.OFFLINE) {
+            switchState = SysState.ONLINE.name();
+        } else {
+            switchState = SysState.OFFLINE.name();
+        }
+        switchState = switchState.toLowerCase();
+
+        String mainMenu =  String.format("""
                 \n--------------------- MAIN MENU ---------------------------
-                [0] connect to user
+                [0] Go %s
                 [1] show user list
                 [2] set your user name
-                [x] exit
                 enter [?]
-                """;
+                """, switchState);
         clearScreen("");
         displayOutput(mainMenu);
     }
@@ -647,21 +687,39 @@ public class UserService extends AService {
         userListString.append(String.format("%-3s-+-%-20s-+-%-32s%n", "---", "--------------------", "------------------------------"));
 
         for (User user : userList) {
-            // ID mit eckigen Klammern, z.B. "[0]", wird in einem 5 Zeichen breiten Feld
-            // linksbündig ausgegeben. "[0]" hat 3 Zeichen, wird also mit Leerzeichen aufgefüllt.
+            SysState state = sysState;
+
+            if (state == SysState.OFFLINE) {
+                userListString.append("you are offline\n");
+                userListString.append("-----------------------------------------------------------\n")
+                        .append("[x] back\n")
+                        .append("enter [?] for USER OPTIONS\n");
+                clearScreen("");
+                displayOutput(userListString.toString());
+                return;
+            }
+
+            String userName = user.getName();
+            if (user.getAddress().equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+                // this is our own entry
+                userName += " (you)";
+            }
+
             userListString.append(String.format("%-3s | %-20s | %-32s%n",
                     "[" + user.getIndex() + "]",
                     user.getAddress().getHostAddress(),
-                    user.getName()));
+                    userName));
         }
 
         userListString.append("-----------------------------------------------------------\n")
-                .append("[X] back\n")
+                .append("[n] connect to new user\n")
+                .append("[x] back\n")
                 .append("enter [?] for USER OPTIONS\n");
 
         clearScreen("");
         displayOutput(userListString.toString());
     }
+
 
     private void showChatOfUser() {
         String chatHistory = "";
@@ -678,7 +736,6 @@ public class UserService extends AService {
 
     private void showChatOptions() {
         String chatOptions = """
-                \n--------------------- CHAT OPTIONS ------------------------
                 [0] send new Text Message
                 [1] send Routing Information
                 [2] send ACK
@@ -687,7 +744,7 @@ public class UserService extends AService {
                 [x] back
                 enter [?]
                 """;
-        clearScreen("");
+        //clearScreen("");
         displayOutput(chatOptions);
     }
 
