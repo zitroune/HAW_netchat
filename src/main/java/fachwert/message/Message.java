@@ -12,6 +12,7 @@ import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
+import java.util.zip.CRC32;
 
 import static fachwert.state.MsgState.UNUSED;
 
@@ -66,9 +67,32 @@ public class Message implements IMessage {
         long ownIP = IpProvider.getIpAddress();
 
         header = new Header(messageType, (short) 16, 16, ownIP, destinationIP, 0);
-        //long crc = ChecksumHelper.computeChecksum("ROUTING_INFORMATION");
-        // TODO Checksum makes no fucking sense bro.
+        Message message = new Message(header, payload);
+        message.calculateChecksum();
+        return message;
+    }
 
-        return new Message(header, payload);
+    public boolean checkCRC() {
+        if (header == null || payload == null) {
+            return false;
+        }
+
+        long headerCRC = header.getChecksum();
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload.toJSONString().getBytes());
+        long calculatedCRC = crc32.getValue();
+
+        return headerCRC == calculatedCRC;
+    }
+
+    public void calculateChecksum() {
+        if (header == null || payload == null) {
+            return;
+        }
+
+        CRC32 crc32 = new CRC32();
+        crc32.update(payload.toJSONString().getBytes());
+        long calculatedCRC = crc32.getValue();
+        header.setChecksum(calculatedCRC);
     }
 }

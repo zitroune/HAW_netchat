@@ -118,6 +118,12 @@ public class ReceivingService {
             return;
         }
 
+        if(!message.checkCRC()) {
+            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), null);
+            dispatcher.publish(sendNotAckMessageEvent);
+            return;
+        }
+        
         MessageType messageType = message.getHeader().getMsgType();
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
         DebugPrinter.debug("Received Message for us");
