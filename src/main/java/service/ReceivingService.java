@@ -105,11 +105,11 @@ public class ReceivingService {
 
     public void handleMessage(InetAddress senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
-        if (message == null) {
-            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
-            dispatcher.publish(sendNotAckMessageEvent);
-            return;
-        }
+//        if (message == null) {
+//            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
+//            dispatcher.publish(sendNotAckMessageEvent);
+//            return;
+//        }
         //TODO check Message on errors
 
         long destinationAddress = message.getHeader().getDestinationIP();

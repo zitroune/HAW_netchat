@@ -50,11 +50,15 @@ public class User {
             if (address.equals(msgInetAddress)) {
                 // Message ist vom anderen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                history.append(String.format("%-59s\n", txt.getText())); // Links ausgerichteter String mit Breite 50
+                Long ID = msg.getPayload().getMsgID();
+                String print = txt.getText() + " (id " + ID + ")";
+                history.append(String.format("%-59s\n", print)); // Links ausgerichteter String mit Breite 50
             } else {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
-                history.append(String.format("%59s\n", txt.getText())); // Rechts ausgerichteter String mit Breite 50
+                Long ID = msg.getPayload().getMsgID();
+                String print = txt.getText() + " (id " + ID + ")";
+                history.append(String.format("%59s\n", print)); // Rechts ausgerichteter String mit Breite 50
             }
         }
         history.append("-----------------------------------------------------------\n");

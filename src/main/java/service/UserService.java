@@ -152,7 +152,7 @@ public class UserService extends AService {
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
         Message msg = receiveAcknowledgeEvent.ackMessage();
-        displayOutput("message ACK for msgID " + msg.getPayload().getMsgID());
+        displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
         for (Message message : sendMessages) {
