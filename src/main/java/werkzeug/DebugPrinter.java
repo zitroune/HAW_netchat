@@ -1,7 +1,7 @@
 package werkzeug;
 
 public class DebugPrinter {
-    private static boolean debugEnabled = false; // Standardmäßig deaktiviert
+    private static boolean debugEnabled = true; // Standardmäßig deaktiviert
 
     public static void enableDebug() {
         debugEnabled = true;

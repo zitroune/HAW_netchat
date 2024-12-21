@@ -128,6 +128,7 @@ public class RoutingService extends AService {
                RoutingInformationPayload routingPayload = new RoutingInformationPayload();
                routingPayload.setRoutingTable(getAllRoutes());
                requestSendMessageEvent.msg().setPayload(routingPayload);
+               requestSendMessageEvent.msg().calculateChecksum();
                dispatcher.publish(new SendMessageEvent(requestSendMessageEvent.destination(), requestSendMessageEvent.msg())); // Send to WriteService
            }
        }
