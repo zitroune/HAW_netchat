@@ -135,7 +135,7 @@ public class UserService extends AService {
                 default -> "unknwon error";
             };
 
-            displayOutput("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + "ErrorCode: " + code);
+            displayOutput("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
         }
     }
 
