@@ -181,6 +181,7 @@ public class UserService extends AService {
             for (User user : userList) {
                 if (user.getAddress().equals(inetAddress)) {
                     user.getChat().addMessage(msg);
+
                     found = true;
                     displayOutput("new message by " + user.getName() + ": \n" + text.getText());
                     break;

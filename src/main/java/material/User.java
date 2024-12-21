@@ -84,6 +84,7 @@ public class User {
     }
 
     public Long getNextMessageID() {
-        return ++sendMessageIDs;
+        sendMessageIDs += sendMessageIDs;
+        return sendMessageIDs;
     }
 }
