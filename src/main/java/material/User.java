@@ -3,6 +3,7 @@ package material;
 import fachwert.message.Message;
 import fachwert.message.TextPayload;
 import lombok.Data;
+import werkzeug.InetAddressHelper;
 
 import java.net.InetAddress;
 
@@ -35,20 +36,20 @@ public class User {
 
         if (chat.getMessages().isEmpty()) {
             history.append("chat is empty\n");
-        } else {
-
         }
 
         for (Message msg : chat.getMessages()) {
-            long msgAddress = msg.getHeader().getSenderIP();
-            if (InetEqualsLongAddress(address, msgAddress)) {
+
+            InetAddress msgInetAddress = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+            if (address.equals(msgInetAddress)) {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 String myText = "you: " + txt.getText();
                 history.append(String.format("%-50s\n", myText)); // Links ausgerichteter String mit Breite 50
             } else {
                 // Message ist vom anderen User
-                String otherText = name + ": " + msg.getPayload();
+                TextPayload txt = (TextPayload) msg.getPayload();
+                String otherText = name + ": " + txt.getText();
                 history.append(String.format("%50s\n", otherText)); // Rechts ausgerichteter String mit Breite 50
             }
         }

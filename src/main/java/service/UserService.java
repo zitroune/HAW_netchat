@@ -174,14 +174,11 @@ public class UserService extends AService {
             boolean found = false;
             TextPayload text = (TextPayload)msg.getPayload();
 
-
             for (User user : userList) {
-                if (user.getAddress()==inetAddress) {
+                if (user.getAddress().equals(inetAddress)) {
                     user.getChat().addMessage(msg);
                     found = true;
-
-                    displayOutput("new message by by " + user.getName() + ": \n" + text.getText());
-
+                    displayOutput("new message by " + user.getName() + ": \n" + text.getText());
                     break;
                 }
             }
@@ -331,10 +328,15 @@ public class UserService extends AService {
                 displayOutput("Error: Username must not exceed 30 characters\n");
                 return;
             }
+
             DebugPrinter.debug("RequestSendMessageEvent send from UserService");
             Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
-            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
 
+            int nextIndex = userList.getLast().getIndex() + 1;
+            User newUser = new User(ipDestination, username, nextIndex);
+            userList.add(newUser);
+            currentUiState = UiState.MAIN_MENU;
+            dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
 
         } catch (Exception e) {
             currentUiState = UiState.MAIN_MENU;
