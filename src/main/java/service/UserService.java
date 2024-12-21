@@ -59,12 +59,6 @@ public class UserService extends AService {
         dispatcher.getEvents()
                 .ofType(ReceiveTextEvent.class)
                 .subscribe(eventQueue::offer);
-
-        dispatcher.getEvents()
-                .ofType(ReceiveTextEvent.class)
-                .subscribe(eventQueue::offer);
-
-
     }
 
 

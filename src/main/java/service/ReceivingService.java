@@ -127,7 +127,6 @@ public class ReceivingService {
         MessageType messageType = message.getHeader().getMsgType();
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
         DebugPrinter.debug("Received Message for us");
-        System.out.println("Received Message for us");
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
             long sourceAddress = message.getHeader().getSenderIP();
