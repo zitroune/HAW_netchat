@@ -30,7 +30,7 @@ public class UserService extends AService {
     private List<User> userList;
     private List<Message> sendMessages;
     private UiState currentUiState = UiState.START;
-    private SysState sysState = SysState.OFFLINE;
+    private SysState sysState = SysState.ONLINE;
 
     @Setter
     private Consumer<String> outputConsumer;
