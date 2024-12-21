@@ -166,6 +166,7 @@ public class UserService extends AService {
     }
 
     private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
+        System.out.println("entered handleReceiveTextEvent");
         Message msg = msgEvent.txtMessage();
         try {
             long senderIP = msg.getHeader().getSenderIP();
