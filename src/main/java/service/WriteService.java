@@ -1,5 +1,6 @@
 package service;
 
+import fachwert.events.DisconnectUserEvent;
 import fachwert.events.OpenChannelToWriteEvent;
 import fachwert.events.ResponseSelectedKeyWritableEvent;
 import fachwert.events.SendMessageEvent;
@@ -35,6 +36,14 @@ public class WriteService {
         dispatcher.getEvents()
                 .ofType(ResponseSelectedKeyWritableEvent.class)
                 .subscribe(this::ResponseSelectedKeyWritableEvent);
+
+        dispatcher.getEvents()
+                .ofType(DisconnectUserEvent.class)
+                .subscribe(this::handleDisconnectUserEvent);
+    }
+
+    private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
+        messages.remove(disconnectUserEvent.disconnectUser());
     }
 
     public void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {

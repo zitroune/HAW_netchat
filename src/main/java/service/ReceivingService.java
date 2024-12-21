@@ -119,7 +119,7 @@ public class ReceivingService {
         }
 
         if(!message.checkCRC()) {
-            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), null);
+            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), message);
             dispatcher.publish(sendNotAckMessageEvent);
             return;
         }
@@ -165,6 +165,9 @@ public class ReceivingService {
 
         if(message != null) {
             destinationAddress = InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP());
+            if (message.getHeader().getMsgType() != MessageType.ROUTING_INFORMATION) {
+                notAcknowledgePayload.setMessageId(message.getPayload().getMsgID());
+            }
         }
         Message notAckMessage = Message.build(destinationAddress, type, notAcknowledgePayload);
         return new RequestSendMessageEvent(notAckMessage, destinationAddress);
