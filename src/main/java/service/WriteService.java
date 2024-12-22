@@ -50,13 +50,13 @@ public class WriteService {
             Queue<IMessage> queue = messages.get(channelAddress);
 
             if (queue == null || queue.isEmpty()) {
-                System.err.println("No messages or queue for " + channelAddress);
+                DebugPrinter.debug("No messages or queue for " + channelAddress);
                 return;
             }
 
             IMessage message = queue.poll();
             if (message == null) {
-                System.err.println("Message in the queue is null");
+                DebugPrinter.debug("Message in the queue is null");
                 return;
             }
 
@@ -67,7 +67,6 @@ public class WriteService {
             if (!queue.isEmpty()) {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
             }
-
         } catch (IOException e) {
             System.err.println("Sending to " + channelAddress + " failed. Error: " + e.getMessage());
         } catch (Exception e) {
@@ -88,4 +87,3 @@ public class WriteService {
         }
     }
 }
-

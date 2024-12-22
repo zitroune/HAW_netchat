@@ -122,5 +122,4 @@ public class SelectorService implements Runnable {
             DebugPrinter.debug("Error: isConnectable, processing key: " + key + " - " + e.getMessage());
         }
     }
-
 }
