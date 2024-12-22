@@ -170,7 +170,6 @@ public class UserService extends AService {
     }
 
     private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
-        System.out.println("entered handleReceiveTextEvent");
         Message msg = msgEvent.txtMessage();
         try {
             long senderIP = msg.getHeader().getSenderIP();
@@ -184,7 +183,7 @@ public class UserService extends AService {
                     user.getChat().addMessage(msg);
 
                     found = true;
-                    displayOutput("new message by " + user.getName() + ": \n" + text.getText());
+                    displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
                     break;
                 }
             }
