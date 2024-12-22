@@ -16,14 +16,10 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class WriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
-    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
-
 
     public WriteService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
@@ -32,10 +28,6 @@ public class WriteService {
         dispatcher.getEvents()
                 .ofType(SendMessageEvent.class)
                 .subscribe(this::handleSendMessageEvent);
-
-        //dispatcher.getEvents()
-        //        .ofType(ResponseSelectedKeyWritableEvent.class)
-        //        .subscribe(this::ResponseSelectedKeyWritableEvent);
 
         dispatcher.getEvents()
                 .ofType(DisconnectUserEvent.class)
@@ -86,8 +78,6 @@ public class WriteService {
         DebugPrinter.debug("Sent message: " + messageAsJson);
     }
 
-
-
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
         InetAddress gatewayAddress = sendMessageEvent.gatewayAddress();
         messages.putIfAbsent(gatewayAddress, new ArrayDeque<>());
@@ -97,6 +87,5 @@ public class WriteService {
             dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
         }
     }
-
 }
 

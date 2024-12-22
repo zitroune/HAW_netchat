@@ -16,12 +16,10 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
-import static fachwert.message.NotAcknowledgeErrorCodes.TTL_EXPIRED_ERROR;
-
 public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
-
     private final Dispatcher dispatcher;
+
     public ReceivingService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
 
@@ -35,32 +33,30 @@ public class ReceivingService {
         SelectionKey key = readableSelectedKeyEvent.key();
         SocketChannel socketChannel = (SocketChannel) key.channel();
         Message message = null;
-
-        //if (!socketChannel.isOpen()) {
-        //    key.cancel();
-        //    return;
-        //}
         String jsonString = "";
 
+        jsonString = readJsonString(socketChannel, key);
+        if (jsonString == null) {
+            return;
+        }
+
+        message = parseMessage(jsonString);
+        handleMessage(socketChannel.socket().getInetAddress(), message);
+    }
+
+    private static String readJsonString(SocketChannel socketChannel, SelectionKey key) {
+        String jsonString;
         try(socketChannel) {
             jsonString = readChannel(socketChannel);
             DebugPrinter.debug("received message: " + jsonString);
-
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
-            return;
+            return null;
         }
         finally {
             key.cancel();
         }
-
-        try {
-            message = parseMessage(jsonString);
-        } catch (Exception e) {
-            System.err.println("Fehler beim Parsen");
-            return;
-        }
-        handleMessage(socketChannel.socket().getInetAddress(), message);
+        return jsonString;
     }
 
     private static String readChannel(SocketChannel socketChannel) throws IOException {
@@ -79,9 +75,9 @@ public class ReceivingService {
         ObjectMapper objectMapper = new ObjectMapper();
         try {
             JsonNode rootNode = objectMapper.readTree(jsonString);
-
             JsonNode headerNode = rootNode.path("HEADER");
             Header header = null;
+
             if (!headerNode.isMissingNode()) {
                 header = objectMapper.treeToValue(headerNode, Header.class);
             }
@@ -105,12 +101,11 @@ public class ReceivingService {
 
     public void handleMessage(InetAddress senderAddress, Message message) {
         DebugPrinter.debug("ReceivingService: entered handleMessage");
-//        if (message == null) {
-//            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
-//            dispatcher.publish(sendNotAckMessageEvent);
-//            return;
-//        }
-        //TODO check Message on errors
+        if (message == null) {
+          IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
+          dispatcher.publish(sendNotAckMessageEvent);
+          return;
+        }
 
         long destinationAddress = message.getHeader().getDestinationIP();
         if (!isMessageForUs(destinationAddress)) {
