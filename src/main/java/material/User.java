@@ -54,18 +54,32 @@ public class User {
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ")";
-                history.append(String.format("%-59s\n", print)); // Links ausgerichteter String mit Breite 50
+                appendWithLineBreaks(history, print, 59, false); // Links ausgerichtet
             } else {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ", " + state + ")";
-                history.append(String.format("%59s\n", print)); // Rechts ausgerichteter String mit Breite 50
+                appendWithLineBreaks(history, print, 59, true); // Rechts ausgerichtet
             }
         }
         history.append("-----------------------------------------------------------\n");
         return history.toString();
+    }
+
+    private void appendWithLineBreaks(StringBuilder history, String text, int width, boolean alignRight) {
+        int start = 0;
+        while (start < text.length()) {
+            int end = Math.min(start + width, text.length());
+            String line = text.substring(start, end);
+            if (alignRight) {
+                history.append(String.format("%" + width + "s\n", line));
+            } else {
+                history.append(String.format("%-" + width + "s\n", line));
+            }
+            start += width;
+        }
     }
 
     private String getString() {
