@@ -346,6 +346,7 @@ public class UserService extends AService {
                 SysState state = sysState;
                 if (state == SysState.OFFLINE) {
                     sysState = SysState.ONLINE;
+                    dispatcher.publish(new ConnectToNetworkEvent());
                     showMainMenu();
                     displayOutput("you are now " + sysState.name());
                 } else {
