@@ -13,18 +13,13 @@ import java.nio.channels.*;
 
 public class ConnectionService {
     private final Selector selector;
-    private final ServerSocketChannel serverSocketChannel;
+    private ServerSocketChannel serverSocketChannel;
     private final Dispatcher dispatcher;
 
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
 
-        InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
-        InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
-        serverSocketChannel = ServerSocketChannel.open();
-        serverSocketChannel.bind(serverAddress);
-        serverSocketChannel.configureBlocking(false);
-        serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        openServerSocketChannel();
         System.out.println("Server listening on address: " + serverSocketChannel.getLocalAddress());
         System.out.println("Listening on port 8080");
 
@@ -48,13 +43,37 @@ public class ConnectionService {
                 .subscribe(this::handleConnectToNetworkEvent);
     }
 
+    private void openServerSocketChannel() {
+        try {
+            InetAddress address = InetAddressHelper.longToInetAddress(IpProvider.getIpAddress());
+            InetSocketAddress serverAddress = new InetSocketAddress(address, 8080);
+            serverSocketChannel = ServerSocketChannel.open();
+            serverSocketChannel.bind(serverAddress);
+            serverSocketChannel.configureBlocking(false);
+            serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+        }
+        catch (IOException e) {
+            try {
+                serverSocketChannel.close();
+            } catch (IOException ex) {
+                System.err.println("Failed to close server socket channel: " + ex.getMessage());
+            }
+            System.err.println("Unable to open server socket channel: " + e.getMessage());
+        }
+    }
+
     private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
-        serverSocketChannel.keyFor(selector).interestOpsOr(SelectionKey.OP_ACCEPT);
+        openServerSocketChannel();
         selector.wakeup();
     }
 
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
-        serverSocketChannel.keyFor(selector).interestOpsAnd(~SelectionKey.OP_ACCEPT);
+        serverSocketChannel.keyFor(selector).cancel();
+        try {
+            serverSocketChannel.close();
+        } catch (IOException e) {
+            System.err.println("Unable to close server socket " + e.getMessage());
+        }
         selector.wakeup();
     }
 
