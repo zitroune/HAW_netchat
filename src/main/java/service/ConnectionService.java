@@ -18,17 +18,12 @@ public class ConnectionService {
 
     public ConnectionService(Selector selector, Dispatcher dispatcher) throws IOException {
         this.selector = selector;
-
         openServerSocketChannel();
-        System.out.println("Server listening on address: " + serverSocketChannel.getLocalAddress());
-        System.out.println("Listening on port 8080");
-
         this.dispatcher = dispatcher;
 
         dispatcher.getEvents()
                 .ofType(AcceptableSelectedKeyEvent.class)
                 .subscribe(this::handleAcceptableSelectedKey);
-
 
         dispatcher.getEvents()
                 .ofType(OpenChannelToWriteEvent.class)
@@ -111,24 +106,19 @@ public class ConnectionService {
         try {
             userSocketChannel.close();
         } catch (IOException closeException) {
-            System.err.println("Error while closing channel: " + closeException.getMessage());
+            DebugPrinter.debug("Error while closing channel: " + closeException.getMessage());
         }
     }
 
     public void handleAcceptableSelectedKey(AcceptableSelectedKeyEvent acceptableSelectedKeyEvent) {
-        SelectionKey key = acceptableSelectedKeyEvent.key();
-
-        if (key.isAcceptable()) {
-            try {
-                SocketChannel socketChannel = serverSocketChannel.accept();
-                if (socketChannel != null) {
-                    socketChannel.configureBlocking(false);
-                    socketChannel.register(selector, SelectionKey.OP_READ);
-                    //selector.wakeup();
-                }
-            } catch (IOException e) {
-                System.err.println("Unable to accept new connection. Error: " + e.getMessage());
+        try {
+            SocketChannel socketChannel = serverSocketChannel.accept();
+            if (socketChannel != null) {
+                socketChannel.configureBlocking(false);
+                socketChannel.register(selector, SelectionKey.OP_READ);
             }
+        } catch (IOException e) {
+            DebugPrinter.debug("Unable to accept new connection. Error: " + e.getMessage());
         }
     }
 }

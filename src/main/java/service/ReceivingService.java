@@ -138,7 +138,6 @@ public class ReceivingService {
             case ROUTING_INFORMATION -> new ReceiveRoutingInformationEvent(senderAddress, (RoutingInformationPayload) message.getPayload());
             default -> null;
         };
-
     }
 
     private void forwardMessage(Message message, long destinationAddress) {
@@ -171,7 +170,6 @@ public class ReceivingService {
     private IEvent createMessageForwardingEvent(Message message, long destinationAddress) {
         return new RequestSendMessageEvent(message, InetAddressHelper.longToInetAddress(destinationAddress));
     }
-
 
     private static boolean isMessageForUs(long destinationAddress) {
         return destinationAddress == IpProvider.getIpAddress();
