@@ -23,6 +23,7 @@ import java.util.*;
 import java.util.function.Consumer;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.*;
+import static org.springframework.jdbc.support.JdbcUtils.isNumeric;
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
@@ -194,10 +195,16 @@ public class UserService extends AService {
                 if (user.getAddress().equals(inetAddress)) {
                     user.incrementMessageID();
                     user.getChat().addMessage(msg);
-
                     found = true;
-                    displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
-                    break;
+                    if (currentUiState == UiState.SHOWING_CHAT_OPTIONS && currentUser.equals(user)) {
+                        showChatOfUser();
+                        showChatOptions();
+                        break;
+                    } else {
+                        displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
+                        break;
+
+                    }
                 }
             }
 
@@ -430,6 +437,13 @@ public class UserService extends AService {
         if (input.equalsIgnoreCase("n")) {
             displayOutput("please enter [IPv4 address] [user name] to connect \n example: 192.168.141.7 user1");
             currentUiState = UiState.CONNECTING_TO_USER;
+            return;
+        }
+
+        if (!isNumeric(Integer.parseInt(input))) {
+            displayOutput("Error: Input must be a valid number");
+            currentUiState = UiState.SHOWING_USER_OPTIONS;
+            showUserOptions();
             return;
         }
 
