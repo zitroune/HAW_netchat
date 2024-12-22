@@ -194,6 +194,7 @@ public class UserService extends AService {
             for (User user : userList) {
                 if (user.getAddress().equals(inetAddress)) {
                     user.incrementMessageID();
+                    msg.setMsgState(MsgState.RECEIVED);
                     user.getChat().addMessage(msg);
                     found = true;
                     if (currentUiState == UiState.SHOWING_CHAT_OPTIONS && currentUser.equals(user)) {
