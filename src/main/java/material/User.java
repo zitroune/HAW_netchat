@@ -54,34 +54,37 @@ public class User {
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ")";
-                appendWithLineBreaks(history, print, 50, false); // Links ausgerichtet
+                appendFormattedMessage(history, print, 50, false); // Links ausgerichtet
             } else {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ", " + state + ")";
-                appendWithLineBreaks(history, print, 50, true); // Rechts ausgerichtet
+                appendFormattedMessage(history, print, 50, true); // Rechts ausgerichtet
             }
         }
         history.append("-----------------------------------------------------------\n");
         return history.toString();
     }
 
-    private void appendWithLineBreaks(StringBuilder history, String text, int width, boolean alignRight) {
+    private void appendFormattedMessage(StringBuilder history, String text, int width, boolean alignRight) {
         int start = 0;
         while (start < text.length()) {
             int end = Math.min(start + width, text.length());
             String line = text.substring(start, end);
+
             if (alignRight) {
+                // Rechtsbündige Nachricht
                 history.append(String.format("%" + width + "s\n", line));
             } else {
+                // Linksbündige Nachricht
                 history.append(String.format("%-" + width + "s\n", line));
             }
+
             start += width;
         }
     }
-
     private String getString() {
         int totalWidth = 59; // Breite der Zeile, basierend auf dem Header
 
