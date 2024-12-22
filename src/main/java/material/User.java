@@ -54,14 +54,14 @@ public class User {
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ")";
-                appendWithLineBreaks(history, print, 59, false); // Links ausgerichtet
+                appendWithLineBreaks(history, print, 50, false); // Links ausgerichtet
             } else {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ", " + state + ")";
-                appendWithLineBreaks(history, print, 59, true); // Rechts ausgerichtet
+                appendWithLineBreaks(history, print, 50, true); // Rechts ausgerichtet
             }
         }
         history.append("-----------------------------------------------------------\n");
