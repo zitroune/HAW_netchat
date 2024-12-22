@@ -440,7 +440,7 @@ public class UserService extends AService {
             return;
         }
 
-        if (!isNumeric(Integer.parseInt(input))) {
+        if (!isNumeric(input)) {
             displayOutput("Error: Input must be a valid number");
             currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserOptions();
@@ -461,6 +461,19 @@ public class UserService extends AService {
                     break;
                 }
             }
+        }
+    }
+
+    // Hilfsmethode zur Überprüfung, ob eine Eingabe numerisch ist
+    private boolean isNumeric(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        try {
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 
