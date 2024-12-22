@@ -51,6 +51,7 @@ public class ConnectionService {
     private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
         try {
             serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
+            selector.wakeup();
         } catch (ClosedChannelException e) {
             DebugPrinter.debug("Unable to register ServerSocketChannel");
         }
