@@ -155,15 +155,28 @@ public class UserService extends AService {
         displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
-        for (Message message : sendMessages) {
-            if (message.getPayload().getMsgID() == msgID) {
-                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
-                assert destination != null;
-                setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
-                found = true;
-                break;
+
+        for (User user : userList) {
+            for (Message uMsg : user.getChat().getMessages()) {
+                if (uMsg.getPayload().getMsgID() == msgID) {
+                    InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+                    assert destination != null;
+                    setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
+                    found = true;
+                    break;
+                }
             }
         }
+
+//        for (Message message : sendMessages) {
+//            if (message.getPayload().getMsgID() == msgID) {
+//                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+//                assert destination != null;
+//                setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
+//                found = true;
+//                break;
+//            }
+//        }
         if (!found) {
             displayOutput("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
         }
@@ -541,10 +554,11 @@ public class UserService extends AService {
         }
 
         Message msg = composeMessage(input);
+        msg.setMsgState(MsgState.SEND);
         currentUser.getChat().addMessage(msg);
         dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
 
-        sendMessages.add(msg);
+        //sendMessages.add(msg);
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
