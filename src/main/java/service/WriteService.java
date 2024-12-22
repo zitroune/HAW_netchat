@@ -43,6 +43,7 @@ public class WriteService {
     }
 
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
+        System.out.println("User disconnected");
         messages.remove(disconnectUserEvent.disconnectUser());
     }
 
