@@ -85,8 +85,7 @@ public class UserInterface implements IUserInterface {
 
         } else {
             terminal.puts(InfoCmp.Capability.clear_screen);
-            terminal.writer().print("\033[H\033[2J");
-
+            //terminal.writer().print("\033[H\033[2J");
         }
         terminal.flush();
         showHeader(message);
