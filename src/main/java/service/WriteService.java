@@ -33,9 +33,9 @@ public class WriteService {
                 .ofType(SendMessageEvent.class)
                 .subscribe(this::handleSendMessageEvent);
 
-        dispatcher.getEvents()
-                .ofType(ResponseSelectedKeyWritableEvent.class)
-                .subscribe(this::ResponseSelectedKeyWritableEvent);
+        //dispatcher.getEvents()
+        //        .ofType(ResponseSelectedKeyWritableEvent.class)
+        //        .subscribe(this::ResponseSelectedKeyWritableEvent);
 
         dispatcher.getEvents()
                 .ofType(DisconnectUserEvent.class)
@@ -74,8 +74,6 @@ public class WriteService {
 
             if (!queue.isEmpty()) {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
-            } else {
-                messages.remove(channelAddress);
             }
 
         } catch (IOException e) {
