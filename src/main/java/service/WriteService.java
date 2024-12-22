@@ -91,8 +91,11 @@ public class WriteService {
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {
         InetAddress gatewayAddress = sendMessageEvent.gatewayAddress();
         messages.putIfAbsent(gatewayAddress, new ArrayDeque<>());
-        messages.get(gatewayAddress).add(sendMessageEvent.message());
-        dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
+        Queue<IMessage> queue = messages.get(gatewayAddress);
+        queue.add(sendMessageEvent.message());
+        if (!(queue.size() > 1)) {
+            dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
+        }
     }
 
 }
