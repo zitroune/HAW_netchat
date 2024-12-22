@@ -54,14 +54,14 @@ public class User {
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ")";
-                appendFormattedMessage(history, print, 50, false); // Links ausgerichtet
+                appendFormattedMessage(history, print, 40, false); // Links ausgerichtet
             } else {
                 // Message ist vom eigenen User
                 TextPayload txt = (TextPayload) msg.getPayload();
                 Long ID = msg.getPayload().getMsgID();
                 String state = msg.getMsgState().name();
                 String print = txt.getText() + " (id:" + ID + ", " + state + ")";
-                appendFormattedMessage(history, print, 50, true); // Rechts ausgerichtet
+                appendFormattedMessage(history, print, 40, true); // Rechts ausgerichtet
             }
         }
         history.append("-----------------------------------------------------------\n");
@@ -75,10 +75,10 @@ public class User {
             String line = text.substring(start, end);
 
             if (alignRight) {
-                // Rechtsbündige Nachricht
-                history.append(String.format("%" + width + "s\n", line));
+                // Nachricht vom Benutzer, eingerückt und rechtsbündig
+                history.append(String.format("%" + (width + 19) + "s\n", line));
             } else {
-                // Linksbündige Nachricht
+                // Nachricht vom anderen Benutzer, linksbündig
                 history.append(String.format("%-" + width + "s\n", line));
             }
 
