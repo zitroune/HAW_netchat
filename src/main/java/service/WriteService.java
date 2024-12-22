@@ -35,7 +35,6 @@ public class WriteService {
     }
 
     private void handleDisconnectUserEvent(DisconnectUserEvent disconnectUserEvent) {
-        System.out.println("User disconnected");
         messages.remove(disconnectUserEvent.disconnectUser());
     }
 
@@ -68,9 +67,9 @@ public class WriteService {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
             }
         } catch (IOException e) {
-            System.err.println("Sending to " + channelAddress + " failed. Error: " + e.getMessage());
+            DebugPrinter.debug("Sending to " + channelAddress + " failed. Error: " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error: " + e.getMessage());
+            DebugPrinter.debug("Unexpected error: " + e.getMessage());
         } finally {
             key.cancel();
         }

@@ -51,9 +51,9 @@ public class ConnectionService {
             try {
                 serverSocketChannel.close();
             } catch (IOException ex) {
-                System.err.println("Failed to close server socket channel: " + ex.getMessage());
+                DebugPrinter.debug("Failed to close server socket channel: " + ex.getMessage());
             }
-            System.err.println("Unable to open server socket channel: " + e.getMessage());
+            DebugPrinter.debug("Unable to open server socket channel: " + e.getMessage());
         }
     }
 
@@ -67,7 +67,7 @@ public class ConnectionService {
         try {
             serverSocketChannel.close();
         } catch (IOException e) {
-            System.err.println("Unable to close server socket " + e.getMessage());
+            DebugPrinter.debug("Unable to close server socket " + e.getMessage());
         }
         selector.wakeup();
     }
@@ -82,7 +82,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_CONNECT);
             selector.wakeup();
         } catch (IOException e) {
-            System.err.println("Could not connect to " + userAddress);
+            DebugPrinter.debug("Could not connect to " + userAddress);
             dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
             closeChannel(userSocketChannel);
         }
@@ -93,7 +93,7 @@ public class ConnectionService {
             userSocketChannel.finishConnect();
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
         } catch (IOException e) {
-            System.err.println("Could not finish connect to " + userSocketChannel.socket().getInetAddress());
+            DebugPrinter.debug("Could not finish connect to " + userSocketChannel.socket().getInetAddress());
             dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
             closeChannel(userSocketChannel);
         }

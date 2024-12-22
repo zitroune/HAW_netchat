@@ -50,7 +50,7 @@ public class ReceivingService {
             jsonString = readChannel(socketChannel);
             DebugPrinter.debug("received message: " + jsonString);
         } catch (IOException e) {
-            System.err.println("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
+            DebugPrinter.debug("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
             return null;
         }
         finally {
@@ -94,7 +94,7 @@ public class ReceivingService {
 
             return new Message(header, payload);
         } catch (Exception e) {
-            System.err.println("Fehler beim Parsing des JSON: " + e.getMessage());
+            DebugPrinter.debug("Fehler beim Parsing des JSON: " + e.getMessage());
             return null;
         }
     }
