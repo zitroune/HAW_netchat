@@ -49,16 +49,13 @@ public class ConnectionService {
     }
 
     private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
-        try {
-            serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
-            selector.wakeup();
-        } catch (ClosedChannelException e) {
-            DebugPrinter.debug("Unable to register ServerSocketChannel");
-        }
+        serverSocketChannel.keyFor(selector).interestOpsAnd(SelectionKey.OP_ACCEPT);
+        selector.wakeup();
     }
 
     private void handleDisconnectFromNetworkEvent(DisconnectFromNetworkEvent disconnectFromNetworkEvent) {
-        serverSocketChannel.keyFor(selector).cancel();
+        serverSocketChannel.keyFor(selector).interestOpsAnd(~SelectionKey.OP_ACCEPT);
+        selector.wakeup();
     }
 
     private void handleOpenChannelForWriteEvent(OpenChannelToWriteEvent openChannelToWriteEvent) {
