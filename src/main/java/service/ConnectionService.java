@@ -49,7 +49,7 @@ public class ConnectionService {
     }
 
     private void handleConnectToNetworkEvent(ConnectToNetworkEvent connectToNetworkEvent) {
-        serverSocketChannel.keyFor(selector).interestOpsAnd(SelectionKey.OP_ACCEPT);
+        serverSocketChannel.keyFor(selector).interestOpsOr(SelectionKey.OP_ACCEPT);
         selector.wakeup();
     }
 
