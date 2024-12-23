@@ -470,6 +470,14 @@ public class UserService extends AService {
             return;
         }
 
+        // TODO print routing table
+        if (input.equalsIgnoreCase("r")) {
+            displayOutput("");
+            currentUiState = UiState.SHOWING_USER_OPTIONS;
+            showRoutingTable();
+            return;
+        }
+
         if (!isNumeric(input)) {
             displayOutput("Error: Input must be a valid number");
             currentUiState = UiState.SHOWING_USER_OPTIONS;
@@ -492,6 +500,9 @@ public class UserService extends AService {
                 }
             }
         }
+    }
+
+    private void showRoutingTable() {
     }
 
     // Überprüfung, ob eine Eingabe numerisch ist

@@ -176,21 +176,22 @@ public class RoutingService extends AService {
         if (newRoutes.isEmpty()) {
             throw new IllegalArgumentException("Routing information payload cannot be empty");
         }
+        List<Route> oldRoutes = routingTableRepository.findAll();
 
         InetAddress gateway = routingInformation.neighborAddress();
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
         //TODO nur einfuegen falls keine andere schnellere Route existiert
-        List<Route> oldRoutes = routingTableRepository.findAll();
-        for (Route oldRoute : oldRoutes) {
-            for (Route newRoute : newRoutes) {
-                if (oldRoute.getHopCount() > newRoute.getHopCount()) {
-                    routingTableRepository.save(newRoute);   // die neuen Routen des Gateways hinzufügen
-                }
-            }
-        }
 
+        routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
 
+//        for (Route oldRoute : oldRoutes) {
+//            for (Route newRoute : newRoutes) {
+//                if (oldRoute.getHopCount() > newRoute.getHopCount()) {
+//                    routingTableRepository.save(newRoute);   // die neuen Routen des Gateways hinzufügen
+//                }
+//            }
+//        }
         //routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
 
         long newSize = routingTableRepository.count();
