@@ -23,6 +23,8 @@ import java.util.*;
 import java.util.function.Consumer;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.*;
+import static werkzeug.DebugPrinter.*;
+import static werkzeug.DebugPrinter.DebugCategory.*;
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
@@ -279,6 +281,9 @@ public class UserService extends AService {
             case SHOWING_USER_LIST:
                 handleShowUserListInput(line);
                 break;
+            case SHOWING_DEBUG_OPTIONS:
+                handleShowDebugOptions(line);
+                break;
             case SHOWING_USER_OPTIONS:
                 handleShowUserOptionsInput(line);
                 break;
@@ -300,23 +305,14 @@ public class UserService extends AService {
             case DISCONNECT_FROM_NETWORK:
                 handleDisconnectionFromNetworkInput(line);
                 break;
-            case GOING_OFFLINE:
-                handleGoingOfflineInput(line);
-                break;
-            case GOING_ONLINE:
-                handleGoingOnlineInput(line);
-                break;
             default:
                 displayOutput("Error: unknown state");
                 break;
         }
     }
 
-    private void handleGoingOnlineInput(String line) {
-    }
 
-    private void handleGoingOfflineInput(String line) {
-    }
+
 
     private void handleMainMenuInput(String input) {
         switch (input.toLowerCase()) {
@@ -342,12 +338,72 @@ public class UserService extends AService {
                 displayOutput("please enter your new [user name]: ");
                 currentUiState = UiState.SETTING_YOUR_USER_NAME;
                 break;
+            case "3":
+                currentUiState = UiState.SHOWING_DEBUG_OPTIONS;
+                showDebugOptions();
+                break;
             default:
                 showMainMenu();
                 displayOutput("Error: unknown Option");
                 break;
         }
     }
+
+    private void handleShowDebugOptions(String line) {
+        switch (line.toLowerCase()) {
+            case "0":
+                toggleCategory(STANDARD);
+                showDebugOptions();
+                displayOutput("debugging toggled");
+                break;
+            case "1":
+                toggleCategory(MESSAGE);
+                showDebugOptions();
+                displayOutput("message debugging toggled");
+                break;
+            case "2":
+                toggleCategory(ROUTING);
+                showDebugOptions();
+                displayOutput("routing debugging toggled");
+                break;
+            case "3":
+                toggleCategory(USER);
+                showDebugOptions();
+                displayOutput("user debugging toggled");
+                break;
+            case "x":
+                currentUiState = UiState.MAIN_MENU;
+                showMainMenu();
+                break;
+            default:
+                currentUiState = UiState.MAIN_MENU;
+                showMainMenu();
+                displayOutput("Error: unknown Option");
+                break;
+        }
+
+    }
+
+    private void showDebugOptions() {
+        String stateALL = oppositeStateForCategory(STANDARD);
+        String stateMessage = oppositeStateForCategory(MESSAGE);
+        String routeMessage = oppositeStateForCategory(ROUTING);
+        String userMessage = oppositeStateForCategory(USER);
+
+        String debugOptions =  String.format("""
+                \n--------------------- DEBUG MENU --------------------------
+                [0] %s all debugging
+                [1] %s message debugging
+                [2] %s routing debugging
+                [3] %s user debugging
+                [x] back
+                enter [?]
+                """, stateALL, stateMessage, routeMessage, userMessage);
+
+        //clearScreen("");
+        displayOutput(debugOptions);
+    }
+
 
     private void handleConnectingToUserInput(String input) {
         try {
@@ -691,6 +747,7 @@ public class UserService extends AService {
                 [0] Go %s
                 [1] show user list
                 [2] set your user name
+                [3] show debug options
                 enter [?]
                 """, switchState);
         clearScreen("");
@@ -766,9 +823,10 @@ public class UserService extends AService {
                 [x] back
                 enter [?]
                 """;
-        //clearScreen("");
         displayOutput(chatOptions);
     }
+
+
 
     private Message composeMessage(String text) {
         TextPayload payload = new TextPayload();
