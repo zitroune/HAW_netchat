@@ -55,10 +55,12 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<InetAddress> findDistinctDestinations();
 
+    @Transactional
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN TRUE ELSE FALSE END " +
             "FROM Route r WHERE r.destination = ?1 AND r.hopCount < ?2")
     boolean existsByDestinationAndHopCountLessThan(InetAddress destination, int hopCount);
 
+    @Transactional
     @Modifying
     @Query("DELETE FROM Route r WHERE r.destination = ?1 AND r.hopCount > ?2")
     void deleteByDestinationAndHopCountGreaterThan(InetAddress destination, int hopCount);
