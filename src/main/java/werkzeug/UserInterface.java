@@ -54,16 +54,20 @@ public class UserInterface implements IUserInterface {
                 System.out.println("Terminal type: " + terminal.getType());
 
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
-                clearScreen("");
+                //clearScreen("");
+                terminal.puts(InfoCmp.Capability.clear_screen);
+
                 userService.handleUserInput("Start");
 
                 String line;
                 while ((line = reader.readLine(">> ")) != null) {
+                    terminal.flush();
                     if (line.trim().isEmpty()) {
                         // Ignoriere leere Eingaben
                         continue;
                     }
                     userService.handleUserInput(line);
+
                 }
             } catch (IOException e) {
                 System.err.println("error starting the interface: " + e.getMessage());
@@ -76,16 +80,20 @@ public class UserInterface implements IUserInterface {
     }
 
     private void clearScreen(String message) {
+
         if (terminal.getType().equals("dumb")) {
             // Genug Leerzeilen ausgeben, um das Terminal zu "leeren"
             for (int i = 0; i < 100; i++) {
                 System.out.println();
             }
-            System.out.print("\033[H");
+            //System.out.print("\033[H");
+            terminal.writer().print("\033[H\033[2J\033[3J");
 
         } else {
-            terminal.puts(InfoCmp.Capability.clear_screen);
-            //terminal.writer().print("\033[H\033[2J");
+            //terminal.puts(InfoCmp.Capability.clear_screen);
+            //terminal.puts(InfoCmp.Capability.cursor_home);
+            terminal.writer().print("\033[H\033[2J\033[3J");
+            //
         }
         terminal.flush();
         showHeader(message);

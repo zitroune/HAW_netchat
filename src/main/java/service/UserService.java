@@ -23,7 +23,6 @@ import java.util.*;
 import java.util.function.Consumer;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.*;
-import static org.springframework.jdbc.support.JdbcUtils.isNumeric;
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
@@ -31,7 +30,6 @@ public class UserService extends AService {
     private final Dispatcher dispatcher;
     private User currentUser;
     private List<User> userList;
-    private List<Message> sendMessages;
     private UiState currentUiState = UiState.START;
     private SysState sysState = SysState.ONLINE;
 
@@ -45,7 +43,6 @@ public class UserService extends AService {
     public UserService(Dispatcher dispatcher) {
         this.dispatcher = dispatcher;
         userList = new ArrayList<>();
-        this.sendMessages = new ArrayList<>();
 
         dispatcher.getEvents()
                 .ofType(ResponseUserListEvent.class)
@@ -108,26 +105,25 @@ public class UserService extends AService {
             displayOutput("message NACK for unknown msgID");
             return;
         }
-        //displayOutput("message NACK for msgID " + msg.getPayload().getMsgID());
-
-        long msgID = msg.getPayload().getMsgID();
         boolean found = false;
-        for (Message message : sendMessages) {
-            if (message.getPayload().getMsgID() == msgID) {
-                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
-                assert destination != null;
+        long msgID = msg.getPayload().getMsgID();
+        NotAcknowledgePayload nackPayload = (NotAcknowledgePayload) msg.getPayload();
 
-                setMsgStateInUserChatForMsgID(MsgState.NACK, msgID);
-
-                found = true;
-                TextPayload content = (TextPayload)msg.getPayload();
-                displayOutput(destination.getHostAddress() + " was not able to receive your message: " + content.getText());
-                break;
+        for (User user : userList) {
+            for (Message uMsg : user.getChat().getMessages()) {
+                if (uMsg.getPayload().getMsgID() == msgID) {
+                    InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
+                    assert destination != null;
+                    setMsgStateInUserChatForMsgID(MsgState.NACK, msgID);
+                    displayOutput("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
+                    found = true;
+                    break;
+                }
             }
-
         }
+
         if (!found) {
-            NotAcknowledgePayload nackPayload = (NotAcknowledgePayload) msg.getPayload();
+            nackPayload = (NotAcknowledgePayload) msg.getPayload();
             String code = switch (nackPayload.getErrorCode()) {
                 case 0 -> DESTINATION_IP_NOT_FOUND_ERROR.name();
                 case 1 -> TTL_EXPIRED_ERROR.name();
@@ -168,16 +164,6 @@ public class UserService extends AService {
                 }
             }
         }
-
-//        for (Message message : sendMessages) {
-//            if (message.getPayload().getMsgID() == msgID) {
-//                InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
-//                assert destination != null;
-//                setMsgStateInUserChatForMsgID(MsgState.ACK, msgID);
-//                found = true;
-//                break;
-//            }
-//        }
         if (!found) {
             displayOutput("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
         }
@@ -212,7 +198,6 @@ public class UserService extends AService {
             if (!found) {
                 displayOutput("new message by unknown user: \n" + text.getText());
             }
-
         } catch (Exception e) {
             e.printStackTrace();
             DebugPrinter.debug("Error: IP from received Message invalid");
@@ -229,7 +214,6 @@ public class UserService extends AService {
         List<InetAddress> usersAddresses = listEvent.users();
 
         int index = 0;
-
         for (InetAddress userAddress : usersAddresses) {
             boolean found = false;
             for (User user : userList) {
@@ -250,12 +234,6 @@ public class UserService extends AService {
         }
         userList = newUserListTemp;
         DebugPrinter.debug("User List from US: " + userList.toString());
-
-//        if (userList.size() < 1) {
-//            sysState = SysState.OFFLINE;
-//        } else {
-//            sysState = SysState.ONLINE;
-//        }
 
         currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
@@ -278,7 +256,7 @@ public class UserService extends AService {
             String content = String.format("%s %s %s", start, ownIP, stateMsg);
             int paddingLength = totalWidth - content.length() - 2; // -2 für "| " und " |"
 
-            // Padding-String erstellen
+            // Padding-String
             String padding = "-".repeat(Math.max(0, paddingLength));
 
             String headerLine = String.format("%s %s|", content, padding);
@@ -364,10 +342,6 @@ public class UserService extends AService {
                 displayOutput("please enter your new [user name]: ");
                 currentUiState = UiState.SETTING_YOUR_USER_NAME;
                 break;
-//            case "x":
-//                displayOutput("Are you sure you want to Disconnect from all users? \n enter [y] to proceed or [n] to abort");
-//                currentUiState = UiState.DISCONNECT_FROM_NETWORK;
-//                break;
             default:
                 showMainMenu();
                 displayOutput("Error: unknown Option");
@@ -419,7 +393,6 @@ public class UserService extends AService {
             currentUiState = UiState.MAIN_MENU;
             showMainMenu();
             displayOutput("An unexpected error occurred: " + e.getMessage() + "\n");
-            showMainMenu();
         }
     }
 
@@ -445,14 +418,14 @@ public class UserService extends AService {
         if (!isNumeric(input)) {
             displayOutput("Error: Input must be a valid number");
             currentUiState = UiState.SHOWING_USER_OPTIONS;
-            showUserOptions();
+            showUserList();
             return;
         }
 
         int index = Integer.parseInt(input);
         if (index >= userList.size() || index < 0) {
             currentUiState = UiState.SHOWING_USER_OPTIONS;
-            showUserOptions();
+            showUserList();
             displayOutput("Error: Invalid Input");
         } else {
             for (User user : userList) {
@@ -466,7 +439,7 @@ public class UserService extends AService {
         }
     }
 
-    // Hilfsmethode zur Überprüfung, ob eine Eingabe numerisch ist
+    // Überprüfung, ob eine Eingabe numerisch ist
     private boolean isNumeric(String str) {
         if (str == null || str.isEmpty()) {
             return false;
@@ -804,6 +777,4 @@ public class UserService extends AService {
         payload.setMessageId(messageID);
         return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
-
-
 }
