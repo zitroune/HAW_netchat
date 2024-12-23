@@ -95,6 +95,7 @@ public class RoutingService extends AService {
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
         Message sendMessage = requestSendMessageEvent.msg();
         InetAddress destination = requestSendMessageEvent.destination();
+        DebugPrinter.debug("RequestSendMessage: " + sendMessage.getHeader().getMsgType().name());
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
@@ -157,7 +158,7 @@ public class RoutingService extends AService {
 
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
     protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
-
+        DebugPrinter.debug("entered handleRoutingInformationEvent");
         long oldSize = routingTableRepository.count();
 
         //System.out.println("received RoutingInformationPayload");
@@ -180,7 +181,17 @@ public class RoutingService extends AService {
         routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
 
         //TODO nur einfuegen falls keine andere schnellere Route existiert
-        routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
+        List<Route> oldRoutes = routingTableRepository.findAll();
+        for (Route oldRoute : oldRoutes) {
+            for (Route newRoute : newRoutes) {
+                if (oldRoute.getHopCount() > newRoute.getHopCount()) {
+                    routingTableRepository.save(newRoute);   // die neuen Routen des Gateways hinzufügen
+                }
+            }
+        }
+
+
+        //routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
 
         long newSize = routingTableRepository.count();
 

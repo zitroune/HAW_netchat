@@ -16,8 +16,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
-import static werkzeug.DebugPrinter.DebugCategory.ERROR;
-import static werkzeug.DebugPrinter.DebugCategory.MESSAGE;
+import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
@@ -116,10 +115,13 @@ public class ReceivingService {
             return;
         }
 
-        if(!message.checkCRC()) {
-            IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), message);
-            dispatcher.publish(sendNotAckMessageEvent);
-            return;
+        // TODO check CRC only on Text Messages
+        if (message.getHeader().getMsgType().equals(MessageType.TEXT)) {
+            if(!message.checkCRC()) {
+                IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), message);
+                dispatcher.publish(sendNotAckMessageEvent);
+                return;
+            }
         }
 
         MessageType messageType = message.getHeader().getMsgType();
@@ -158,6 +160,7 @@ public class ReceivingService {
         MessageType type = MessageType.NOT_ACKNOWLEDGE;
         NotAcknowledgePayload notAcknowledgePayload = new NotAcknowledgePayload();
         notAcknowledgePayload.setErrorCode(errorCode);
+        DebugPrinter.debug("NACK error code: " + notAcknowledgePayload.getErrorCode());
         InetAddress destinationAddress = neighbour;
 
         if(message != null) {
