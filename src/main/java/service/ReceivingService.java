@@ -16,6 +16,9 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+import static werkzeug.DebugPrinter.DebugCategory.MESSAGE;
+
 public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
     private final Dispatcher dispatcher;
@@ -48,9 +51,9 @@ public class ReceivingService {
         String jsonString;
         try(socketChannel) {
             jsonString = readChannel(socketChannel);
-            DebugPrinter.debug("received message: " + jsonString);
+            DebugPrinter.debug(MESSAGE, "received message: " + jsonString);
         } catch (IOException e) {
-            DebugPrinter.debug("Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
             return null;
         }
         finally {
@@ -94,7 +97,7 @@ public class ReceivingService {
 
             return new Message(header, payload);
         } catch (Exception e) {
-            DebugPrinter.debug("Fehler beim Parsing des JSON: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Fehler beim Parsing des JSON: " + e.getMessage());
             return null;
         }
     }
@@ -121,7 +124,7 @@ public class ReceivingService {
 
         MessageType messageType = message.getHeader().getMsgType();
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
-        DebugPrinter.debug("Received Message for us");
+        DebugPrinter.debug(MESSAGE, "Received Message for us");
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
             long sourceAddress = message.getHeader().getSenderIP();

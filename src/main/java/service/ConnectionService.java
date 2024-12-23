@@ -11,6 +11,8 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.channels.*;
 
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+
 public class ConnectionService {
     private final Selector selector;
     private ServerSocketChannel serverSocketChannel;
@@ -51,9 +53,9 @@ public class ConnectionService {
             try {
                 serverSocketChannel.close();
             } catch (IOException ex) {
-                DebugPrinter.debug("Failed to close server socket channel: " + ex.getMessage());
+                DebugPrinter.debug(ERROR, "Failed to close server socket channel: " + ex.getMessage());
             }
-            DebugPrinter.debug("Unable to open server socket channel: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Unable to open server socket channel: " + e.getMessage());
         }
     }
 
@@ -67,7 +69,7 @@ public class ConnectionService {
         try {
             serverSocketChannel.close();
         } catch (IOException e) {
-            DebugPrinter.debug("Unable to close server socket " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Unable to close server socket " + e.getMessage());
         }
         selector.wakeup();
     }
@@ -82,7 +84,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_CONNECT);
             selector.wakeup();
         } catch (IOException e) {
-            DebugPrinter.debug("Could not connect to " + userAddress);
+            DebugPrinter.debug(ERROR, "Could not connect to " + userAddress);
             dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
             closeChannel(userSocketChannel);
         }
@@ -106,7 +108,7 @@ public class ConnectionService {
         try {
             userSocketChannel.close();
         } catch (IOException closeException) {
-            DebugPrinter.debug("Error while closing channel: " + closeException.getMessage());
+            DebugPrinter.debug(ERROR, "Error while closing channel: " + closeException.getMessage());
         }
     }
 
@@ -118,7 +120,7 @@ public class ConnectionService {
                 socketChannel.register(selector, SelectionKey.OP_READ);
             }
         } catch (IOException e) {
-            DebugPrinter.debug("Unable to accept new connection. Error: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Unable to accept new connection. Error: " + e.getMessage());
         }
     }
 }

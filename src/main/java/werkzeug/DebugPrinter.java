@@ -8,7 +8,7 @@ import static werkzeug.DebugPrinter.DebugCategory.USER;
 public class DebugPrinter {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        ROUTING, NETWORK, USER, EVENT, MESSAGE, STANDARD
+        ROUTING, NETWORK, USER, EVENT, MESSAGE, ERROR, STANDARD
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien
@@ -82,13 +82,13 @@ public class DebugPrinter {
     // Debug-Ausgabe für eine Kategorie
     public static void debug(DebugCategory category, String message) {
         if (isDebugCategoryEnabled(category)) {
-            System.out.println("[DEBUG - " + category + "] " + message);
+            System.out.println("[DEBUG-" + category + "] " + message);
         }
     }
 
     public static void debug(DebugCategory category, String format, Object... args) {
         if (isDebugCategoryEnabled(category)) {
-            System.out.println("[DEBUG - " + category + "] " + String.format(format, args));
+            System.out.println("[DEBUG-" + category + "] " + String.format(format, args));
         }
     }
 

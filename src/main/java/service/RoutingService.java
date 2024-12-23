@@ -17,6 +17,9 @@ import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
 
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+import static werkzeug.DebugPrinter.DebugCategory.ROUTING;
+
 @Service
 public class RoutingService extends AService {
     private final Dispatcher dispatcher;
@@ -69,7 +72,7 @@ public class RoutingService extends AService {
                 default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
             }
         } catch (Exception e) {
-            DebugPrinter.debug("Error processing event: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Error processing event: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -104,7 +107,7 @@ public class RoutingService extends AService {
                    sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
                    tryRoute = routingTableRepository.findGatewayByDestination(destination);
                    if (tryRoute == null) {
-                       DebugPrinter.debug("Error: Gateway could not be found in database");
+                       DebugPrinter.debug(ERROR, "Error: Gateway could not be found in database");
                        return;
                    }
                }
@@ -118,7 +121,7 @@ public class RoutingService extends AService {
                    sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
                    gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
                    if (gateway == null) {
-                       DebugPrinter.debug("Error: Gateway could not be found in database");
+                       DebugPrinter.debug(ERROR, "Error: Gateway could not be found in database");
                        return;
                    }
                }
@@ -158,7 +161,7 @@ public class RoutingService extends AService {
         long oldSize = routingTableRepository.count();
 
         //System.out.println("received RoutingInformationPayload");
-        DebugPrinter.debug("RoutingService: Received routingInformation");
+        DebugPrinter.debug(ROUTING, "RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
 
         newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));

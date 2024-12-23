@@ -17,6 +17,9 @@ import java.nio.channels.SocketChannel;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+import static werkzeug.DebugPrinter.DebugCategory.MESSAGE;
+
 public class WriteService {
     private final Dispatcher dispatcher;
     private final Map<InetAddress, Queue<IMessage>> messages;
@@ -67,13 +70,13 @@ public class WriteService {
                 dispatcher.publish(new OpenChannelToWriteEvent(channelAddress));
             }
         } catch (IOException e) {
-            DebugPrinter.debug("Sending to " + channelAddress + " failed. Error: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Sending to " + channelAddress + " failed. Error: " + e.getMessage());
         } catch (Exception e) {
-            DebugPrinter.debug("Unexpected error: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Unexpected error: " + e.getMessage());
         } finally {
             key.cancel();
         }
-        DebugPrinter.debug("Sent message: " + messageAsJson);
+        DebugPrinter.debug(MESSAGE, "Sent message: " + messageAsJson);
     }
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {

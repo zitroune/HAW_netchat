@@ -11,6 +11,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import static werkzeug.DebugPrinter.DebugCategory.ROUTING;
+
 public class NeighbourWatchDog {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final ConcurrentHashMap<InetAddress, ScheduledFuture<?>> neighborWatchdogs = new ConcurrentHashMap<>();
@@ -43,7 +45,7 @@ public class NeighbourWatchDog {
         }
 
         ScheduledFuture<?> task = scheduler.schedule(() -> {
-            DebugPrinter.debug("Watchdog triggered for neighbor: " + neighborAddress);
+            DebugPrinter.debug(ROUTING, "Watchdog triggered for neighbor: " + neighborAddress);
             sendNeighborLostEvent(neighborAddress);
         }, TIMEOUT, TimeUnit.SECONDS);
 
@@ -57,7 +59,7 @@ public class NeighbourWatchDog {
     public void stopWatchdog() {
         neighborWatchdogs.values().forEach(task -> task.cancel(false));
         neighborWatchdogs.clear();
-       DebugPrinter.debug("All Watchdogs were stopped.");
+       DebugPrinter.debug(ROUTING, "All Watchdogs were stopped.");
     }
 
 }

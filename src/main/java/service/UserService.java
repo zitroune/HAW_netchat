@@ -76,7 +76,7 @@ public class UserService extends AService {
                 default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
             }
         } catch (Exception e) {
-            DebugPrinter.debug("Error processing event: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Error processing event: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -196,13 +196,12 @@ public class UserService extends AService {
                     }
                 }
             }
-
             if (!found) {
                 displayOutput("new message by unknown user: \n" + text.getText());
             }
         } catch (Exception e) {
             e.printStackTrace();
-            DebugPrinter.debug("Error: IP from received Message invalid");
+            DebugPrinter.debug(ERROR, "Error: IP from received Message invalid");
         }
     }
 
@@ -367,9 +366,9 @@ public class UserService extends AService {
                 displayOutput("routing debugging toggled");
                 break;
             case "3":
-                toggleCategory(USER);
+                toggleCategory(ERROR);
                 showDebugOptions();
-                displayOutput("user debugging toggled");
+                displayOutput("error debugging toggled");
                 break;
             case "x":
                 currentUiState = UiState.MAIN_MENU;
@@ -388,17 +387,17 @@ public class UserService extends AService {
         String stateALL = oppositeStateForCategory(STANDARD);
         String stateMessage = oppositeStateForCategory(MESSAGE);
         String routeMessage = oppositeStateForCategory(ROUTING);
-        String userMessage = oppositeStateForCategory(USER);
+        String errorMessage = oppositeStateForCategory(ERROR);
 
         String debugOptions =  String.format("""
                 \n--------------------- DEBUG MENU --------------------------
                 [0] %s all debugging
                 [1] %s message debugging
                 [2] %s routing debugging
-                [3] %s user debugging
+                [3] %s error debugging
                 [x] back
                 enter [?]
-                """, stateALL, stateMessage, routeMessage, userMessage);
+                """, stateALL, stateMessage, routeMessage, errorMessage);
 
         //clearScreen("");
         displayOutput(debugOptions);
@@ -436,7 +435,7 @@ public class UserService extends AService {
                 return;
             }
 
-            DebugPrinter.debug("RequestSendMessageEvent send from UserService");
+            DebugPrinter.debug(MESSAGE,"RequestSendMessageEvent send from UserService");
             Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
 
             int nextIndex = userList.getLast().getIndex() + 1;
