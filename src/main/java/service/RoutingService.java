@@ -161,48 +161,43 @@ public class RoutingService extends AService {
         DebugPrinter.debug("entered handleRoutingInformationEvent");
         long oldSize = routingTableRepository.count();
 
-        //System.out.println("received RoutingInformationPayload");
         DebugPrinter.debug(ROUTING, "RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
+        newRoutes.forEach(route -> {
+            route.setHopCount(route.getHopCount() + 1);
+            route.setGateway(routingInformation.neighborAddress());
+        });
 
-        newRoutes.forEach(route -> route.setHopCount(route.getHopCount()+1));
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
-        newRoutes.forEach(route -> route.setGateway(routingInformation.neighborAddress()));
-
         DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
 
-        // TODO muss ich selber das Gateway auf den Absender setzen für alle Routen von diesem Nachbarn?
 
         if (newRoutes.isEmpty()) {
             throw new IllegalArgumentException("Routing information payload cannot be empty");
         }
-        List<Route> oldRoutes = routingTableRepository.findAll();
 
         InetAddress gateway = routingInformation.neighborAddress();
-        routingTableRepository.deleteByGateway(gateway); // TODO muss getestet werden
-
-        //TODO nur einfuegen falls keine andere schnellere Route existiert
-
-        routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
-
-//        for (Route oldRoute : oldRoutes) {
-//            for (Route newRoute : newRoutes) {
-//                if (oldRoute.getHopCount() > newRoute.getHopCount()) {
-//                    routingTableRepository.save(newRoute);   // die neuen Routen des Gateways hinzufügen
-//                }
-//            }
-//        }
-        //routingTableRepository.saveAll(newRoutes);   // die neuen Routen des Gateways hinzufügen
+        routingTableRepository.deleteByGateway(gateway);
+        safeRoutes(newRoutes);
 
         long newSize = routingTableRepository.count();
-
         if (newSize > oldSize) {
             List<InetAddress> users = routingTableRepository.findDistinctDestinations();
             dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
         }
+    }
 
-        DebugPrinter.debug(getAllRoutes().toString());
-        // TODO Optimiere nach schnellster Route
+    private void safeRoutes(List<Route> newRoutes) {
+        for (Route newRoute : newRoutes) {
+            boolean hasFasterRoute = routingTableRepository.existsByDestinationAndHopCountLessThan(
+                    newRoute.getDestination(), newRoute.getHopCount());
+
+            if (!hasFasterRoute) {
+                routingTableRepository.deleteByDestinationAndHopCountGreaterThan(
+                        newRoute.getDestination(), newRoute.getHopCount());
+                routingTableRepository.save(newRoute);
+            }
+        }
     }
 
     public Map<InetAddress, List<Route>> getTableData() {
