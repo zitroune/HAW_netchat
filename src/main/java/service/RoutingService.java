@@ -169,7 +169,7 @@ public class RoutingService extends AService {
         });
 
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
-        DebugPrinter.debug("alte Route IDs: " + routingTableRepository.findAll().toString());
+        DebugPrinter.debug(ROUTING,"old Routes: " + routingTableRepository.findAll().toString());
 
 
         if (newRoutes.isEmpty()) {
@@ -179,6 +179,7 @@ public class RoutingService extends AService {
         InetAddress gateway = routingInformation.neighborAddress();
         routingTableRepository.deleteByGateway(gateway);
         safeRoutes(newRoutes);
+        DebugPrinter.debug(ROUTING,"new Routes: " + routingTableRepository.findAll().toString());
 
         long newSize = routingTableRepository.count();
         if (newSize > oldSize) {
