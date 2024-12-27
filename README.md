@@ -64,6 +64,17 @@ Wenn die Docker-Testumgebung bereits zuvor gestartet wurde, können Sie die Umge
 ```bash
 ./start-docker-environment-without-build.sh 10
 ```
+### Start mit Terminal Fenstern
+```bash
+./start-docker-environment-with-terminal-windows.sh
+```
+Startet die Docker-Testumgebung mit 5 Containern und für jeden Container wird ein Terminal Fenster aufgemacht, welches  
+sich mit dem Programm automatisch verbindet.
+
+**Hinweise:**
+- Stelle sicher, dass auf Windows `Bash` installiert ist.
+- Dieses Skript überspringt den `docker-compose build`-Schritt und startet nur die Container.
+- Die Container Zahl ist anpassbar.
 
 ---
 
