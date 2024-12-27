@@ -60,11 +60,11 @@ public class SelectorService implements Runnable {
     }
 
     private void tryAcceptableKey(SelectionKey key) {
-        if (!key.isAcceptable()) {
-            return;
-        }
-
         try {
+            if (!key.isAcceptable()) {
+                return;
+            }
+
             DebugPrinter.debug("key isAcceptable" + key.hashCode());
             cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
         } catch (Exception e) {
@@ -75,11 +75,11 @@ public class SelectorService implements Runnable {
     }
 
     private void tryReadableKey(SelectionKey key) {
-        if (!key.isReadable()) {
-            return;
-        }
-
         try {
+            if (!key.isReadable()) {
+                return;
+            }
+
             DebugPrinter.debug("key isReadable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_READ);
             executorService.submit(() -> rService.handleReadableSelectedKeyEvent(new ReadableSelectedKeyEvent(key)));
@@ -91,11 +91,11 @@ public class SelectorService implements Runnable {
     }
 
     private void tryWritableKey(SelectionKey key) {
-        if (!key.isWritable()) {
-            return;
-        }
-
         try {
+            if (!key.isWritable()) {
+                return;
+            }
+
             DebugPrinter.debug("key isWritable " + key.hashCode() + " for channel " +
                     InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
             key.interestOpsAnd(~SelectionKey.OP_WRITE);
@@ -110,11 +110,11 @@ public class SelectorService implements Runnable {
     }
 
     private void tryConnectableKey(SelectionKey key) {
-        if (!key.isConnectable()) {
-            return;
-        }
-
         try {
+            if (!key.isConnectable()) {
+                return;
+            }
+
             DebugPrinter.debug("key isConnectable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_CONNECT);
             cService.finishConnect((SocketChannel) key.channel());
