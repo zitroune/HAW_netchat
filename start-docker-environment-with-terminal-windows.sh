@@ -9,16 +9,13 @@ container_prefix="netchat-chat-node"
 # Betriebssystem erkennen
 os_type=$(uname -s)
 
-# Liste der Prozess-IDs (PIDs) der geöffneten Terminals
-pids=()
-
-# Funktion: Terminal für macOS (iTerm2 oder Terminal)
+# Funktion: Terminal für macOS (iTerm2 oder Standard-Terminal)
 open_terminal_mac() {
   local container_name=$1
 
   if command -v osascript &>/dev/null; then
     # iTerm2 verwenden, wenn verfügbar
-    osascript <<EOF &
+    osascript <<EOF
 tell application "iTerm2"
     create window with default profile
     tell current session of current window
@@ -28,22 +25,18 @@ end tell
 EOF
   else
     # Standard-Terminal verwenden
-    osascript <<EOF &
+    osascript <<EOF
 tell application "Terminal"
     do script "docker attach $container_name"
 end tell
 EOF
   fi
-
-  # Speichere die PID des zuletzt gestarteten Prozesses
-  pids+=($!)
 }
 
 # Funktion: Terminal für Windows (Bash)
 open_terminal_windows() {
   local container_name=$1
-  start bash -c "docker attach $container_name" &
-  pids+=($!)
+  start bash -c "docker attach $container_name"
 }
 
 echo "Starting $num_containers containers..."
@@ -66,23 +59,12 @@ for ((i = 1; i <= num_containers; i++)); do
   fi
 done
 
+echo "Alle Terminals wurden geöffnet."
+
 # Warten auf Benutzereingabe
-echo "Drücke Enter, um alle Container-Terminals zu schließen..."
+echo "Drücke Enter, um alle Container zu schließen..."
 read -r
 
-# Schließen der geöffneten Terminal-Fenster
-if [[ "$os_type" == "Darwin" ]]; then
-  echo "Schließe macOS-Terminals..."
-  for pid in "${pids[@]}"; do
-    kill "$pid" 2>/dev/null
-  done
-elif [[ "$os_type" == "Linux" && "$OSTYPE" == "msys"* ]]; then
-  echo "Schließe Windows-Bash-Terminals..."
-  for pid in "${pids[@]}"; do
-    taskkill //PID "$pid" //F 2>/dev/null
-  done
-else
-  echo "Schließen von Terminals auf diesem Betriebssystem wird nicht unterstützt."
-fi
-
-echo "Alle Container-Terminals wurden geschlossen."
+echo "Schliesse Container..."
+docker-compose down
+echo "Alle Container geschlossen."

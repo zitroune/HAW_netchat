@@ -73,7 +73,7 @@ sich mit dem Programm automatisch verbindet.
 
 **Hinweise:**
 - Stelle sicher, dass auf Windows `Bash` installiert ist.
-- Dieses Skript überspringt den `docker-compose build`-Schritt und startet nur die Container.
+- Dieses Skript überspringt den `docker-compose build-Schritt und startet nur die Container.
 - Die Container Zahl ist anpassbar.
 
 ---
