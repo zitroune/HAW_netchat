@@ -12,7 +12,7 @@ import java.nio.file.Paths;
 
 import static werkzeug.DebugPrinter.DebugCategory.*;
 
-public class DebugPrinter {
+public class DebugPrinter implements Runnable {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
         STANDARD, TEXT, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR, SYSTEM
@@ -22,6 +22,7 @@ public class DebugPrinter {
     private static final EnumSet<DebugCategory> enabledCategories = EnumSet.noneOf(DebugCategory.class);
     private static PrintWriter logWriter;
     private static final DateTimeFormatter timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static boolean isRunning = true;
 
     static {
         try {
@@ -139,5 +140,23 @@ public class DebugPrinter {
         if (logWriter != null) {
             logWriter.close();
         }
+    }
+
+    @Override
+    public void run() {
+        while (isRunning) {
+            try {
+                Thread.sleep(250); // Adjust the interval as needed
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("DebugPrinter thread interrupted: " + e.getMessage());
+            }
+        }
+    }
+
+    public static void startThread() {
+        Thread debugThread = new Thread(new DebugPrinter());
+        debugThread.setDaemon(true);
+        debugThread.start();
     }
 }

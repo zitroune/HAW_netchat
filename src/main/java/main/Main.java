@@ -23,6 +23,8 @@ import static werkzeug.DebugPrinter.DebugCategory.SYSTEM;
 public class Main {
     public static void main(String[] args) throws IOException {
 
+        // starte Debugger
+        DebugPrinter.startThread();
         DebugPrinter.debug(SYSTEM, "Starting Netchat");
         // search for your own IP Address
         IpProvider.initialize();
