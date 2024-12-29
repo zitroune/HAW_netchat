@@ -158,6 +158,7 @@ public class DebugPrinter implements Runnable {
             try {
                 String message = logQueue.take(); // Wait for a log message
                 writeToLog(message);
+                Thread.sleep(100);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.err.println("DebugPrinter thread interrupted: " + e.getMessage());

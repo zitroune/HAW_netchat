@@ -62,8 +62,12 @@ public class SelectorService implements Runnable {
     }
 
     private void tryAcceptableKey(SelectionKey key) {
-        if (!key.isAcceptable()) {
-            return;
+        try {
+            if (!key.isAcceptable()) {
+                return;
+            }
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Acceptable" + k.getMessage());
         }
 
         try {
@@ -77,8 +81,12 @@ public class SelectorService implements Runnable {
     }
 
     private void tryReadableKey(SelectionKey key) {
-        if (!key.isReadable()) {
-            return;
+        try {
+            if (!key.isReadable()) {
+                return;
+            }
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Readable" + k.getMessage());
         }
 
         try {
@@ -116,8 +124,12 @@ public class SelectorService implements Runnable {
     }
 
     private void tryConnectableKey(SelectionKey key) {
-        if (!key.isConnectable()) {
-            return;
+        try {
+            if (!key.isConnectable()) {
+                return;
+            }
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Connectable" + k.getMessage());
         }
 
         try {
