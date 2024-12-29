@@ -1,17 +1,31 @@
 package werkzeug;
 
 import java.util.EnumSet;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 import static werkzeug.DebugPrinter.DebugCategory.STANDARD;
 
 public class DebugPrinter {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, USER, FORWARDING, NETWORK, SELECTOR, ERROR
+        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien
     private static final EnumSet<DebugCategory> enabledCategories = EnumSet.noneOf(DebugCategory.class);
+    private static PrintWriter logWriter;
+
+    static {
+        try {
+            logWriter = new PrintWriter(new BufferedWriter(new FileWriter("debug.log", true)));
+        } catch (IOException e) {
+            System.err.println("Failed to initialize log writer: " + e.getMessage());
+        }
+    }
+
 
     // Debug für alle Kategorien aktivieren
     public static void enableAll() {
@@ -78,25 +92,38 @@ public class DebugPrinter {
         return enabledCategories.containsAll(EnumSet.allOf(DebugCategory.class));
     }
 
-    // Debug-Ausgabe für eine Kategorie
     public static void debug(DebugCategory category, String message) {
         if (isDebugCategoryEnabled(category)) {
-            System.out.println("[DEBUG-" + category + "] " + message);
+            writeToLog("[DEBUG-" + category + "] " + message);
         }
     }
 
     public static void debug(DebugCategory category, String format, Object... args) {
         if (isDebugCategoryEnabled(category)) {
-            System.out.println("[DEBUG-" + category + "] " + String.format(format, args));
+            writeToLog("[DEBUG-" + category + "] " + String.format(format, args));
         }
     }
 
-    // Debug-Ausgabe mit STANDARD-Kategorie
     public static void debug(String message) {
         debug(DebugCategory.STANDARD, message);
     }
 
     public static void debug(String format, Object... args) {
         debug(DebugCategory.STANDARD, format, args);
+    }
+
+    private static void writeToLog(String message) {
+        if (logWriter != null) {
+            logWriter.println(message);
+            logWriter.flush();
+        } else {
+            System.err.println("Logging failed: " + message);
+        }
+    }
+
+    public static void closeLog() {
+        if (logWriter != null) {
+            logWriter.close();
+        }
     }
 }

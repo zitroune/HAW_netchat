@@ -197,6 +197,7 @@ public class UserService extends AService {
                         break;
                     } else {
                         displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
+                        DebugPrinter.debug(TEXT, "new message by " + user.getName() + ": \n" + "<< " + text.getText());
                         break;
 
                     }
@@ -204,6 +205,7 @@ public class UserService extends AService {
             }
             if (!found) {
                 displayOutput("new message by unknown user: \n" + text.getText());
+                DebugPrinter.debug(TEXT, "new message by unknown user: \n" + text.getText());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -235,7 +237,6 @@ public class UserService extends AService {
             }
         }
         userList = newUserListTemp;
-        DebugPrinter.debug(USER,"User List from US: " + userList.toString());
 
         currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
@@ -354,42 +355,56 @@ public class UserService extends AService {
             case "0":
                 toggleCategory(STANDARD);
                 showDebugOptions();
-                displayOutput("debugging toggled");
+                displayOutput("all debugging toggled");
+                DebugPrinter.debug(USER, "all debugging toggled");
                 break;
             case "1":
                 toggleCategory(TEXT);
                 showDebugOptions();
                 displayOutput("message debugging toggled");
+                DebugPrinter.debug(USER, "message debugging toggled");
                 break;
             case "2":
                 toggleCategory(ROUTING);
                 showDebugOptions();
                 displayOutput("routing debugging toggled");
+                DebugPrinter.debug(USER, "routing debugging toggled");
                 break;
             case "3":
                 toggleCategory(ACKNOWLEDGE);
                 showDebugOptions();
                 displayOutput("acknowledge debugging toggled");
+                DebugPrinter.debug(USER,"acknowledge debugging toggled");
                 break;
             case "4":
                 toggleCategory(FORWARDING);
                 showDebugOptions();
-                displayOutput("FORWARDING debugging toggled");
+                displayOutput("forwarding debugging toggled");
+                DebugPrinter.debug(USER,"forwarding debugging toggled");
                 break;
             case "5":
                 toggleCategory(NETWORK);
                 showDebugOptions();
                 displayOutput("error debugging toggled");
+                DebugPrinter.debug(USER, "error debugging toggled");
                 break;
             case "6":
                 toggleCategory(SELECTOR);
                 showDebugOptions();
                 displayOutput("selector debugging toggled");
+                DebugPrinter.debug(USER, "selector debugging toggled");
                 break;
             case "7":
+                toggleCategory(USER);
+                showDebugOptions();
+                displayOutput("selector debugging toggled");
+                DebugPrinter.debug(USER, "user debugging toggled");
+                break;
+            case "8":
                 toggleCategory(ERROR);
                 showDebugOptions();
                 displayOutput("error debugging toggled");
+                DebugPrinter.debug(USER, "error debugging toggled");
                 break;
             case "x":
                 currentUiState = UiState.MAIN_MENU;
@@ -462,6 +477,7 @@ public class UserService extends AService {
             userList.add(newUser);
             currentUiState = UiState.SHOWING_USER_LIST;
             dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
+            DebugPrinter.debug(NETWORK,"User: Connection to new User");
 
         } catch (Exception e) {
             currentUiState = UiState.MAIN_MENU;
@@ -723,6 +739,7 @@ public class UserService extends AService {
                 dispatcher.publish(new DisconnectFromNetworkEvent());
                 showMainMenu();
                 displayOutput("👋 goodbye, user");
+                DebugPrinter.debug(NETWORK,"User: gone offline");
                 break;
             case "n":
                 currentUiState = UiState.MAIN_MENU;
@@ -858,22 +875,25 @@ public class UserService extends AService {
         String forwardMessage = oppositeStateForCategory(FORWARDING);
         String networkMessage = oppositeStateForCategory(NETWORK);
         String selectorMessage = oppositeStateForCategory(SELECTOR);
+        String userMessage = oppositeStateForCategory(USER);
         String errorMessage = oppositeStateForCategory(ERROR);
 
 
         String debugOptions =  String.format("""
                 \n------------------------------- DEBUG MENU --------------------------------
-                [0] %s all debugging
+                [0] %s ALL debugging
                 [1] %s message debugging
                 [2] %s routing debugging
                 [3] %s acknowledge debugging
                 [4] %s forwarding debugging
                 [5] %s network debugging
                 [6] %s selector debugging
-                [7] %s error debugging
+                [7] %s user debugging
+                [8] %s error debugging
                 [x] back
                 enter [?]
-                """, stateALL, textMessage, routeMessage, ackMessage, forwardMessage, networkMessage, selectorMessage, errorMessage);
+                """, stateALL, textMessage, routeMessage, ackMessage, forwardMessage, networkMessage,
+                selectorMessage, userMessage, errorMessage);
 
         clearScreen("");
         displayOutput(debugOptions);
