@@ -15,6 +15,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import static werkzeug.DebugPrinter.DebugCategory.*;
 
@@ -127,8 +128,10 @@ public class ReceivingService {
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
-            DebugPrinter.debug(TEXT, "Received TextMessage for us");
             long sourceAddress = message.getHeader().getSenderIP();
+            DebugPrinter.debug(TEXT, "Received TextMessage for us from: " +
+                    Objects.requireNonNull(InetAddressHelper.longToInetAddress(sourceAddress)).getHostAddress() +
+                    " message: " + message.getPayload().toString());
             IEvent sendAckMessageEvent = createSendAckMessageEvent(message, sourceAddress);
             dispatcher.publish(sendAckMessageEvent);
         }

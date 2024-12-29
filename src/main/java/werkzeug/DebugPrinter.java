@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import static werkzeug.DebugPrinter.DebugCategory.*;
 
@@ -23,6 +25,8 @@ public class DebugPrinter implements Runnable {
     private static PrintWriter logWriter;
     private static final DateTimeFormatter timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static boolean isRunning = true;
+    private static final BlockingQueue<String> logQueue = new LinkedBlockingQueue<>();
+
 
     static {
         try {
@@ -108,13 +112,13 @@ public class DebugPrinter implements Runnable {
 
     public static void debug(DebugCategory category, String message) {
         if (isDebugCategoryEnabled(category)) {
-            writeToLog("[DEBUG-" + category + "] " + message);
+            addToQueue("[DEBUG-" + category + "] " + message);
         }
     }
 
     public static void debug(DebugCategory category, String format, Object... args) {
         if (isDebugCategoryEnabled(category)) {
-            writeToLog("[DEBUG-" + category + "] " + String.format(format, args));
+            addToQueue("[DEBUG-" + category + "] " + String.format(format, args));
         }
     }
 
@@ -125,6 +129,12 @@ public class DebugPrinter implements Runnable {
     public static void debug(String format, Object... args) {
         debug(DebugCategory.STANDARD, format, args);
     }
+
+    private static void addToQueue(String message) {
+        String timestamp = LocalDateTime.now().format(timestampFormatter);
+        logQueue.offer("[" + timestamp + "] " + message);
+    }
+
 
     private static void writeToLog(String message) {
         String timestamp = LocalDateTime.now().format(timestampFormatter);
@@ -146,12 +156,15 @@ public class DebugPrinter implements Runnable {
     public void run() {
         while (isRunning) {
             try {
-                Thread.sleep(250); // Adjust the interval as needed
+                String message = logQueue.take(); // Wait for a log message
+                writeToLog(message);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.err.println("DebugPrinter thread interrupted: " + e.getMessage());
             }
         }
+        // Flush remaining logs before stopping
+        logQueue.forEach(DebugPrinter::writeToLog);
     }
 
     public static void startThread() {

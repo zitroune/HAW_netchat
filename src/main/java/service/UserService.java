@@ -650,11 +650,11 @@ public class UserService extends AService {
         currentUser.getChat().addMessage(msg);
         dispatcher.publish(new RequestSendMessageEvent(msg, currentUser.getAddress()));
 
-        //sendMessages.add(msg);
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
         displayOutput("Message Send\n");
+        DebugPrinter.debug(TEXT, "TextMessage sent to: " + currentUser.getName() + " message: " + input);
     }
 
     private void handleDisconnectFromUserInput(String input) {
