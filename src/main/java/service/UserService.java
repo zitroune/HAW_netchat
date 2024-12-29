@@ -101,6 +101,10 @@ public class UserService extends AService {
     }
 
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
+        if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
+            showChatOptions();
+        }
+
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
 
         if (msg.getPayload() == null || msg.getPayload().getMsgID() == null) {
@@ -150,6 +154,10 @@ public class UserService extends AService {
     }
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
+        if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
+            showChatOptions();
+        }
+
         Message msg = receiveAcknowledgeEvent.ackMessage();
         displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
         long msgID = msg.getPayload().getMsgID();

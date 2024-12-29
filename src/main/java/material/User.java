@@ -29,7 +29,7 @@ public class User {
         this.gateway = gateway;
         this.hops = hops;
         this.index = index;
-        this.neighbour = this.address==this.gateway;
+        this.neighbour = this.address.equals(this.gateway);
         this.sendMessageIDs = 0L;
     }
 
@@ -88,7 +88,7 @@ public class User {
 
             if (alignRight) {
                 // Nachricht vom Benutzer, eingerückt und rechtsbündig
-                history.append(String.format("%" + (width + 20) + "s\n", line));
+                history.append(String.format("%" + (width + 25) + "s\n", line));
             } else {
                 // Nachricht vom anderen Benutzer, linksbündig
                 history.append(String.format("%-" + width + "s\n", line));
