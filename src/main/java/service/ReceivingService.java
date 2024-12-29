@@ -50,7 +50,7 @@ public class ReceivingService {
         String jsonString;
         try(socketChannel) {
             jsonString = readChannel(socketChannel);
-            DebugPrinter.debug(MESSAGE, "received message: " + jsonString);
+            DebugPrinter.debug(NETWORK, "received message: " + jsonString);
         } catch (IOException e) {
             DebugPrinter.debug(ERROR, "Fehler beim Lesen aus dem SocketChannel: " + e.getMessage());
             return null;
@@ -102,7 +102,6 @@ public class ReceivingService {
     }
 
     public void handleMessage(InetAddress senderAddress, Message message) {
-        DebugPrinter.debug("ReceivingService: entered handleMessage");
         if (message == null) {
           IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.INVALID_MESSAGE_FORMAT_ERROR.ordinal(), null);
           dispatcher.publish(sendNotAckMessageEvent);
@@ -126,9 +125,9 @@ public class ReceivingService {
 
         MessageType messageType = message.getHeader().getMsgType();
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
-        DebugPrinter.debug(MESSAGE, "Received Message for us");
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
+            DebugPrinter.debug(TEXT, "Received TextMessage for us");
             long sourceAddress = message.getHeader().getSenderIP();
             IEvent sendAckMessageEvent = createSendAckMessageEvent(message, sourceAddress);
             dispatcher.publish(sendAckMessageEvent);
@@ -153,6 +152,7 @@ public class ReceivingService {
         }
         message.getHeader().setTtl((short) ttl);
         IEvent messageForwardingEvent = createMessageForwardingEvent(message, destinationAddress);
+        DebugPrinter.debug(FORWARDING,"received forwardingMessage: " + message.getPayload().toString());
         dispatcher.publish(messageForwardingEvent);
     }
 
@@ -160,7 +160,7 @@ public class ReceivingService {
         MessageType type = MessageType.NOT_ACKNOWLEDGE;
         NotAcknowledgePayload notAcknowledgePayload = new NotAcknowledgePayload();
         notAcknowledgePayload.setErrorCode(errorCode);
-        DebugPrinter.debug("NACK error code: " + notAcknowledgePayload.getErrorCode());
+        DebugPrinter.debug(ACKNOWLEDGE,"creating Nack with error code: " + notAcknowledgePayload.getErrorCode());
         InetAddress destinationAddress = neighbour;
 
         if(message != null) {
@@ -185,6 +185,7 @@ public class ReceivingService {
         InetAddress destinationAddressInet = InetAddressHelper.longToInetAddress(sourceAddress);
         AcknowledgePayload payload = new AcknowledgePayload(message.getPayload().getMsgID());
         Message ackMessage = Message.build(destinationAddressInet, MessageType.ACKNOWLEDGE, payload);
+        DebugPrinter.debug(ACKNOWLEDGE,"creating AckMessage");
         return new RequestSendMessageEvent(ackMessage, destinationAddressInet);
     }
 }

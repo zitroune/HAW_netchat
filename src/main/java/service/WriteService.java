@@ -17,8 +17,7 @@ import java.nio.channels.SocketChannel;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static werkzeug.DebugPrinter.DebugCategory.ERROR;
-import static werkzeug.DebugPrinter.DebugCategory.MESSAGE;
+import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class WriteService {
     private final Dispatcher dispatcher;
@@ -43,7 +42,7 @@ public class WriteService {
 
     public void ResponseSelectedKeyWritableEvent(ResponseSelectedKeyWritableEvent responseSelectedKeyWritableEvent) {
         SelectionKey key = responseSelectedKeyWritableEvent.selectionKey();
-        DebugPrinter.debug("entered ResponseSelectedKeyWritableEvent for key" + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
+        DebugPrinter.debug(NETWORK, "entered ResponseSelectedKeyWritableEvent for key" + key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
         String messageAsJson = "";
         InetAddress channelAddress = null;
 
@@ -52,13 +51,13 @@ public class WriteService {
             Queue<IMessage> queue = messages.get(channelAddress);
 
             if (queue == null || queue.isEmpty()) {
-                DebugPrinter.debug("No messages or queue for " + channelAddress);
+                DebugPrinter.debug(ERROR, "Error: No messages or queue for " + channelAddress);
                 return;
             }
 
             IMessage message = queue.poll();
             if (message == null) {
-                DebugPrinter.debug("Message in the queue is null");
+                DebugPrinter.debug(ERROR, "Error: Message in the queue is null");
                 return;
             }
 
@@ -76,7 +75,7 @@ public class WriteService {
         } finally {
             key.cancel();
         }
-        DebugPrinter.debug(MESSAGE, "Sent message: " + messageAsJson);
+        DebugPrinter.debug(NETWORK, "WriteService: Sent message: " + messageAsJson);
     }
 
     private void handleSendMessageEvent(SendMessageEvent sendMessageEvent) {

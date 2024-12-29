@@ -13,6 +13,8 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static werkzeug.DebugPrinter.DebugCategory.NETWORK;
+
 public class SelectorService implements Runnable {
     private final int THREAD_POOL_SIZE = 10;
     private final Selector selector;
@@ -65,7 +67,7 @@ public class SelectorService implements Runnable {
         }
 
         try {
-            DebugPrinter.debug("key isAcceptable" + key.hashCode());
+            DebugPrinter.debug(NETWORK, "key isAcceptable" + key.hashCode());
             cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
         } catch (Exception e) {
             DebugPrinter.debug("Error: isAcceptable, processing key: " + key + " - " + e.getMessage());
@@ -80,7 +82,7 @@ public class SelectorService implements Runnable {
         }
 
         try {
-            DebugPrinter.debug("key isReadable" + key.hashCode());
+            DebugPrinter.debug(NETWORK, "key isReadable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_READ);
             executorService.submit(() -> rService.handleReadableSelectedKeyEvent(new ReadableSelectedKeyEvent(key)));
         } catch (Exception e) {
@@ -96,11 +98,11 @@ public class SelectorService implements Runnable {
         }
 
         try {
-            DebugPrinter.debug("key isWritable " + key.hashCode() + " for channel " +
+            DebugPrinter.debug(NETWORK, "key isWritable " + key.hashCode() + " for channel " +
                     InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
             key.interestOpsAnd(~SelectionKey.OP_WRITE);
             executorService.submit(() -> wService.ResponseSelectedKeyWritableEvent(new ResponseSelectedKeyWritableEvent(key)));
-            DebugPrinter.debug("published ResponseSelectedKeyWritableEvent for key " +
+            DebugPrinter.debug(NETWORK, "published ResponseSelectedKeyWritableEvent for key " +
                     key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
         } catch (Exception e) {
             DebugPrinter.debug("Error: isWritable, processing key: " + key + " - " + e.getMessage());
@@ -115,7 +117,7 @@ public class SelectorService implements Runnable {
         }
 
         try {
-            DebugPrinter.debug("key isConnectable" + key.hashCode());
+            DebugPrinter.debug(NETWORK, "key isConnectable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_CONNECT);
             cService.finishConnect((SocketChannel) key.channel());
         } catch (Exception e) {

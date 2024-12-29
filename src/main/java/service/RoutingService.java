@@ -71,7 +71,7 @@ public class RoutingService extends AService {
                 case RequestSendMessageEvent sendMessageEvent -> handleRequestSendMessageEvent(sendMessageEvent);
                 case DisconnectUserEvent disconnectUserEvent -> handleDisconnectUserEvent(disconnectUserEvent);
                 case DisconnectFromNetworkEvent disconnectFromNetworkEvent -> handleDisconnectFromNetworkEvent(disconnectFromNetworkEvent);
-                default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
+                default -> DebugPrinter.debug(ERROR, "Unhandled event type: " + event.getClass().getSimpleName());
             }
         } catch (Exception e) {
             DebugPrinter.debug(ERROR, "Error processing event: " + e.getMessage());
@@ -97,7 +97,7 @@ public class RoutingService extends AService {
     private void handleRequestSendMessageEvent(RequestSendMessageEvent requestSendMessageEvent) {
         Message sendMessage = requestSendMessageEvent.msg();
         InetAddress destination = requestSendMessageEvent.destination();
-        DebugPrinter.debug("RequestSendMessage: " + sendMessage.getHeader().getMsgType().name());
+        //DebugPrinter.debug("RequestSendMessage: " + sendMessage.getHeader().getMsgType().name());
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
@@ -159,7 +159,7 @@ public class RoutingService extends AService {
             index++;
         }
 
-        DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
+        //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
         return users;
     }
 
@@ -176,10 +176,8 @@ public class RoutingService extends AService {
 
     // Das Payload des ROUTING_INFORMATION eines DIREKTEN Nachbarn (Gateways)
     protected void handleRoutingInformationEvent(ReceiveRoutingInformationEvent routingInformation) {
-        DebugPrinter.debug("entered handleRoutingInformationEvent");
         long oldSize = routingTableRepository.count();
 
-        DebugPrinter.debug(ROUTING, "RoutingService: Received routingInformation");
         List<Route> newRoutes = routingInformation.routePayload().getRoutingTable();
         newRoutes.forEach(route -> {
             route.setHopCount(route.getHopCount() + 1);
@@ -187,23 +185,22 @@ public class RoutingService extends AService {
         });
 
         newRoutes.removeIf(route -> route.getHopCount() < 0 || route.getHopCount() > MAX_HOP_COUNT);
-        DebugPrinter.debug(ROUTING,"old Routes: " + routingTableRepository.findAll().toString());
-
 
         if (newRoutes.isEmpty()) {
-            throw new IllegalArgumentException("Routing information payload cannot be empty");
+            DebugPrinter.debug(ERROR,"Error: Received routing information payload is empty");
+            return;
         }
 
         InetAddress gateway = routingInformation.neighborAddress();
         routingTableRepository.deleteByGateway(gateway);
         safeRoutes(newRoutes);
-        DebugPrinter.debug(ROUTING,"new Routes: " + routingTableRepository.findAll().toString());
+        DebugPrinter.debug(ROUTING,"updated RoutingTable: " + routingTableRepository.findAll().toString());
 
         long newSize = routingTableRepository.count();
         if (newSize != oldSize) {
             //List<InetAddress> users = routingTableRepository.findDistinctDestinations();
             List<User> users = getUserList();
-            dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
+            dispatcher.publish(new ResponseUserListEvent(users));
         }
     }
 

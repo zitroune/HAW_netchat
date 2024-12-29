@@ -357,7 +357,7 @@ public class UserService extends AService {
                 displayOutput("debugging toggled");
                 break;
             case "1":
-                toggleCategory(MESSAGE);
+                toggleCategory(TEXT);
                 showDebugOptions();
                 displayOutput("message debugging toggled");
                 break;
@@ -367,6 +367,21 @@ public class UserService extends AService {
                 displayOutput("routing debugging toggled");
                 break;
             case "3":
+                toggleCategory(ACKNOWLEDGE);
+                showDebugOptions();
+                displayOutput("acknowledge debugging toggled");
+                break;
+            case "4":
+                toggleCategory(FORWARDING);
+                showDebugOptions();
+                displayOutput("FORWARDING debugging toggled");
+                break;
+            case "5":
+                toggleCategory(NETWORK);
+                showDebugOptions();
+                displayOutput("error debugging toggled");
+                break;
+            case "6":
                 toggleCategory(ERROR);
                 showDebugOptions();
                 displayOutput("error debugging toggled");
@@ -411,6 +426,22 @@ public class UserService extends AService {
                 return;
             }
 
+            if  (ipDestination.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+                currentUiState = UiState.SHOWING_USER_LIST;
+                showUserList();
+                displayOutput("Error: can't connect to yourself\n");
+                return;
+            }
+
+            for (User users : userList) {
+                if (ipDestination.equals(users.getAddress())) {
+                    currentUiState = UiState.SHOWING_USER_LIST;
+                    showUserList();
+                    displayOutput("Error: already connect to user\n");
+                    return;
+                }
+            }
+
             if (username.length() > 16) {
                 currentUiState = UiState.SHOWING_USER_LIST;
                 showUserList();
@@ -418,7 +449,7 @@ public class UserService extends AService {
                 return;
             }
 
-            DebugPrinter.debug(MESSAGE,"RequestSendMessageEvent send from UserService");
+            //DebugPrinter.debug(TEXT,"RequestSendMessageEvent send from UserService");
             Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
 
             int nextIndex = userList.getLast().getIndex() + 1;
@@ -475,8 +506,6 @@ public class UserService extends AService {
         }
     }
 
-    private void showRoutingTable() {
-    }
 
     // Überprüfung, ob eine Eingabe numerisch ist
     private boolean isNumeric(String str) {
@@ -818,21 +847,28 @@ public class UserService extends AService {
 
     private void showDebugOptions() {
         String stateALL = oppositeStateForCategory(STANDARD);
-        String stateMessage = oppositeStateForCategory(MESSAGE);
+        String textMessage = oppositeStateForCategory(TEXT);
         String routeMessage = oppositeStateForCategory(ROUTING);
+        String ackMessage = oppositeStateForCategory(FORWARDING);
+        String forwardMessage = oppositeStateForCategory(FORWARDING);
+        String networkMessage = oppositeStateForCategory(NETWORK);
         String errorMessage = oppositeStateForCategory(ERROR);
+
 
         String debugOptions =  String.format("""
                 \n------------------------------- DEBUG MENU --------------------------------
                 [0] %s all debugging
                 [1] %s message debugging
                 [2] %s routing debugging
-                [3] %s error debugging
+                [3] %s acknowledge debugging
+                [4] %s forwarding debugging
+                [6] %s network debugging
+                [5] %s error debugging
                 [x] back
                 enter [?]
-                """, stateALL, stateMessage, routeMessage, errorMessage);
+                """, stateALL, textMessage, routeMessage, ackMessage, forwardMessage, networkMessage, errorMessage);
 
-        //clearScreen("");
+        clearScreen("");
         displayOutput(debugOptions);
     }
 

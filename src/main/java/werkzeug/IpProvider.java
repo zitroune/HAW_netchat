@@ -1,14 +1,14 @@
 package werkzeug;
 import java.net.*;
 import java.util.Enumeration;
-import com.fasterxml.jackson.databind.ser.std.InetAddressSerializer;
+
 import lombok.Setter;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 import static werkzeug.DebugPrinter.DebugCategory.ERROR;
-import static werkzeug.DebugPrinter.DebugCategory.NETWORK;
+import static werkzeug.DebugPrinter.DebugCategory.ACKNOWLEDGE;
 
 public class IpProvider {
 
@@ -32,7 +32,7 @@ public class IpProvider {
                             String ip = addr.getHostAddress();
                             // Prüfe, ob die IP mit "10." beginnt
                             if (ip.startsWith("10.")) {
-                                DebugPrinter.debug(NETWORK, "Found 10er IP-Adresse: " + ip);
+                                DebugPrinter.debug(ACKNOWLEDGE, "Found 10er IP-Adresse: " + ip);
                                 ipAddress = InetAddressHelper.InetAddressToLong(addr);
                                 return; // 10er IP gefunden, beenden
                             }
@@ -40,7 +40,7 @@ public class IpProvider {
                     }
                 }
             }
-            DebugPrinter.debug(NETWORK, "No 10er IP-Adresse found.");
+            DebugPrinter.debug(ACKNOWLEDGE, "No 10er IP-Adresse found.");
         } catch (SocketException e) {
             e.printStackTrace();
             DebugPrinter.debug(ERROR, "Error while trying to find Non Loopback IP in NetworkInterface");
@@ -63,7 +63,7 @@ public class IpProvider {
     public static long getIpAddress() {
         if (ipAddress == 0) {
             ipAddress = getLoopbackAddress();
-            DebugPrinter.debug(NETWORK, "IP-Adresse wurde nicht initialisiert, nutze Loopback");
+            DebugPrinter.debug(ACKNOWLEDGE, "IP-Adresse wurde nicht initialisiert, nutze Loopback");
         }
         return ipAddress;
     }

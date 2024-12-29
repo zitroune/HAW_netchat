@@ -3,12 +3,11 @@ package werkzeug;
 import java.util.EnumSet;
 
 import static werkzeug.DebugPrinter.DebugCategory.STANDARD;
-import static werkzeug.DebugPrinter.DebugCategory.USER;
 
 public class DebugPrinter {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        ROUTING, NETWORK, USER, EVENT, MESSAGE, ERROR, STANDARD
+        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, USER, FORWARDING, NETWORK, ERROR
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien

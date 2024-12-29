@@ -53,9 +53,9 @@ public class ConnectionService {
             try {
                 serverSocketChannel.close();
             } catch (IOException ex) {
-                DebugPrinter.debug(ERROR, "Failed to close server socket channel: " + ex.getMessage());
+                DebugPrinter.debug(ERROR, "Error: Failed to close server socket channel: " + ex.getMessage());
             }
-            DebugPrinter.debug(ERROR, "Unable to open server socket channel: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Error: Unable to open server socket channel: " + e.getMessage());
         }
     }
 
@@ -84,7 +84,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_CONNECT);
             selector.wakeup();
         } catch (IOException e) {
-            DebugPrinter.debug(ERROR, "Could not connect to " + userAddress);
+            DebugPrinter.debug(ERROR, "Error: Could not connect to " + userAddress);
             dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
             closeChannel(userSocketChannel);
         }
@@ -95,7 +95,7 @@ public class ConnectionService {
             userSocketChannel.finishConnect();
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
         } catch (IOException e) {
-            DebugPrinter.debug("Could not finish connect to " + userSocketChannel.socket().getInetAddress());
+            DebugPrinter.debug(ERROR, "Error: Could not finish connect to " + userSocketChannel.socket().getInetAddress());
             dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
             closeChannel(userSocketChannel);
         }
@@ -120,7 +120,7 @@ public class ConnectionService {
                 socketChannel.register(selector, SelectionKey.OP_READ);
             }
         } catch (IOException e) {
-            DebugPrinter.debug(ERROR, "Unable to accept new connection. Error: " + e.getMessage());
+            DebugPrinter.debug(ERROR, "Error: Unable to accept new connection. Error: " + e.getMessage());
         }
     }
 }
