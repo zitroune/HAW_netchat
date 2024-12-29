@@ -34,11 +34,17 @@ public class DebugPrinter implements Runnable {
             Files.deleteIfExists(Paths.get("debug.log"));
             logWriter = new PrintWriter(new BufferedWriter(new FileWriter("debug.log", true)));
             enableCategory(SYSTEM);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: SYSTEM");
             enableCategory(MESSAGE);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: MESSAGE");
             enableCategory(ACKNOWLEDGE);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: ACKNOWLEDGE");
             enableCategory(FORWARDING);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: FORWARDING");
             enableCategory(USER);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: USER");
             enableCategory(ERROR);
+            DebugPrinter.debug(SYSTEM,"Logging enabled: ERROR");
         } catch (IOException e) {
             System.err.println("Failed to initialize log writer: " + e.getMessage());
         }
