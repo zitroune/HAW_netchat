@@ -17,7 +17,7 @@ import static werkzeug.DebugPrinter.DebugCategory.*;
 public class DebugPrinter implements Runnable {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR, SYSTEM
+        STANDARD, MESSAGE, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR, SYSTEM
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien
@@ -34,7 +34,7 @@ public class DebugPrinter implements Runnable {
             Files.deleteIfExists(Paths.get("debug.log"));
             logWriter = new PrintWriter(new BufferedWriter(new FileWriter("debug.log", true)));
             enableCategory(SYSTEM);
-            enableCategory(TEXT);
+            enableCategory(MESSAGE);
             enableCategory(ACKNOWLEDGE);
             enableCategory(FORWARDING);
             enableCategory(USER);

@@ -17,6 +17,8 @@ import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
+import static fachwert.message.MessageType.NOT_ACKNOWLEDGE;
+import static fachwert.message.MessageType.TEXT;
 import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class ReceivingService {
@@ -116,7 +118,7 @@ public class ReceivingService {
         }
 
         // TODO check CRC only on Text Messages
-        if (message.getHeader().getMsgType().equals(MessageType.TEXT)) {
+        if (message.getHeader().getMsgType().equals(TEXT)) {
             if(!message.checkCRC()) {
                 IEvent sendNotAckMessageEvent = createSendNotAckMessageEvent(senderAddress, NotAcknowledgeErrorCodes.CRC_INVALID_ERROR.ordinal(), message);
                 dispatcher.publish(sendNotAckMessageEvent);
@@ -126,12 +128,12 @@ public class ReceivingService {
 
         MessageType messageType = message.getHeader().getMsgType();
         IEvent receivedMessageEvent = createReceivedMessageEvent(senderAddress, message);
+        writeReceiveDebug(message);
+
         dispatcher.publish(receivedMessageEvent);
-        if (messageType == MessageType.TEXT) {
+        if (messageType == TEXT) {
             long sourceAddress = message.getHeader().getSenderIP();
-            DebugPrinter.debug(TEXT, "TextMessage received from " +
-                    Objects.requireNonNull(InetAddressHelper.longToInetAddress(sourceAddress)).getHostAddress() +
-                    "; message: " + message.getPayload().toString());
+
             IEvent sendAckMessageEvent = createSendAckMessageEvent(message, sourceAddress);
             dispatcher.publish(sendAckMessageEvent);
         }
@@ -147,6 +149,20 @@ public class ReceivingService {
         };
     }
 
+    private void writeReceiveDebug(Message message) {
+        if (message.getHeader().getMsgType() == MessageType.TEXT) {
+            DebugPrinter.debug(MESSAGE, "TextMessage received from " +
+                    Objects.requireNonNull(InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP())).getHostAddress() +
+                    "; message: " + message.getPayload().toString());
+        } else if (message.getHeader().getMsgType() == MessageType.ACKNOWLEDGE) {
+            DebugPrinter.debug(ACKNOWLEDGE, "Acknowledge received from " +
+                    Objects.requireNonNull(InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP())).getHostAddress());
+        } else if (message.getHeader().getMsgType() == MessageType.NOT_ACKNOWLEDGE) {
+            DebugPrinter.debug(ACKNOWLEDGE, "NotAcknowledge received from " +
+                    Objects.requireNonNull(InetAddressHelper.longToInetAddress(message.getHeader().getSenderIP())).getHostAddress());
+        }
+    }
+
     private void forwardMessage(Message message, long destinationAddress) {
         int ttl = message.getHeader().getTtl() - 1;
         if (ttl <= 0) {
@@ -160,7 +176,7 @@ public class ReceivingService {
     }
 
     private IEvent createSendNotAckMessageEvent(InetAddress neighbour, int errorCode, Message message) {
-        MessageType type = MessageType.NOT_ACKNOWLEDGE;
+        MessageType type = NOT_ACKNOWLEDGE;
         NotAcknowledgePayload notAcknowledgePayload = new NotAcknowledgePayload();
         notAcknowledgePayload.setErrorCode(errorCode);
         DebugPrinter.debug(ACKNOWLEDGE,"creating Nack with error code: " + notAcknowledgePayload.getErrorCode());

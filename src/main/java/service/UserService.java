@@ -358,7 +358,7 @@ public class UserService extends AService {
                 DebugPrinter.debug(USER, "all debugging toggled");
                 break;
             case "1":
-                toggleCategory(TEXT);
+                toggleCategory(MESSAGE);
                 showDebugOptions();
                 displayOutput("message debugging toggled");
                 DebugPrinter.debug(USER, "message debugging toggled");
@@ -652,7 +652,7 @@ public class UserService extends AService {
         showChatOfUser();
         showChatOptions();
         displayOutput("Message Send\n");
-        DebugPrinter.debug(TEXT, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
+        DebugPrinter.debug(MESSAGE, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
     }
 
     private void handleDisconnectFromUserInput(String input) {
@@ -868,7 +868,7 @@ public class UserService extends AService {
 
     private void showDebugOptions() {
         String stateALL = oppositeStateForCategory(STANDARD);
-        String textMessage = oppositeStateForCategory(TEXT);
+        String textMessage = oppositeStateForCategory(MESSAGE);
         String routeMessage = oppositeStateForCategory(ROUTING);
         String ackMessage = oppositeStateForCategory(FORWARDING);
         String forwardMessage = oppositeStateForCategory(FORWARDING);
