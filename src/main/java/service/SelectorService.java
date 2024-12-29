@@ -93,8 +93,12 @@ public class SelectorService implements Runnable {
     }
 
     private void tryWritableKey(SelectionKey key) {
-        if (!key.isWritable()) {
-            return;
+        try {
+            if (!key.isWritable()) {
+                return;
+            }
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Writable" + k.getMessage());
         }
 
         try {
