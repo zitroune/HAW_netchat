@@ -1,7 +1,3 @@
-[DEBUG-USER] user debugging toggled
-[DEBUG-USER] acknowledge debugging toggled
-[DEBUG-USER] acknowledge debugging toggled
-[DEBUG-USER] forwarding debugging toggled
-[DEBUG-ERROR] Error: No messages or queue for /10.8.0.6
-[DEBUG-ERROR] Fehler beim Lesen aus dem SocketChannel: Connection reset
-[DEBUG-ERROR] Fehler beim Lesen aus dem SocketChannel: Connection reset
+[2024-12-29 20:26:30] [DEBUG-SYSTEM] Starting Netchat
+[2024-12-29 20:26:30] [DEBUG-SYSTEM] Found 10er IP-Adresse: 10.8.0.10
+[2024-12-29 20:26:33] [DEBUG-SYSTEM] all Systems running

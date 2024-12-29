@@ -1,5 +1,7 @@
 package werkzeug;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -8,23 +10,30 @@ import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-import static werkzeug.DebugPrinter.DebugCategory.STANDARD;
+import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class DebugPrinter {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR
+        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, FORWARDING, NETWORK, SELECTOR, USER, ERROR, SYSTEM
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien
     private static final EnumSet<DebugCategory> enabledCategories = EnumSet.noneOf(DebugCategory.class);
     private static PrintWriter logWriter;
+    private static final DateTimeFormatter timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     static {
         try {
             // Clear the logfile at program start
             Files.deleteIfExists(Paths.get("debug.log"));
             logWriter = new PrintWriter(new BufferedWriter(new FileWriter("debug.log", true)));
+            enableCategory(SYSTEM);
+            enableCategory(TEXT);
+            enableCategory(ACKNOWLEDGE);
+            enableCategory(FORWARDING);
+            enableCategory(USER);
+            enableCategory(ERROR);
         } catch (IOException e) {
             System.err.println("Failed to initialize log writer: " + e.getMessage());
         }
@@ -117,8 +126,9 @@ public class DebugPrinter {
     }
 
     private static void writeToLog(String message) {
+        String timestamp = LocalDateTime.now().format(timestampFormatter);
         if (logWriter != null) {
-            logWriter.println(message);
+            logWriter.println("[" + timestamp + "] " + message);
             logWriter.flush();
         } else {
             System.err.println("Logging failed: " + message);

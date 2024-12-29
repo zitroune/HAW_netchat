@@ -7,8 +7,7 @@ import lombok.Setter;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-import static werkzeug.DebugPrinter.DebugCategory.ERROR;
-import static werkzeug.DebugPrinter.DebugCategory.ACKNOWLEDGE;
+import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class IpProvider {
 
@@ -32,7 +31,7 @@ public class IpProvider {
                             String ip = addr.getHostAddress();
                             // Prüfe, ob die IP mit "10." beginnt
                             if (ip.startsWith("10.")) {
-                                DebugPrinter.debug(ACKNOWLEDGE, "Found 10er IP-Adresse: " + ip);
+                                DebugPrinter.debug(SYSTEM, "Found 10er IP-Adresse: " + ip);
                                 ipAddress = InetAddressHelper.InetAddressToLong(addr);
                                 return; // 10er IP gefunden, beenden
                             }
@@ -40,7 +39,7 @@ public class IpProvider {
                     }
                 }
             }
-            DebugPrinter.debug(ACKNOWLEDGE, "No 10er IP-Adresse found.");
+            DebugPrinter.debug(SYSTEM, "No 10er IP-Adresse found.");
         } catch (SocketException e) {
             e.printStackTrace();
             DebugPrinter.debug(ERROR, "Error while trying to find Non Loopback IP in NetworkInterface");
@@ -63,7 +62,7 @@ public class IpProvider {
     public static long getIpAddress() {
         if (ipAddress == 0) {
             ipAddress = getLoopbackAddress();
-            DebugPrinter.debug(ACKNOWLEDGE, "IP-Adresse wurde nicht initialisiert, nutze Loopback");
+            DebugPrinter.debug(SYSTEM, "IP-Adresse wurde nicht initialisiert, nutze Loopback");
         }
         return ipAddress;
     }

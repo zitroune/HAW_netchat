@@ -14,6 +14,8 @@ import service.RoutingService;
 import java.io.IOException;
 import java.nio.channels.Selector;
 
+import static werkzeug.DebugPrinter.DebugCategory.SYSTEM;
+
 @SpringBootApplication
 @EnableJpaRepositories(basePackages = "repository")
 @EntityScan(basePackages = {"fachwert/entity"})
@@ -21,6 +23,7 @@ import java.nio.channels.Selector;
 public class Main {
     public static void main(String[] args) throws IOException {
 
+        DebugPrinter.debug(SYSTEM, "Starting Netchat");
         // search for your own IP Address
         IpProvider.initialize();
 
@@ -52,5 +55,7 @@ public class Main {
         // Benutzeroberfläche starten
         UserInterface userInterface = new UserInterface(userService);
         userInterface.start();
+
+        DebugPrinter.debug(SYSTEM, "all Systems running");
     }
 }
