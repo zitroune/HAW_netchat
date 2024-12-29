@@ -5,6 +5,8 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 import static werkzeug.DebugPrinter.DebugCategory.STANDARD;
 
@@ -20,6 +22,8 @@ public class DebugPrinter {
 
     static {
         try {
+            // Clear the logfile at program start
+            Files.deleteIfExists(Paths.get("debug.log"));
             logWriter = new PrintWriter(new BufferedWriter(new FileWriter("debug.log", true)));
         } catch (IOException e) {
             System.err.println("Failed to initialize log writer: " + e.getMessage());

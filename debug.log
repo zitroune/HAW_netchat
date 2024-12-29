@@ -1,0 +1,7 @@
+[DEBUG-USER] user debugging toggled
+[DEBUG-USER] acknowledge debugging toggled
+[DEBUG-USER] acknowledge debugging toggled
+[DEBUG-USER] forwarding debugging toggled
+[DEBUG-ERROR] Error: No messages or queue for /10.8.0.6
+[DEBUG-ERROR] Fehler beim Lesen aus dem SocketChannel: Connection reset
+[DEBUG-ERROR] Fehler beim Lesen aus dem SocketChannel: Connection reset

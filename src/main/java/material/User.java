@@ -21,7 +21,7 @@ public class User {
     private String name;
     private int index;
     private Long sendMessageIDs;
-    private final Chat chat = new Chat();
+    private Chat chat = new Chat();
 
     public User(String name, InetAddress address, InetAddress gateway, int hops, int index) {
         this.name = name;

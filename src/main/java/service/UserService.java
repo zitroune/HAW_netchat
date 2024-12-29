@@ -227,6 +227,7 @@ public class UserService extends AService {
             for (User oldUser : userList) {
                 if (oldUser.getAddress().equals(newUser.getAddress())) {
                     newUser.setName(oldUser.getName());
+                    newUser.setChat(oldUser.getChat());
                     newUserListTemp.add(newUser);
                     found = true;
                     break;
