@@ -129,9 +129,9 @@ public class ReceivingService {
         dispatcher.publish(receivedMessageEvent);
         if (messageType == MessageType.TEXT) {
             long sourceAddress = message.getHeader().getSenderIP();
-            DebugPrinter.debug(TEXT, "Received TextMessage for us from: " +
+            DebugPrinter.debug(TEXT, "TextMessage received from " +
                     Objects.requireNonNull(InetAddressHelper.longToInetAddress(sourceAddress)).getHostAddress() +
-                    " message: " + message.getPayload().toString());
+                    "; message: " + message.getPayload().toString());
             IEvent sendAckMessageEvent = createSendAckMessageEvent(message, sourceAddress);
             dispatcher.publish(sendAckMessageEvent);
         }

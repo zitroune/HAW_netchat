@@ -197,7 +197,6 @@ public class UserService extends AService {
                         break;
                     } else {
                         displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
-                        DebugPrinter.debug(TEXT, "new message by " + user.getName() + ": \n" + "<< " + text.getText());
                         break;
 
                     }
@@ -205,7 +204,6 @@ public class UserService extends AService {
             }
             if (!found) {
                 displayOutput("new message by unknown user: \n" + text.getText());
-                DebugPrinter.debug(TEXT, "new message by unknown user: \n" + text.getText());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -654,7 +652,7 @@ public class UserService extends AService {
         showChatOfUser();
         showChatOptions();
         displayOutput("Message Send\n");
-        DebugPrinter.debug(TEXT, "TextMessage sent to: " + currentUser.getName() + " message: " + input);
+        DebugPrinter.debug(TEXT, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
     }
 
     private void handleDisconnectFromUserInput(String input) {
