@@ -101,27 +101,19 @@ public class UserService extends AService {
     }
 
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
-        if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
-            showChatOptions();
-        }
-
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
-
         if (msg.getPayload() == null || msg.getPayload().getMsgID() == null) {
             displayOutput("message NACK for unknown msgID");
             return;
         }
         boolean found = false;
         long msgID = msg.getPayload().getMsgID();
-        NotAcknowledgePayload nackPayload = (NotAcknowledgePayload) msg.getPayload();
-
+        NotAcknowledgePayload nackPayload;
+        InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
         for (User user : userList) {
             for (Message uMsg : user.getChat().getMessages()) {
                 if (uMsg.getPayload().getMsgID() == msgID) {
-                    InetAddress destination = InetAddressHelper.longToInetAddress(msg.getHeader().getSenderIP());
-                    assert destination != null;
                     setMsgStateInUserChatForMsgID(MsgState.NACK, msgID);
-                    displayOutput("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
                     found = true;
                     break;
                 }
@@ -138,6 +130,12 @@ public class UserService extends AService {
                 default -> "unknwon error";
             };
 
+            if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
+                showChatOptions();
+                showChatOptions();
+            }
+            assert destination != null;
+            displayOutput("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
             displayOutput("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
         }
     }
@@ -154,13 +152,7 @@ public class UserService extends AService {
     }
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
-        if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
-            showChatOfUser();
-            showChatOptions();
-        }
-
         Message msg = receiveAcknowledgeEvent.ackMessage();
-        displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
         long msgID = msg.getPayload().getMsgID();
         boolean found = false;
 
@@ -175,6 +167,11 @@ public class UserService extends AService {
                 }
             }
         }
+        if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
+            showChatOfUser();
+            showChatOptions();
+        }
+        displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
         if (!found) {
             displayOutput("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
         }
