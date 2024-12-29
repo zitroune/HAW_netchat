@@ -100,10 +100,10 @@ public class UserInterface implements IUserInterface {
     }
 
     private void showHeader(String message) {
-        reader.printAbove("-----------------------------------------------------------");
-        reader.printAbove("|------------------- NETCHAT INTERFACE -------------------|");
+        reader.printAbove("---------------------------------------------------------------------------\n");
+        reader.printAbove("|------------------------------ NETCHAT INTERFACE-------------------------|");
         reader.printAbove(message);
-        reader.printAbove("-----------------------------------------------------------");
+        reader.printAbove("---------------------------------------------------------------------------\n");
         //reader.printAbove("");
     }
 }

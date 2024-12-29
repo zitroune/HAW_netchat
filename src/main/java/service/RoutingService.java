@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fachwert.entity.Route;
 import fachwert.events.*;
 import fachwert.message.*;
+import material.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import repository.RoutingTableRepository;
@@ -14,6 +15,7 @@ import werkzeug.InetAddressHelper;
 import werkzeug.IpProvider;
 
 import java.net.InetAddress;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -139,10 +141,26 @@ public class RoutingService extends AService {
     }
 
     protected void handleRequestUserListEvent(RequestUserListEvent requestUserListEvent) {
-        List<InetAddress> users = routingTableRepository.findDistinctDestinations();
-        //System.out.println("UserListConversion: " + users.toString());
-        DebugPrinter.debug("User List from Repository: " + users.toString());
+        List<User> users = getUserList();
         dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
+    }
+
+    private List<User> getUserList() {
+        List<Route> routes = routingTableRepository.findAll();
+        List<User> users = new ArrayList<>();
+        int index = 0;
+        for (Route route : routes) {
+            InetAddress address = route.getDestination();
+            InetAddress gateway = route.getGateway();
+            int hops = route.getHopCount();
+            String name = "user" + index;
+            User user = new User(name, address, gateway, hops, index);
+            users.add(user);
+            index++;
+        }
+
+        DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
+        return users;
     }
 
     protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
@@ -182,8 +200,9 @@ public class RoutingService extends AService {
         DebugPrinter.debug(ROUTING,"new Routes: " + routingTableRepository.findAll().toString());
 
         long newSize = routingTableRepository.count();
-        if (newSize > oldSize) {
-            List<InetAddress> users = routingTableRepository.findDistinctDestinations();
+        if (newSize != oldSize) {
+            //List<InetAddress> users = routingTableRepository.findDistinctDestinations();
+            List<User> users = getUserList();
             dispatcher.publish(new ResponseUserListEvent(users)); // Send back Set of direct Neighbours
         }
     }
@@ -200,17 +219,6 @@ public class RoutingService extends AService {
             }
         }
     }
-
-    public Map<InetAddress, List<Route>> getTableData() {
-        return Map.of();
-    }
-
-    // TODO implement
-    public Route getFastestRouteToClient(InetAddress clientAddress) {
-        return null;
-    }
-
-
 
     public List<Route> getAllRoutes() {
         return routingTableRepository.findAll();

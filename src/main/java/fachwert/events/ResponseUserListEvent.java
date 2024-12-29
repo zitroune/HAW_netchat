@@ -1,7 +1,8 @@
 package fachwert.events;
 
-import java.net.InetAddress;
+import material.User;
+
 import java.util.List;
 
-public record ResponseUserListEvent(List<InetAddress> users) implements IEvent {
+public record ResponseUserListEvent(List<User> users) implements IEvent {
 }

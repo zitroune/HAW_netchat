@@ -22,14 +22,12 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
      * Gibt alle Routen zu einer bestimmten Zieladresse zurück.
      */
     @Transactional(readOnly = true)
-    //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Route> findByDestination(InetAddress destination);
 
     /**
      * Gibt alle Routen zu einem bestimmten Gateway zurück.
      */
     @Transactional(readOnly = true)
-    //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Route> findByGateway(InetAddress gateway);
 
     @Transactional
@@ -38,21 +36,17 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     @Modifying
     @Transactional
     @Query("DELETE FROM Route r WHERE r.gateway = :gateway")
-    //@Lock(LockModeType.PESSIMISTIC_WRITE)
     void deleteByGateway(@Param("gateway") InetAddress gateway);
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.gateway FROM Route r")
-    //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<InetAddress> findDistinctGateways();
 
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.gateway FROM Route r WHERE r.hopCount = 1")
-        //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<InetAddress> findNeighbours();
 
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.destination FROM Route r")
-    //@Lock(LockModeType.PESSIMISTIC_WRITE)
     List<InetAddress> findDistinctDestinations();
 
     @Transactional

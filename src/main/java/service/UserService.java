@@ -212,29 +212,24 @@ public class UserService extends AService {
         }
 
         List<User> newUserListTemp = new LinkedList<>();
-        List<InetAddress> usersAddresses = listEvent.users();
+        List<User> newUsers = listEvent.users();
 
-        int index = 0;
-        for (InetAddress userAddress : usersAddresses) {
+        for (User newUser : newUsers) {
             boolean found = false;
-            for (User user : userList) {
-                if (user.getAddress().equals(userAddress)) {
-                    user.setIndex(index);
-                    newUserListTemp.add(user);
+            for (User oldUser : userList) {
+                if (oldUser.getAddress().equals(newUser.getAddress())) {
+                    newUser.setName(oldUser.getName());
+                    newUserListTemp.add(newUser);
                     found = true;
                     break;
                 }
             }
-
             if (!found) {
-                String username = "user" + index;
-                User newUser = new User(userAddress, username, index);
                 newUserListTemp.add(newUser);
             }
-            index++;
         }
         userList = newUserListTemp;
-        DebugPrinter.debug("User List from US: " + userList.toString());
+        DebugPrinter.debug(USER,"User List from US: " + userList.toString());
 
         currentUiState = UiState.SHOWING_USER_LIST;
         showUserList();
@@ -250,9 +245,9 @@ public class UserService extends AService {
         if (clearConsumer != null) {
             String ownIP = Objects.requireNonNull(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress())).getHostAddress();
             String stateMsg = sysState.name();
-            String start = "|-------------------";
+            String start = "|------------------------------";
 
-            int totalWidth = 59; // Gesamtlänge der Zeile, inkl. Rand und Zeichen
+            int totalWidth = 75; // Gesamtlänge der Zeile, inkl. Rand und Zeichen
 
             String content = String.format("%s %s %s", start, ownIP, stateMsg);
             int paddingLength = totalWidth - content.length() - 2; // -2 für "| " und " |"
@@ -383,25 +378,7 @@ public class UserService extends AService {
 
     }
 
-    private void showDebugOptions() {
-        String stateALL = oppositeStateForCategory(STANDARD);
-        String stateMessage = oppositeStateForCategory(MESSAGE);
-        String routeMessage = oppositeStateForCategory(ROUTING);
-        String errorMessage = oppositeStateForCategory(ERROR);
 
-        String debugOptions =  String.format("""
-                \n--------------------- DEBUG MENU --------------------------
-                [0] %s all debugging
-                [1] %s message debugging
-                [2] %s routing debugging
-                [3] %s error debugging
-                [x] back
-                enter [?]
-                """, stateALL, stateMessage, routeMessage, errorMessage);
-
-        //clearScreen("");
-        displayOutput(debugOptions);
-    }
 
 
     private void handleConnectingToUserInput(String input) {
@@ -428,10 +405,10 @@ public class UserService extends AService {
                 return;
             }
 
-            if (username.length() > 30) {
+            if (username.length() > 16) {
                 currentUiState = UiState.SHOWING_USER_LIST;
                 showUserList();
-                displayOutput("Error: Username must not exceed 30 characters\n");
+                displayOutput("Error: Username must not exceed 16 characters\n");
                 return;
             }
 
@@ -439,7 +416,7 @@ public class UserService extends AService {
             Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
 
             int nextIndex = userList.getLast().getIndex() + 1;
-            User newUser = new User(ipDestination, username, nextIndex);
+            User newUser = new User(username, ipDestination, nextIndex);
             userList.add(newUser);
             currentUiState = UiState.SHOWING_USER_LIST;
             dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
@@ -470,24 +447,14 @@ public class UserService extends AService {
             return;
         }
 
-        // TODO print routing table
-        if (input.equalsIgnoreCase("r")) {
-            displayOutput("");
-            currentUiState = UiState.SHOWING_USER_OPTIONS;
-            showRoutingTable();
-            return;
-        }
-
         if (!isNumeric(input)) {
             displayOutput("Error: Input must be a valid number");
-            currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserList();
             return;
         }
 
         int index = Integer.parseInt(input);
         if (index >= userList.size() || index < 0) {
-            currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserList();
             displayOutput("Error: Invalid Input");
         } else {
@@ -519,7 +486,7 @@ public class UserService extends AService {
     }
 
     private void handleSettingYourNameInput(String input) {
-        if (input.length() > 30) {
+        if (input.length() > 16) {
             currentUiState = UiState.MAIN_MENU;
             showMainMenu();
             displayOutput("Error: Username must not exceed 30 characters\n");
@@ -680,10 +647,10 @@ public class UserService extends AService {
     }
 
     private void handleSettingNameInput(String input) {
-        if (input.length() > 30) {
+        if (input.length() > 16) {
             currentUiState = UiState.SHOWING_USER_OPTIONS;
             showUserOptions();
-            displayOutput("Error: Username must not exceed 30 characters\n");
+            displayOutput("Error: Username must not exceed 16 characters\n");
             return;
         }
         String oldName = "";
@@ -712,10 +679,10 @@ public class UserService extends AService {
         switch (input.toLowerCase()) {
             case "y":
                 currentUiState = UiState.MAIN_MENU;
-                showMainMenu();
-                displayOutput("👋 goodbye, user");
                 sysState = SysState.OFFLINE;
                 dispatcher.publish(new DisconnectFromNetworkEvent());
+                showMainMenu();
+                displayOutput("👋 goodbye, user");
                 break;
             case "n":
                 currentUiState = UiState.MAIN_MENU;
@@ -731,7 +698,7 @@ public class UserService extends AService {
     }
 
     private void showUserOptions() {
-        String userOptions = "\n--------------------- USER OPTIONS ------------------------" + "\n" +
+        String userOptions = "\n------------------------------- USER OPTIONS ------------------------------" + "\n" +
                 currentUser.getAddress().getHostAddress() + " " + currentUser.getName() + "\n" +
                 "[0] open chat\n" +
                 "[1] set user name\n" +
@@ -753,7 +720,7 @@ public class UserService extends AService {
         switchState = switchState.toLowerCase();
 
         String mainMenu =  String.format("""
-                \n--------------------- MAIN MENU ---------------------------
+                \n------------------------------- MAIN MENU ---------------------------------
                 [0] Go %s
                 [1] show user list
                 [2] set your user name
@@ -767,20 +734,22 @@ public class UserService extends AService {
     private void showUserList() {
         StringBuilder userListString = new StringBuilder();
 
-        userListString.append("\n--------------------- USER LIST ---------------------------\n");
+        userListString.append("\n------------------------------- USER LIST ---------------------------------\n\n");
 
         // Kopfzeile
-        userListString.append(String.format("%-3s | %-20s | %-32s%n", "   ", "IPv4", "USER NAME"));
+        userListString.append(String.format("%-3s | %-21s | %-15s | %-15s | %-4s | %-3s %n",
+                "   ", "USER NAME", "ADDRESS", "GATEWAY", "HOPS", "N"));
 
         // Trennzeile
-        userListString.append(String.format("%-3s-+-%-20s-+-%-32s%n", "---", "--------------------", "------------------------------"));
+        userListString.append(String.format("%-3s-+-%-21s-+-%-15s-+-%-15s-+-%-4s-+-%-3s%n",
+                "---", "---------------------", "---------------", "---------------", "----", "--"));
 
         for (User user : userList) {
             SysState state = sysState;
 
             if (state == SysState.OFFLINE) {
                 userListString.append("you are offline\n");
-                userListString.append("-----------------------------------------------------------\n")
+                userListString.append("---------------------------------------------------------------------------\n")
                         .append("[x] back\n")
                         .append("enter [?] for USER OPTIONS\n");
                 clearScreen("");
@@ -794,21 +763,26 @@ public class UserService extends AService {
                 userName += " (you)";
             }
 
-            userListString.append(String.format("%-3s | %-20s | %-32s%n",
+            String nFlag = user.isNeighbour() ? "X" : " ";
+            int hops = user.getHops();
+            String gateway = user.getGateway().getHostAddress();
+
+            userListString.append(String.format("%-3s | %-21s | %-15s | %-15s | %-4d | %-3s %n",
                     "[" + user.getIndex() + "]",
+                    userName,
                     user.getAddress().getHostAddress(),
-                    userName));
+                    gateway,
+                    hops,
+                    nFlag));
         }
 
-        userListString.append("-----------------------------------------------------------\n")
+        userListString.append("---------------------------------------------------------------------------\n")
                 .append("[n] connect to new user\n")
                 .append("[x] back\n")
                 .append("enter [?] for USER OPTIONS\n");
 
         clearScreen("");
-        displayOutput(userListString.toString());
-    }
-
+        displayOutput(userListString.toString());    }
 
     private void showChatOfUser() {
         String chatHistory = "";
@@ -834,6 +808,26 @@ public class UserService extends AService {
                 enter [?]
                 """;
         displayOutput(chatOptions);
+    }
+
+    private void showDebugOptions() {
+        String stateALL = oppositeStateForCategory(STANDARD);
+        String stateMessage = oppositeStateForCategory(MESSAGE);
+        String routeMessage = oppositeStateForCategory(ROUTING);
+        String errorMessage = oppositeStateForCategory(ERROR);
+
+        String debugOptions =  String.format("""
+                \n------------------------------- DEBUG MENU --------------------------------
+                [0] %s all debugging
+                [1] %s message debugging
+                [2] %s routing debugging
+                [3] %s error debugging
+                [x] back
+                enter [?]
+                """, stateALL, stateMessage, routeMessage, errorMessage);
+
+        //clearScreen("");
+        displayOutput(debugOptions);
     }
 
 
