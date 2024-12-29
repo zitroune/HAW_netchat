@@ -1,3 +1,9 @@
-[2024-12-29 20:26:30] [DEBUG-SYSTEM] Starting Netchat
-[2024-12-29 20:26:30] [DEBUG-SYSTEM] Found 10er IP-Adresse: 10.8.0.10
-[2024-12-29 20:26:33] [DEBUG-SYSTEM] all Systems running
+[2024-12-29 20:29:47] [DEBUG-SYSTEM] Starting Netchat
+[2024-12-29 20:29:47] [DEBUG-SYSTEM] Found 10er IP-Adresse: 10.8.0.6
+[2024-12-29 20:29:53] [DEBUG-SYSTEM] all Systems running
+[2024-12-29 20:30:13] [DEBUG-TEXT] Received TextMessage for us
+[2024-12-29 20:30:13] [DEBUG-TEXT] new message by user1: 
+<< jojo!
+[2024-12-29 20:30:13] [DEBUG-ACKNOWLEDGE] creating AckMessage
+[2024-12-29 20:30:42] [DEBUG-TEXT] Received TextMessage for us
+[2024-12-29 20:30:42] [DEBUG-ACKNOWLEDGE] creating AckMessage
