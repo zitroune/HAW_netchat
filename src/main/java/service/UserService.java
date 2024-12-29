@@ -323,6 +323,7 @@ public class UserService extends AService {
                     dispatcher.publish(new ConnectToNetworkEvent());
                     showMainMenu();
                     displayOutput("you are now " + sysState.name());
+                    DebugPrinter.debug(SYSTEM,"User gone online");
                 } else {
                     // disconnect from everyone
                     displayOutput("Are you sure you want to Disconnect from all users? \n enter [y] to proceed or [n] to abort");
@@ -738,7 +739,7 @@ public class UserService extends AService {
                 dispatcher.publish(new DisconnectFromNetworkEvent());
                 showMainMenu();
                 displayOutput("👋 goodbye, user");
-                DebugPrinter.debug(NETWORK,"User: gone offline");
+                DebugPrinter.debug(SYSTEM,"User gone offline");
                 break;
             case "n":
                 currentUiState = UiState.MAIN_MENU;
