@@ -155,6 +155,7 @@ public class UserService extends AService {
 
     private void handleReceiveAcknowledgeEvent(ReceiveAcknowledgeEvent receiveAcknowledgeEvent) {
         if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
+            showChatOfUser();
             showChatOptions();
         }
 

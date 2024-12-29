@@ -29,8 +29,12 @@ public class User {
         this.gateway = gateway;
         this.hops = hops;
         this.index = index;
-        this.neighbour = this.address.equals(this.gateway);
         this.sendMessageIDs = 0L;
+        this.neighbour = isUserNeighbour();
+    }
+
+    private boolean isUserNeighbour() {
+        return this.address.equals(this.gateway) && !this.address.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()));
     }
 
     public User(String name, InetAddress address, int index) {
