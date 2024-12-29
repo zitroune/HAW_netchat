@@ -382,6 +382,11 @@ public class UserService extends AService {
                 displayOutput("error debugging toggled");
                 break;
             case "6":
+                toggleCategory(SELECTOR);
+                showDebugOptions();
+                displayOutput("selector debugging toggled");
+                break;
+            case "7":
                 toggleCategory(ERROR);
                 showDebugOptions();
                 displayOutput("error debugging toggled");
@@ -852,6 +857,7 @@ public class UserService extends AService {
         String ackMessage = oppositeStateForCategory(FORWARDING);
         String forwardMessage = oppositeStateForCategory(FORWARDING);
         String networkMessage = oppositeStateForCategory(NETWORK);
+        String selectorMessage = oppositeStateForCategory(SELECTOR);
         String errorMessage = oppositeStateForCategory(ERROR);
 
 
@@ -862,11 +868,12 @@ public class UserService extends AService {
                 [2] %s routing debugging
                 [3] %s acknowledge debugging
                 [4] %s forwarding debugging
-                [6] %s network debugging
-                [5] %s error debugging
+                [5] %s network debugging
+                [6] %s selector debugging
+                [7] %s error debugging
                 [x] back
                 enter [?]
-                """, stateALL, textMessage, routeMessage, ackMessage, forwardMessage, networkMessage, errorMessage);
+                """, stateALL, textMessage, routeMessage, ackMessage, forwardMessage, networkMessage, selectorMessage, errorMessage);
 
         clearScreen("");
         displayOutput(debugOptions);

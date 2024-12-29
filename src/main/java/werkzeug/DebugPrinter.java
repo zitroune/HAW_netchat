@@ -7,7 +7,7 @@ import static werkzeug.DebugPrinter.DebugCategory.STANDARD;
 public class DebugPrinter {
     // Enum für Debug-Kategorien
     public enum DebugCategory {
-        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, USER, FORWARDING, NETWORK, ERROR
+        STANDARD, TEXT, ROUTING, ACKNOWLEDGE, USER, FORWARDING, NETWORK, SELECTOR, ERROR
     }
 
     // Standardmäßig deaktivierte Debug-Kategorien
