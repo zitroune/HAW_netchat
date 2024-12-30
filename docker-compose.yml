@@ -1,0 +1,16 @@
+services:
+  chat-node:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    networks:
+      chat-network:
+    tty: true
+    stdin_open: true
+
+networks:
+  chat-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.8.0.0/24

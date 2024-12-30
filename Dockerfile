@@ -1,26 +1,19 @@
-# Basis-Image: Verwende ein Java 21 Image
-FROM eclipse-temurin:21-jdk AS builder
+# Basis-Image
+FROM openjdk:21-jdk-slim
 
-# Setze das Arbeitsverzeichnis im Container
+# Arbeitsverzeichnis
 WORKDIR /app
 
-# Kopiere den gesamten Projektcode in den Container
-COPY . .
+COPY . /app
 
-# Baue das Projekt
-RUN ./gradlew build --no-daemon
+# Stelle sicher, dass Gradle ausgeführt werden kann
+RUN chmod +x ./gradlew
 
-# Laufzeit-Image
-FROM eclipse-temurin:21-jre
+# Baue das Projekt mit Gradle
+RUN ./gradlew build
 
-# Setze das Arbeitsverzeichnis für die Laufzeit
-WORKDIR /app
+# Kopiere die erzeugte JAR-Datei ins Containerverzeichnis
+RUN cp build/libs/netchat-1.0-SNAPSHOT-all.jar /app/netchat.jar
 
-# Kopiere das gebaute JAR aus der Builder-Stage
-COPY --from=builder /app/build/libs/*.jar app.jar
-
-# Freigabe eines Ports (anpassbar)
-EXPOSE 8080
-
-# Starte die Anwendung
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Anwendung starten
+CMD ["java", "-jar", "/app/netchat.jar"]
