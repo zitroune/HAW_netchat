@@ -66,13 +66,11 @@ public class SelectorService implements Runnable {
             if (!key.isAcceptable()) {
                 return;
             }
-        } catch(CancelledKeyException k) {
-            DebugPrinter.debug(ERROR,"Error: key is not Acceptable" + k.getMessage());
-        }
 
-        try {
             DebugPrinter.debug(SELECTOR, "key isAcceptable" + key.hashCode());
             cService.handleAcceptableSelectedKey(new AcceptableSelectedKeyEvent(key));
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Acceptable" + k.getMessage());
         } catch (Exception e) {
             DebugPrinter.debug(ERROR, "Error: isAcceptable, processing key: " + key + " - " + e.getMessage());
             key.cancel();
@@ -85,14 +83,12 @@ public class SelectorService implements Runnable {
             if (!key.isReadable()) {
                 return;
             }
-        } catch(CancelledKeyException k) {
-            DebugPrinter.debug(ERROR,"Error: key is not Readable" + k.getMessage());
-        }
 
-        try {
             DebugPrinter.debug(SELECTOR, "key isReadable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_READ);
             executorService.submit(() -> rService.handleReadableSelectedKeyEvent(new ReadableSelectedKeyEvent(key)));
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Readable" + k.getMessage());
         } catch (Exception e) {
             DebugPrinter.debug(ERROR,"Error: isReadable, processing key: " + key + " - " + e.getMessage());
             key.cancel();
@@ -105,17 +101,15 @@ public class SelectorService implements Runnable {
             if (!key.isWritable()) {
                 return;
             }
-        } catch(CancelledKeyException k) {
-            DebugPrinter.debug(ERROR,"Error: key is not Writable" + k.getMessage());
-        }
 
-        try {
             DebugPrinter.debug(SELECTOR, "key isWritable " + key.hashCode() + " for channel " +
                     InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
             key.interestOpsAnd(~SelectionKey.OP_WRITE);
             executorService.submit(() -> wService.ResponseSelectedKeyWritableEvent(new ResponseSelectedKeyWritableEvent(key)));
             DebugPrinter.debug(SELECTOR, "published ResponseSelectedKeyWritableEvent for key " +
                     key.hashCode() + " for channel " + InetAddressHelper.InetAddressToLong(((SocketChannel) key.channel()).socket().getInetAddress()));
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Writable" + k.getMessage());
         } catch (Exception e) {
             DebugPrinter.debug(ERROR,"Error: isWritable, processing key: " + key + " - " + e.getMessage());
             key.cancel();
@@ -128,14 +122,12 @@ public class SelectorService implements Runnable {
             if (!key.isConnectable()) {
                 return;
             }
-        } catch(CancelledKeyException k) {
-            DebugPrinter.debug(ERROR,"Error: key is not Connectable" + k.getMessage());
-        }
 
-        try {
             DebugPrinter.debug(SELECTOR, "key isConnectable" + key.hashCode());
             key.interestOpsAnd(~SelectionKey.OP_CONNECT);
             cService.finishConnect((SocketChannel) key.channel());
+        } catch(CancelledKeyException k) {
+            DebugPrinter.debug(ERROR,"Error: key is not Connectable" + k.getMessage());
         } catch (Exception e) {
             DebugPrinter.debug(ERROR, "Error: isConnectable, processing key: " + key + " - " + e.getMessage());
         }
