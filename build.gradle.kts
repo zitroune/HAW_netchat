@@ -16,10 +16,12 @@ repositories {
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.projectlombok:lombok:1.18.30")
+    implementation("org.jline:jline-terminal-jansi:3.21.0")
+    implementation("org.fusesource.jansi:jansi:2.4.0")
     annotationProcessor("org.projectlombok:lombok:1.18.30")
     runtimeOnly("com.h2database:h2")
     implementation("com.fasterxml.jackson.core:jackson-databind")
-    implementation("org.jline:jline:3.24.0")
+    implementation("org.jline:jline:3.26.0")
     implementation("io.projectreactor:reactor-core:3.5.8")
     testImplementation("org.mockito:mockito-core:4.8.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.0")

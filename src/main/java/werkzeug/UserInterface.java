@@ -11,8 +11,11 @@ import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.InfoCmp;
 import service.UserService;
-
+import org.fusesource.jansi.AnsiConsole;
 import java.io.IOException;
+
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+import static werkzeug.DebugPrinter.DebugCategory.SYSTEM;
 
 public class UserInterface implements IUserInterface {
     Terminal terminal;
@@ -33,9 +36,12 @@ public class UserInterface implements IUserInterface {
             try {
                 // System-Terminal erzwingen
                 terminal = TerminalBuilder.builder()
+                        .jna(true) // Aktiviert JNA für die Terminalunterstützung
+                        .jansi(true) // Aktiviert Jansi-Unterstützung
                         .system(true) // Echtes System-Terminal erzwingen
                         .build();
 
+                terminal.enterRawMode(); // Aktiviert den Raw-Modus
                 // LineReader konfigurieren
                 reader = LineReaderBuilder.builder()
                         .terminal(terminal)
@@ -47,30 +53,40 @@ public class UserInterface implements IUserInterface {
                     return true;
                 };
 
-                reader.getWidgets().put("handle-esc", handleEsc);
-
-                terminal.puts(InfoCmp.Capability.clear_screen);
+                //terminal.puts(InfoCmp.Capability.clear_screen);
                 terminal.flush();
-                System.out.println("Terminal type: " + terminal.getType());
+                DebugPrinter.debug(SYSTEM,"Terminal type: " + terminal.getType());
 
                 reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
-                //clearScreen("");
                 terminal.puts(InfoCmp.Capability.clear_screen);
 
                 userService.handleUserInput("Start");
 
-                String line;
-                while ((line = reader.readLine(">> ")) != null) {
-                    terminal.flush();
-                    if (line.trim().isEmpty()) {
-                        // Ignoriere leere Eingaben
-                        continue;
-                    }
-                    userService.handleUserInput(line);
+                AnsiConsole.systemInstall();
+                System.out.println("\u001B[31mThis text is red!\u001B[0m"); // ANSI-Codes für Farbe
+                AnsiConsole.systemUninstall();
 
+                while (true) {
+                    terminal.flush();
+                    if (userService.isInMenu()) {
+                        //reader.printAbove("[ ]");
+                        System.out.print("[ ]\033[1D\033[1D"); // ANSI: Setzt den Cursor zurück zwischen [ ]
+                        var key = terminal.reader().read(); // Liest einzelne Tastenanschläge
+                        char input = (char) key;
+
+                        if (Character.isDigit(input) || input == 'x' || input == 'X' || input == 'N'||
+                                input == 'n' || input == 'y'  || input == 'Y') {
+                            userService.handleUserInput(String.valueOf(input));
+                        }
+                    } else {
+                        String line = reader.readLine(">> ");
+                        if (line != null && !line.trim().isEmpty()) {
+                            userService.handleUserInput(line);
+                        }
+                    }
                 }
             } catch (IOException e) {
-                System.err.println("error starting the interface: " + e.getMessage());
+                DebugPrinter.debug(ERROR,"error starting the interface: " + e.getMessage());
             }
         }).start();
     }
@@ -104,6 +120,5 @@ public class UserInterface implements IUserInterface {
         reader.printAbove("|------------------------------ NETCHAT INTERFACE-------------------------|");
         reader.printAbove(message);
         reader.printAbove("---------------------------------------------------------------------------\n");
-        //reader.printAbove("");
     }
 }

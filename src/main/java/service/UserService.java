@@ -915,6 +915,7 @@ public class UserService extends AService {
                 state == UiState.SHOWING_USER_LIST ||
                 state == UiState.SHOWING_CHAT_OPTIONS ||
                 state == UiState.SHOWING_DEBUG_OPTIONS ||
-                state == UiState.SHOWING_USER_OPTIONS);
+                state == UiState.SHOWING_USER_OPTIONS ||
+                state == UiState.DISCONNECT_FROM_NETWORK);
     }
 }
