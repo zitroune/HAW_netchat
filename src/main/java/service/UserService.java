@@ -908,4 +908,13 @@ public class UserService extends AService {
         payload.setMessageId(messageID);
         return Message.build(currentUser.getAddress(), MessageType.TEXT, payload);
     }
+
+    public boolean isInMenu() {
+        UiState state = currentUiState;
+        return (state == UiState.MAIN_MENU ||
+                state == UiState.SHOWING_USER_LIST ||
+                state == UiState.SHOWING_CHAT_OPTIONS ||
+                state == UiState.SHOWING_DEBUG_OPTIONS ||
+                state == UiState.SHOWING_USER_OPTIONS);
+    }
 }
