@@ -23,6 +23,8 @@ import java.util.*;
 import java.util.function.Consumer;
 
 import static fachwert.message.NotAcknowledgeErrorCodes.*;
+import static werkzeug.AnsiColor.*;
+import static werkzeug.AnsiColor.colorize;
 import static werkzeug.DebugPrinter.*;
 import static werkzeug.DebugPrinter.DebugCategory.*;
 import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
@@ -618,7 +620,8 @@ public class UserService extends AService {
                 break;
             case "1":
                 currentUiState = UiState.SETTING_USER_NAME;
-                displayOutput("Enter new user name for " + currentUser.getName() + ": ");
+                String colorMessage = colorize("Enter new user name for " + currentUser.getName() + ": ", GREEN);
+                displayOutput(colorMessage);
                 break;
             case "2":
                 currentUiState = UiState.DISCONNECTING_FROM_USER;
@@ -839,7 +842,8 @@ public class UserService extends AService {
                 .append("enter [?] for USER OPTIONS\n");
 
         clearScreen("");
-        displayOutput(userListString.toString());    }
+        displayOutput(userListString.toString());
+    }
 
     private void showChatOfUser() {
         String chatHistory = "";

@@ -1,10 +1,5 @@
 package werkzeug;
 
-
-import fachwert.events.UserInputCancelEvent;
-import fachwert.events.UserInputEvent;
-import fachwert.events.UserOutputClearEvent;
-import fachwert.events.UserOutputEvent;
 import org.jline.reader.*;
 import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
@@ -57,36 +52,41 @@ public class UserInterface implements IUserInterface {
                 terminal.flush();
                 DebugPrinter.debug(SYSTEM,"Terminal type: " + terminal.getType());
 
-                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handle-esc"), "\u001b");
+                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("handleEsc"), "\u001b");
                 terminal.puts(InfoCmp.Capability.clear_screen);
 
                 userService.handleUserInput("Start");
 
-                AnsiConsole.systemInstall();
-                System.out.println("\u001B[31mThis text is red!\u001B[0m"); // ANSI-Codes für Farbe
-                AnsiConsole.systemUninstall();
+//                AnsiConsole.systemInstall();
+//                System.out.println("\u001B[31mThis text is red!\u001B[0m"); // ANSI-Codes für Farbe
+//                AnsiConsole.systemUninstall();
 
                 while (true) {
                     terminal.flush();
                     if (userService.isInMenu()) {
-                        //reader.printAbove("[ ]");
-                        System.out.print("[ ]\033[1D\033[1D"); // ANSI: Setzt den Cursor zurück zwischen [ ]
+                        //reader.printAbove("\u001B[31m in Menu\u001B[0m");
+                        //System.out.print("[ ]\033[1D\033[1D"); // ANSI: Setzt den Cursor zurück zwischen [ ]
                         var key = terminal.reader().read(); // Liest einzelne Tastenanschläge
                         char input = (char) key;
 
                         if (Character.isDigit(input) || input == 'x' || input == 'X' || input == 'N'||
                                 input == 'n' || input == 'y'  || input == 'Y') {
                             userService.handleUserInput(String.valueOf(input));
+                        } else {
+                            continue;
                         }
                     } else {
-                        String line = reader.readLine(">> ");
+                        String line = reader.readLine("\u001B[32m>> \u001B[0m"); // ANSI: Grüner Text für >>
                         if (line != null && !line.trim().isEmpty()) {
                             userService.handleUserInput(line);
                         }
                     }
+                    Thread.sleep(50);
                 }
             } catch (IOException e) {
                 DebugPrinter.debug(ERROR,"error starting the interface: " + e.getMessage());
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         }).start();
     }
