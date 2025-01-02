@@ -18,6 +18,8 @@ import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static werkzeug.DebugPrinter.DebugCategory.ERROR;
 import static werkzeug.DebugPrinter.DebugCategory.ROUTING;
@@ -146,8 +148,8 @@ public class RoutingService extends AService {
     }
 
     private List<User> getUserList() {
-        //List<Route> routes = routingTableRepository.findAll();
-        List<Route> routes = routingTableRepository.findAllUniqueDestinations();
+        List<Route> routes = routingTableRepository.findAll();
+        routes = getDistinctRoutes(routes); // Filter
         List<User> users = new ArrayList<>();
         int index = 0;
         for (Route route : routes) {
@@ -160,8 +162,24 @@ public class RoutingService extends AService {
             index++;
         }
 
-        //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
+
+
+
+            //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
         return users;
+    }
+
+    public List<Route> getDistinctRoutes(List<Route> routes) {
+        // Eine Map verwenden, um Routen nach Destination zu gruppieren
+        return routes.stream()
+                .collect(Collectors.toMap(
+                        Route::getDestinationAsInt, // Key: Destination
+                        Function.identity(),        // Value: Route
+                        (existing, replacement) -> existing // Behalte die erste Route
+                ))
+                .values()
+                .stream()
+                .toList(); // Rückgabe als Liste
     }
 
     protected void handleRequestRoutingUpdateEvent(RequestRoutingUpdateEvent requestRoutingUpdateEvent) {
