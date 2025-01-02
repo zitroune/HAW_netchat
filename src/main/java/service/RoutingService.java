@@ -103,14 +103,21 @@ public class RoutingService extends AService {
 
        switch (requestSendMessageEvent.msg().getHeader().getMsgType()) {
            case TEXT, ACKNOWLEDGE, NOT_ACKNOWLEDGE -> {
-               Route tryRoute = routingTableRepository.findGatewayByDestination(destination);
+               List<Route> listRoute = routingTableRepository.findGatewayByDestination(destination);
+               Route tryRoute = null;
+               if (!listRoute.isEmpty()) {
+                   tryRoute = listRoute.getFirst();
+               }
                if (tryRoute == null) {
                    long senderIP = sendMessage.getHeader().getSenderIP();
                    InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
                    NotAcknowledgePayload payload = new NotAcknowledgePayload();
                    payload.setErrorCode(NotAcknowledgeErrorCodes.DESTINATION_IP_NOT_FOUND_ERROR.ordinal());
                    sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
-                   tryRoute = routingTableRepository.findGatewayByDestination(destination);
+                   listRoute = routingTableRepository.findGatewayByDestination(destination);
+                   if (!listRoute.isEmpty()) {
+                       tryRoute = listRoute.getFirst();
+                   }
                    if (tryRoute == null) {
                        DebugPrinter.debug(ERROR, "Error: Gateway could not be found in database");
                        return;
@@ -119,12 +126,17 @@ public class RoutingService extends AService {
 
                InetAddress gateway = tryRoute.getGateway();
                if (gateway == null) {
+                   List<Route> newListRoute = routingTableRepository.findGatewayByDestination(destination);
+
                    long senderIP = sendMessage.getHeader().getSenderIP();
                    InetAddress senderAddress = InetAddressHelper.longToInetAddress(senderIP);
                    NotAcknowledgePayload payload = new NotAcknowledgePayload();
                    payload.setErrorCode(NotAcknowledgeErrorCodes.DESTINATION_IP_NOT_FOUND_ERROR.ordinal());
                    sendMessage = Message.build(senderAddress, MessageType.NOT_ACKNOWLEDGE, payload);
-                   gateway = routingTableRepository.findGatewayByDestination(destination).getGateway();
+
+                   if (!newListRoute.isEmpty()) {
+                       gateway = newListRoute.getFirst().getGateway();
+                   }
                    if (gateway == null) {
                        DebugPrinter.debug(ERROR, "Error: Gateway could not be found in database");
                        return;

@@ -31,7 +31,7 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     List<Route> findByGateway(InetAddress gateway);
 
     @Transactional
-    Route findGatewayByDestination(InetAddress destination);
+    List<Route> findGatewayByDestination(InetAddress destination);
 
     @Modifying
     @Transactional
