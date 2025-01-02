@@ -7,6 +7,8 @@ import reactor.core.publisher.Sinks;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static werkzeug.DebugPrinter.DebugCategory.ERROR;
+
 public class Dispatcher {
     private final Sinks.Many<IEvent> sink;
     private final Flux<IEvent> flux;
@@ -22,7 +24,7 @@ public class Dispatcher {
     public synchronized void publish(IEvent event) {
         Sinks.EmitResult result = sink.tryEmitNext(event);
         if (result.isFailure()) {
-            System.err.println("Error emitting event: " + result.name() + " from " + event.getClass().getName());
+            DebugPrinter.debug(ERROR, "Error emitting event: " + result.name() + " from " + event.getClass().getName());
         }
 //        else {
 //            System.out.println("emitting event: " + result.name() + " from " + event.getClass().getName());

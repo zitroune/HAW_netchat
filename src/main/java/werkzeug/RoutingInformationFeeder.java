@@ -47,13 +47,13 @@ public class RoutingInformationFeeder {
             payload = new RoutingInformationPayload();
             payload.setRoutingTable(routesWithOutNeighbour);
             Message message = Message.build(neighbour, MessageType.ROUTING_INFORMATION, payload);
-            DebugPrinter.debug(ROUTING, "Send RT to neighbour " + neighbour.getHostAddress());
             dispatcher.publish(new SendMessageEvent(neighbour, message)); // Send back Set of direct Neighbours
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+            DebugPrinter.debug(ROUTING, "Send RT to neighbour " + neighbour.getHostAddress() + " " + payload.toString());
+//            try {
+//                Thread.sleep(50);
+//            } catch (InterruptedException e) {
+//                throw new RuntimeException(e);
+//            }
         }
     }
 

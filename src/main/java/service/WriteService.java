@@ -86,5 +86,6 @@ public class WriteService {
         if (!(queue.size() > 1)) {
             dispatcher.publish(new OpenChannelToWriteEvent(gatewayAddress));
         }
+        DebugPrinter.debug(NETWORK, "Write Service: queue size " + queue.size());
     }
 }
