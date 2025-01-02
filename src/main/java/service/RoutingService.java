@@ -161,10 +161,6 @@ public class RoutingService extends AService {
             users.add(user);
             index++;
         }
-
-
-
-
             //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
         return users;
     }

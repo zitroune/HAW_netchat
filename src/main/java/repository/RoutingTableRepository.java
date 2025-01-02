@@ -33,17 +33,6 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     @Transactional
     Route findGatewayByDestination(InetAddress destination);
 
-    @Transactional(readOnly = true)
-    @Query("SELECT r FROM Route r WHERE r.destination IN (" +
-            "SELECT DISTINCT sub.destination FROM Route sub" +
-            ")")
-    List<Route> findAllUniqueDestinations();
-
-    @Query("SELECT r.destination AS destination, MIN(r.hopCount) AS hopCount, MIN(r.gateway) AS gateway FROM Route r GROUP BY r.destination")
-    List<Object[]> findDistinctRoutes();
-
-
-
     @Modifying
     @Transactional
     @Query("DELETE FROM Route r WHERE r.gateway = :gateway")
