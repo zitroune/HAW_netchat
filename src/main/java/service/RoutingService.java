@@ -146,7 +146,8 @@ public class RoutingService extends AService {
     }
 
     private List<User> getUserList() {
-        List<Route> routes = routingTableRepository.findAll();
+        //List<Route> routes = routingTableRepository.findAll();
+        List<Route> routes = routingTableRepository.findAllUniqueDestinations();
         List<User> users = new ArrayList<>();
         int index = 0;
         for (Route route : routes) {
