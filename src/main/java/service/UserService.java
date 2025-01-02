@@ -456,7 +456,7 @@ public class UserService extends AService {
             }
 
             for (User users : userList) {
-                if (ipDestination.equals(users.getAddress())) {
+                if (ipDestination.equals(users.getAddress()) && users.isNeighbour()) {
                     currentUiState = UiState.SHOWING_USER_LIST;
                     showUserList();
                     displayOutput("Error: already connect to user\n");
