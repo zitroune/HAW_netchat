@@ -163,7 +163,6 @@ public class RoutingService extends AService {
     private List<User> getUserList() {
         List<Route> routes = new ArrayList<>(routingTableRepository.findAll());
         routes = getDistinctRoutes(routes); // Filter
-        routes.sort(Comparator.comparingInt(Route::getHopCount)); // Nach Hop Count sortieren
 
         List<User> users = new ArrayList<>();
         int index = 0;
@@ -176,7 +175,8 @@ public class RoutingService extends AService {
             users.add(user);
             index++;
         }
-            //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
+
+        //DebugPrinter.debug(ROUTING, "User List from Repository: " + users.toString());
         return users;
     }
 
@@ -190,6 +190,7 @@ public class RoutingService extends AService {
                 ))
                 .values()
                 .stream()
+                .sorted(Comparator.comparingInt(Route::getHopCount)) // Sortierung nach Hop Count
                 .toList(); // Rückgabe als Liste
     }
 

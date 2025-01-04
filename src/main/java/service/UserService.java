@@ -39,7 +39,8 @@ public class UserService extends AService {
 
     @Setter
     private Consumer<String> outputConsumer;
-
+    @Setter
+    private Consumer<String> inboxConsumer;
     @Setter
     private Consumer<String> clearConsumer;
 
@@ -95,13 +96,13 @@ public class UserService extends AService {
         boolean found = false;
         for (User user : userList) {
             if (user.getAddress().equals(disAddress)) {
-                displayOutput("Disconnected from user " + user.getName());
+                displayInbox("Disconnected from user " + user.getName());
                 found = true;
                 break;
             }
         }
         if (!found) {
-            displayOutput("Disconnected from unknown user");
+            displayInbox("Disconnected from unknown user");
         }
 
         if (currentUiState == UiState.SHOWING_USER_LIST) {
@@ -132,7 +133,7 @@ public class UserService extends AService {
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
         if (msg.getPayload() == null || msg.getPayload().getMsgID() == null) {
-            displayOutput("message NACK for unknown msgID");
+            displayInbox("message NACK for unknown msgID");
             return;
         }
         boolean found = false;
@@ -156,7 +157,7 @@ public class UserService extends AService {
                 case 1 -> TTL_EXPIRED_ERROR.name();
                 case 2 -> CRC_INVALID_ERROR.name();
                 case 3 -> INVALID_MESSAGE_FORMAT_ERROR.name();
-                default -> "unknwon error";
+                default -> "unknown error";
             };
 
             if (currentUiState == UiState.SHOWING_CHAT_OPTIONS) {
@@ -164,8 +165,8 @@ public class UserService extends AService {
                 showChatOptions();
             }
             assert destination != null;
-            displayOutput("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
-            displayOutput("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
+            displayInbox("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
+            displayInbox("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
         }
     }
 
@@ -200,9 +201,9 @@ public class UserService extends AService {
             showChatOfUser();
             showChatOptions();
         }
-        displayOutput("received ACK for msgID " + msg.getPayload().getMsgID());
+        displayInbox("received ACK for msgID " + msg.getPayload().getMsgID());
         if (!found) {
-            displayOutput("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
+            displayInbox("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
         }
     }
 
@@ -225,14 +226,14 @@ public class UserService extends AService {
                         showChatOptions();
                         break;
                     } else {
-                        displayOutput("new message by " + user.getName() + ": \n" + "<< " + text.getText());
+                        displayInbox("new message by " + user.getName() + ": \n" + "<< " + text.getText());
                         break;
 
                     }
                 }
             }
             if (!found) {
-                displayOutput("new message by unknown user: \n" + text.getText());
+                displayInbox("new message by unknown user: \n" + text.getText());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -241,9 +242,8 @@ public class UserService extends AService {
     }
 
     private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
-
         if (currentUiState != UiState.SHOWING_USER_LIST) {
-            displayOutput("connected to new user");
+            displayInbox("connected to new user");
         }
 
         List<User> newUserListTemp = new LinkedList<>();
@@ -274,9 +274,17 @@ public class UserService extends AService {
     }
 
     private void displayOutput(String message) {
-        if (outputConsumer != null) {
-            outputConsumer.accept(message);
+        if (inboxConsumer == null) {
+            return;
         }
+        outputConsumer.accept(message);
+    }
+
+    private void displayInbox(String message) {
+        if (inboxConsumer == null) {
+            return;
+        }
+        inboxConsumer.accept(message);
     }
 
     private void clearScreen(String message) {
@@ -653,10 +661,10 @@ public class UserService extends AService {
                 String colorMessage = colorize("Enter new user name for " + currentUser.getName() + ": ", GREEN);
                 displayOutput(colorMessage);
                 break;
-            case "2":
-                currentUiState = UiState.DISCONNECTING_FROM_USER;
-                displayOutput("Are you sure you want to Disconnect from user " + currentUser.getName() + "? \n enter [y] to proceed or [n] to abort");
-                break;
+//            case "2":
+//                currentUiState = UiState.DISCONNECTING_FROM_USER;
+//                displayOutput("Are you sure you want to Disconnect from user " + currentUser.getName() + "? \n enter [y] to proceed or [n] to abort");
+//                break;
             case "x":
                 currentUiState = UiState.SHOWING_USER_LIST;
                 dispatcher.publish(new RequestUserListEvent());
@@ -792,7 +800,7 @@ public class UserService extends AService {
                 currentUser.getAddress().getHostAddress() + " " + currentUser.getName() + "\n" +
                 "[0] open chat\n" +
                 "[1] set user name\n" +
-                "[2] disconnect\n" +
+//                "[2] disconnect\n" +
                 "[x] back\n" +
                 "enter [?] for user options\n";
         clearScreen("");

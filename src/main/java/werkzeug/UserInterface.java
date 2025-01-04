@@ -6,7 +6,7 @@ import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.InfoCmp;
 import service.UserService;
-import org.fusesource.jansi.AnsiConsole;
+//import org.fusesource.jansi.AnsiConsole;
 import java.io.IOException;
 
 import static werkzeug.DebugPrinter.DebugCategory.ERROR;
@@ -23,6 +23,7 @@ public class UserInterface implements IUserInterface {
         this.userService = userService;
         this.userService.setOutputConsumer(this::displayOutput);
         this.userService.setClearConsumer(this::clearScreen);
+        this.userService.setInboxConsumer(this::displayInbox);
     }
 
     @Override
@@ -95,6 +96,18 @@ public class UserInterface implements IUserInterface {
         reader.printAbove(message);
     }
 
+    private void displayInbox(String message) {
+        if (terminal.getType().equals("dumb")) {
+            reader.printAbove(message);
+            return;
+        }
+
+        // Cursor auf Zeile 7, Spalte 0 setzen
+        terminal.puts(InfoCmp.Capability.cursor_address, 7, 0);
+        reader.printAbove(message);
+        terminal.flush();
+    }
+
     private void clearScreen(String message) {
 
         if (terminal.getType().equals("dumb")) {
@@ -120,5 +133,17 @@ public class UserInterface implements IUserInterface {
         reader.printAbove("|------------------------------ NETCHAT INTERFACE-------------------------|");
         reader.printAbove(message);
         reader.printAbove("---------------------------------------------------------------------------\n");
+
+        if (terminal.getType().equals("dumb")) {
+            return;
+        }
+
+        reader.printAbove("\n");
+        reader.printAbove("------------------------------- MESSAGE INBOX -----------------------------\n");
+        reader.printAbove("\n");
+        reader.printAbove("\n");
+        reader.printAbove("\n");
+        reader.printAbove("\n");
+        //reader.printAbove("---------------------------------------------------------------------------\n");
     }
 }
