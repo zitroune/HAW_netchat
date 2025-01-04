@@ -3,7 +3,6 @@ package fachwert.entity;
 import com.fasterxml.jackson.annotation.*;
 import lombok.*;
 import jakarta.persistence.*;
-import org.springframework.context.annotation.Primary;
 import werkzeug.InetAddressHelper;
 
 import java.net.InetAddress;
@@ -21,16 +20,18 @@ import java.net.UnknownHostException;
 @EqualsAndHashCode
 @JsonPropertyOrder({"DESTINATION", "GATEWAY", "HOP_COUNT"}) // Reihenfolge der JSON-Felder
 public class Route {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @JsonIgnore
-    @Setter(AccessLevel.NONE)
-    private Long id;
 
+//    @GeneratedValue(strategy = GenerationType.IDENTITY)
+//    @JsonIgnore
+//    @Setter(AccessLevel.NONE)
+//    private Long id;
+
+    @Id
     @Column(nullable = false)
     @JsonIgnore // Ignoriere den Lombok-Getter/Setter
     private InetAddress destination;
 
+    //@Id
     @Column(nullable = false)
     @JsonIgnore // Ignoriere den Lombok-Getter/Setter
     private InetAddress gateway;
@@ -63,10 +64,4 @@ public class Route {
         this.gateway = InetAddressHelper.longToInetAddress(gateway);
     }
 
-    // Custom constructor ohne ID
-    public Route(InetAddress destination, InetAddress gateway, int hopCount) {
-        this.destination = destination;
-        this.gateway = gateway;
-        this.hopCount = hopCount;
-    }
 }

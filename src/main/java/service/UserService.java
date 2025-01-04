@@ -63,6 +63,10 @@ public class UserService extends AService {
         dispatcher.getEvents()
                 .ofType(ReceiveTextEvent.class)
                 .subscribe(eventQueue::offer);
+
+        dispatcher.getEvents()
+                .ofType(DisconnectUserEvent.class)
+                .subscribe(eventQueue::offer);
     }
 
 
@@ -75,11 +79,34 @@ public class UserService extends AService {
                 case ReceiveAcknowledgeEvent ackEvent -> handleReceiveAcknowledgeEvent(ackEvent);
                 case ReceiveNotAcknowledgeEvent nackEvent -> handleReceiveNotAcknowledgeEvent(nackEvent);
                 case ReceiveTextEvent textEvent -> handleReceiveTextEvent(textEvent);
+                case DisconnectUserEvent disEvent -> handleDisconnectUserEvent(disEvent);
+
                 default -> DebugPrinter.debug("Unhandled event type: " + event.getClass().getSimpleName());
             }
         } catch (Exception e) {
             DebugPrinter.debug(ERROR, "Error processing event: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    private void handleDisconnectUserEvent(DisconnectUserEvent disEvent) {
+        InetAddress disAddress = disEvent.disconnectUser();
+
+        boolean found = false;
+        for (User user : userList) {
+            if (user.getAddress().equals(disAddress)) {
+                displayOutput("Disconnected from user " + user.getName());
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            displayOutput("Disconnected from unknown user");
+        }
+
+        if (currentUiState == UiState.SHOWING_USER_LIST) {
+            dispatcher.publish(new RequestUserListEvent());
+            //showUserList();
         }
     }
 
@@ -226,7 +253,10 @@ public class UserService extends AService {
             boolean found = false;
             for (User oldUser : userList) {
                 if (oldUser.getAddress().equals(newUser.getAddress())) {
-                    newUser.setName(oldUser.getName());
+                    if (!oldUser.getName().startsWith("user")) {
+                        // übernehme Name nur, wenn er nicht generisch ist
+                        newUser.setName(oldUser.getName());
+                    }
                     newUser.setChat(oldUser.getChat());
                     newUserListTemp.add(newUser);
                     found = true;

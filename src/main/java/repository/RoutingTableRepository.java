@@ -18,17 +18,7 @@ import java.util.List;
  **/
 @Repository
 public interface RoutingTableRepository extends JpaRepository<Route, Long> {
-    /**
-     * Gibt alle Routen zu einer bestimmten Zieladresse zurück.
-     */
-    @Transactional(readOnly = true)
-    List<Route> findByDestination(InetAddress destination);
 
-    /**
-     * Gibt alle Routen zu einem bestimmten Gateway zurück.
-     */
-    @Transactional(readOnly = true)
-    List<Route> findByGateway(InetAddress gateway);
 
     @Transactional
     List<Route> findGatewayByDestination(InetAddress destination);
@@ -37,6 +27,7 @@ public interface RoutingTableRepository extends JpaRepository<Route, Long> {
     @Transactional
     @Query("DELETE FROM Route r WHERE r.gateway = :gateway")
     void deleteByGateway(@Param("gateway") InetAddress gateway);
+
     @Transactional(readOnly = true)
     @Query("SELECT DISTINCT r.gateway FROM Route r")
     List<InetAddress> findDistinctGateways();

@@ -16,6 +16,7 @@ import werkzeug.IpProvider;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -160,8 +161,10 @@ public class RoutingService extends AService {
     }
 
     private List<User> getUserList() {
-        List<Route> routes = routingTableRepository.findAll();
+        List<Route> routes = new ArrayList<>(routingTableRepository.findAll());
         routes = getDistinctRoutes(routes); // Filter
+        routes.sort(Comparator.comparingInt(Route::getHopCount)); // Nach Hop Count sortieren
+
         List<User> users = new ArrayList<>();
         int index = 0;
         for (Route route : routes) {
