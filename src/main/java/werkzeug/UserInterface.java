@@ -47,23 +47,22 @@ public class UserInterface implements IUserInterface {
                         .parser(new DefaultParser())
                         .build();
 
+                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-up"), "\u001b");  // Ctrl + [
+                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-down"), "\u001d"); // Ctrl + ]
 
-//                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-up"), "\u001b");  // Ctrl + [
-//                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-down"), "\u001d"); // Ctrl + ]
-//
-//                DebugPrinter.debug(SYSTEM, "KeyMap: " + reader.getKeyMaps().get(LineReader.MAIN));
-//
-//                reader.getWidgets().put("scroll-up", () -> {
-//                    DebugPrinter.debug(SYSTEM,"scroll-up recognized");
-//                    userService.scrollUp();
-//                    return true;
-//                });
-//
-//                reader.getWidgets().put("scroll-down", () -> {
-//                    DebugPrinter.debug(SYSTEM,"scroll-down recognized");
-//                    userService.scrollDown();
-//                    return true;
-//                });
+                DebugPrinter.debug(SYSTEM, "KeyMap: " + reader.getKeyMaps().get(LineReader.MAIN));
+
+                reader.getWidgets().put("scroll-up", () -> {
+                    DebugPrinter.debug(SYSTEM,"scroll-up recognized");
+                    userService.scrollUp();
+                    return true;
+                });
+
+                reader.getWidgets().put("scroll-down", () -> {
+                    DebugPrinter.debug(SYSTEM,"scroll-down recognized");
+                    userService.scrollDown();
+                    return true;
+                });
 //
 //                Widget handleEsc = () -> {
 //                    reader.printAbove("cancelled");
@@ -85,8 +84,8 @@ public class UserInterface implements IUserInterface {
                         var key = terminal.reader().read(); // Liest einzelne Tastenanschläge
                         char input = (char) key;
 
-                        if (Character.isDigit(input) || input == 'x' || input == 'X' || input == 'N'||
-                                input == 'n' || input == 'y'  || input == 'Y') {
+                        if (Character.isDigit(input) || input == 'a' || input == 'A' || input == 'x' || input == 'X' || input == 'N'||
+                                input == 'n' || input == 'y'  || input == 'Y' || input == 'Z' || input == 'z') {
                             userService.handleUserInput(String.valueOf(input));
                         } else {
                             continue;
@@ -129,16 +128,16 @@ public class UserInterface implements IUserInterface {
 
             if (originalPosition == null) {
                 DebugPrinter.debug(ERROR, "Cursor position reporting not supported.");
-                terminal.writer().println("Inbox: " + message);
+                reader.printAbove(message);
                 terminal.flush();
                 return;
             }
 
             // Cursor auf Zeile 6, Spalte 0 setzen
-            //eraseLineAndPlaceCursor();
+            eraseLineAndPlaceCursor();
             DebugPrinter.debug(SYSTEM, "Setting Cursor to inbox");
-            terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
-            terminal.writer().println(message);
+            //terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
+            reader.printAbove(message);
 
             // Zur ursprünglichen Position zurückkehren
             DebugPrinter.debug(SYSTEM, "Setting Cursor to original");
@@ -153,6 +152,13 @@ public class UserInterface implements IUserInterface {
     private void eraseLineAndPlaceCursor() {
         terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
         terminal.writer().print("\033[2K"); // ANSI-Sequenz: Zeile löschen
+        terminal.puts(InfoCmp.Capability.cursor_address, 7, 0);
+        terminal.writer().print("\033[2K"); // ANSI-Sequenz: Zeile löschen
+        terminal.puts(InfoCmp.Capability.cursor_address, 8, 0);
+        terminal.writer().print("\033[2K"); // ANSI-Sequenz: Zeile löschen
+        terminal.puts(InfoCmp.Capability.cursor_address, 9, 0);
+        terminal.writer().print("\033[2K"); // ANSI-Sequenz: Zeile löschen
+        terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
         terminal.flush();
     }
 

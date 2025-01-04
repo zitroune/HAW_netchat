@@ -3,6 +3,7 @@ package fachwert.state;
 public enum UiState {
     START,
     MAIN_MENU,
+    SHOWING_INBOX,
     CONNECTING_TO_USER,
     SHOWING_USER_LIST,
     SHOWING_USER_OPTIONS,

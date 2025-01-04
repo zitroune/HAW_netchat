@@ -230,7 +230,7 @@ public class UserService extends AService {
                         showChatOptions();
                         break;
                     } else {
-                        displayInbox("new message by " + user.getName() + ": \n" + "<< " + text.getText());
+                        displayInbox("new message by " + user.getName() + ":\n" + text.getText());
                         break;
 
                     }
@@ -289,14 +289,14 @@ public class UserService extends AService {
             return;
         }
 
-        // Nachricht um 75 Zeichen umbrechen
-        // String wrappedMessage = wrapText(message, 75);
+//         Nachricht um 75 Zeichen umbrechen
+         String wrappedMessage = wrapText(message, 75);
 
-        // Nachricht in die Inbox einfügen
-        // addMessageToInbox(wrappedMessage);
+//         Nachricht in die Inbox einfügen
+         addMessageToInbox(wrappedMessage);
 
-        // Index zurücksetzen und neue Nachricht anzeigen
-        // currentMessageIndex = inboxMessages.size() - 1;
+//         Index zurücksetzen und neue Nachricht anzeigen
+         currentMessageIndex = inboxMessages.size() - 1;
         inboxConsumer.accept(message);
     }
 
@@ -327,7 +327,7 @@ public class UserService extends AService {
             currentMessageIndex--;
             displayCurrentMessage();
         } else {
-            inboxConsumer.accept("No previous messages.");
+            inboxConsumer.accept("");
         }
     }
 
@@ -338,7 +338,7 @@ public class UserService extends AService {
             currentMessageIndex++;
             displayCurrentMessage();
         } else {
-            inboxConsumer.accept("No next messages.    ");
+            inboxConsumer.accept("");
         }
     }
 
@@ -381,6 +381,9 @@ public class UserService extends AService {
             case MAIN_MENU:
                 handleMainMenuInput(line);
                 break;
+            case SHOWING_INBOX:
+                handleShowingInbox(line);
+                break;
             case CONNECTING_TO_USER:
                 handleConnectingToUserInput(line);
                 break;
@@ -417,7 +420,24 @@ public class UserService extends AService {
         }
     }
 
-
+    private void handleShowingInbox(String line) {
+        switch (line.toLowerCase()) {
+            case "a":
+                scrollDown();
+                break;
+            case "z":
+                scrollUp();
+                break;
+            case "x":
+                currentUiState = UiState.MAIN_MENU;
+                showMainMenu();
+                break;
+            default:
+                showMainMenu();
+                displayOutput("Error: unknown Option");
+                break;
+        }
+    }
 
 
     private void handleMainMenuInput(String input) {
@@ -442,10 +462,14 @@ public class UserService extends AService {
                 currentUiState = UiState.SHOWING_USER_LIST;
                 break;
             case "2":
+                currentUiState = UiState.SHOWING_INBOX;
+                showInbox();
+                break;
+            case "3":
                 displayOutput("please enter your new [user name]: ");
                 currentUiState = UiState.SETTING_YOUR_USER_NAME;
                 break;
-            case "3":
+            case "4":
                 currentUiState = UiState.SHOWING_DEBUG_OPTIONS;
                 showDebugOptions();
                 break;
@@ -727,10 +751,6 @@ public class UserService extends AService {
                 String colorMessage = colorize("Enter new user name for " + currentUser.getName() + ": ", GREEN);
                 displayOutput(colorMessage);
                 break;
-//            case "2":
-//                currentUiState = UiState.DISCONNECTING_FROM_USER;
-//                displayOutput("Are you sure you want to Disconnect from user " + currentUser.getName() + "? \n enter [y] to proceed or [n] to abort");
-//                break;
             case "x":
                 currentUiState = UiState.SHOWING_USER_LIST;
                 dispatcher.publish(new RequestUserListEvent());
@@ -759,7 +779,7 @@ public class UserService extends AService {
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
-        displayInbox("Message Send\n");
+        displayInbox("Message Send");
         DebugPrinter.debug(MESSAGE, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
     }
 
@@ -866,7 +886,6 @@ public class UserService extends AService {
                 currentUser.getAddress().getHostAddress() + " " + currentUser.getName() + "\n" +
                 "[0] open chat\n" +
                 "[1] set user name\n" +
-//                "[2] disconnect\n" +
                 "[x] back\n" +
                 "enter [?] for user options\n";
         clearScreen("");
@@ -887,12 +906,25 @@ public class UserService extends AService {
                 \n------------------------------- MAIN MENU ---------------------------------
                 [0] Go %s
                 [1] show user list
-                [2] set your user name
-                [3] show debug options
+                [2] show inbox
+                [3] set your user name
+                [4] show debug options
                 enter [?]
                 """, switchState);
         clearScreen("");
         displayOutput(mainMenu);
+    }
+
+    private void showInbox() {
+        String inboxMenu =  String.format("""
+                \n------------------------------- INBOX MENU --------------------------------
+                [a] next message
+                [z] previous message
+                [x] back
+                enter [?]
+                """);
+        clearScreen("");
+        displayOutput(inboxMenu);
     }
 
     private void showUserList() {
@@ -1024,6 +1056,8 @@ public class UserService extends AService {
                 state == UiState.SHOWING_CHAT_OPTIONS ||
                 state == UiState.SHOWING_DEBUG_OPTIONS ||
                 state == UiState.SHOWING_USER_OPTIONS ||
-                state == UiState.DISCONNECT_FROM_NETWORK);
+                state == UiState.DISCONNECT_FROM_NETWORK ||
+                state == UiState.SHOWING_INBOX
+                );
     }
 }
