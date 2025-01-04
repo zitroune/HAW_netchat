@@ -31,6 +31,10 @@ import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
 public class UserService extends AService {
+    private static final int MAX_INBOX_MESSAGES = 25;
+    private final Queue<String> inboxMessages = new LinkedList<>(); // Ringbuffer
+    private int currentMessageIndex = -1; // Aktuelle Nachricht beim Durchscrollen
+
     private final Dispatcher dispatcher;
     private User currentUser;
     private List<User> userList;
@@ -284,8 +288,70 @@ public class UserService extends AService {
         if (inboxConsumer == null) {
             return;
         }
-        inboxConsumer.accept(message);
+
+        // Nachricht um 75 Zeichen umbrechen
+        String wrappedMessage = wrapText(message, 75);
+
+        // Nachricht in die Inbox einfügen
+        addMessageToInbox(wrappedMessage);
+
+        // Index zurücksetzen und neue Nachricht anzeigen
+        currentMessageIndex = inboxMessages.size() - 1;
+        inboxConsumer.accept(wrappedMessage);
     }
+
+    // Nachricht zur Inbox hinzufügen (Ringbuffer)
+    private void addMessageToInbox(String message) {
+        if (inboxMessages.size() >= MAX_INBOX_MESSAGES) {
+            inboxMessages.poll(); // Älteste Nachricht entfernen
+        }
+        inboxMessages.offer(message); // Neue Nachricht hinzufügen
+    }
+
+    // Text umbrechen auf max. Länge
+    private String wrapText(String text, int maxLineLength) {
+        StringBuilder wrapped = new StringBuilder();
+        int start = 0;
+        while (start < text.length()) {
+            int end = Math.min(start + maxLineLength, text.length());
+            wrapped.append(text, start, end).append("\n");
+            start = end;
+        }
+        return wrapped.toString();
+    }
+
+    // Keybinding: Pfeiltaste nach oben
+    public void scrollUp() {
+        DebugPrinter.debug(SYSTEM,"scroll-up triggered");
+        if (currentMessageIndex > 0) {
+            currentMessageIndex--;
+            displayCurrentMessage();
+        } else {
+            inboxConsumer.accept("No previous messages.");
+        }
+    }
+
+    // Keybinding: Pfeiltaste nach unten
+    public void scrollDown() {
+        DebugPrinter.debug(SYSTEM,"scroll-down triggered");
+        if (currentMessageIndex < inboxMessages.size() - 1) {
+            currentMessageIndex++;
+            displayCurrentMessage();
+        } else {
+            inboxConsumer.accept("No next messages.    ");
+        }
+    }
+
+    // Aktuelle Nachricht anzeigen
+    private void displayCurrentMessage() {
+        if (currentMessageIndex >= 0 && currentMessageIndex < inboxMessages.size()) {
+            String[] messagesArray = inboxMessages.toArray(new String[0]);
+            inboxConsumer.accept(messagesArray[currentMessageIndex]);
+        }
+    }
+
+
+
 
     private void clearScreen(String message) {
         if (clearConsumer != null) {
@@ -693,7 +759,7 @@ public class UserService extends AService {
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
-        displayOutput("Message Send\n");
+        displayInbox("Message Send\n");
         DebugPrinter.debug(MESSAGE, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
     }
 
