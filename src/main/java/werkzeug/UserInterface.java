@@ -48,38 +48,27 @@ public class UserInterface implements IUserInterface {
                         .build();
 
 
-                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-up"), "\u001b");  // Ctrl + [
-                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-down"), "\u001d"); // Ctrl + ]
-
-                DebugPrinter.debug(SYSTEM, "KeyMap: " + reader.getKeyMaps().get(LineReader.MAIN));
-
-                reader.getWidgets().put("scroll-up", () -> {
-                    DebugPrinter.debug(SYSTEM,"scroll-up recognized");
-                    userService.scrollUp();
-                    return true;
-                });
-
-                reader.getWidgets().put("scroll-down", () -> {
-                    DebugPrinter.debug(SYSTEM,"scroll-down recognized");
-                    userService.scrollDown();
-                    return true;
-                });
-
-                Widget handleEsc = () -> {
-                    reader.printAbove("cancelled");
-                    return true;
-                };
-
-//                DebugPrinter.debug(SYSTEM, "Wait for Keyinput");
-//                // Debugging der Keymap für Pfeiltasten
-//                String keyPressed = reader.readLine();
-//                DebugPrinter.debug(SYSTEM, "Key pressed: " + keyPressed);
+//                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-up"), "\u001b");  // Ctrl + [
+//                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-down"), "\u001d"); // Ctrl + ]
 //
-//                if ("\u001b[A".equals(keyPressed)) { // Escape-Sequenz für Pfeil hoch
+//                DebugPrinter.debug(SYSTEM, "KeyMap: " + reader.getKeyMaps().get(LineReader.MAIN));
+//
+//                reader.getWidgets().put("scroll-up", () -> {
+//                    DebugPrinter.debug(SYSTEM,"scroll-up recognized");
 //                    userService.scrollUp();
-//                } else if ("\u001b[B".equals(keyPressed)) { // Escape-Sequenz für Pfeil runter
+//                    return true;
+//                });
+//
+//                reader.getWidgets().put("scroll-down", () -> {
+//                    DebugPrinter.debug(SYSTEM,"scroll-down recognized");
 //                    userService.scrollDown();
-//                }
+//                    return true;
+//                });
+//
+//                Widget handleEsc = () -> {
+//                    reader.printAbove("cancelled");
+//                    return true;
+//                };
 
                 //terminal.puts(InfoCmp.Capability.clear_screen);
                 terminal.flush();
@@ -90,62 +79,9 @@ public class UserInterface implements IUserInterface {
 
                 userService.handleUserInput("Start");
 
-//                AnsiConsole.systemInstall();
-//                System.out.println("\u001B[31mThis text is red!\u001B[0m"); // ANSI-Codes für Farbe
-//                AnsiConsole.systemUninstall();
-
-//                while (true) {
-//                    terminal.flush();
-//                    int key = terminal.reader().read(); // Liest einzelne Tastenanschläge
-//                    DebugPrinter.debug(SYSTEM, "Key pressed (raw): " + key);
-//
-//                    // Escape-Sequenzen verarbeiten
-//                    if (key == 27) { // ESC (\u001b)
-//                        int next1 = terminal.reader().read();
-//                        int next2 = terminal.reader().read();
-//
-//                        DebugPrinter.debug(SYSTEM, "Escape sequence: " + key + ", " + next1 + ", " + next2);
-//
-//                        if (next1 == 91 && next2 == 65) { // \u001b[A (Pfeil hoch)
-//                            DebugPrinter.debug(SYSTEM, "Arrow Up recognized");
-//                            userService.scrollUp();
-//                            continue;
-//                        } else if (next1 == 91 && next2 == 66) { // \u001b[B (Pfeil runter)
-//                            DebugPrinter.debug(SYSTEM, "Arrow Down recognized");
-//                            userService.scrollDown();
-//                            continue;
-//                        }
-//                    }
-//
-//                    // Menüeingaben prüfen
-//                    if (userService.isInMenu()) {
-//                        DebugPrinter.debug(SYSTEM, "Processing menu input...");
-//                        char input = (char) key;
-//
-//                        if (Character.isDigit(input) || input == 'x' || input == 'X' || input == 'N' ||
-//                                input == 'n' || input == 'y' || input == 'Y') {
-//                            userService.handleUserInput(String.valueOf(input));
-//                        } else {
-//                            DebugPrinter.debug(SYSTEM, "Invalid menu input: " + input);
-//                        }
-//                        continue;
-//                    }
-//
-//                    // Reguläre Eingabe prüfen
-//                    DebugPrinter.debug(SYSTEM, "Processing line input...");
-//                    String line = reader.readLine("\u001B[32m>> \u001B[0m"); // ANSI: Grüner Text für >>
-//                    if (line != null && !line.trim().isEmpty()) {
-//                        userService.handleUserInput(line);
-//                    }
-//
-//                    Thread.sleep(50);
-//                }
-
                 while (true) {
-                    terminal.flush();
+                    //terminal.flush();
                     if (userService.isInMenu()) {
-                        //reader.printAbove("\u001B[31m in Menu\u001B[0m");
-                        //System.out.print("[ ]\033[1D\033[1D"); // ANSI: Setzt den Cursor zurück zwischen [ ]
                         var key = terminal.reader().read(); // Liest einzelne Tastenanschläge
                         char input = (char) key;
 
@@ -192,15 +128,20 @@ public class UserInterface implements IUserInterface {
             });
 
             if (originalPosition == null) {
-                DebugPrinter.debug(ERROR, "Cursor position reporting is not supported");
+                DebugPrinter.debug(ERROR, "Cursor position reporting not supported.");
+                terminal.writer().println("Inbox: " + message);
+                terminal.flush();
                 return;
             }
 
             // Cursor auf Zeile 6, Spalte 0 setzen
-            eraseLineAndPlaceCursor();
+            //eraseLineAndPlaceCursor();
+            DebugPrinter.debug(SYSTEM, "Setting Cursor to inbox");
+            terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
             terminal.writer().println(message);
 
             // Zur ursprünglichen Position zurückkehren
+            DebugPrinter.debug(SYSTEM, "Setting Cursor to original");
             terminal.puts(InfoCmp.Capability.cursor_address, originalPosition.getY(), originalPosition.getX());
             terminal.flush();
 
@@ -211,8 +152,8 @@ public class UserInterface implements IUserInterface {
 
     private void eraseLineAndPlaceCursor() {
         terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
-        reader.printAbove("                                                                           ");
-        terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
+        terminal.writer().print("\033[2K"); // ANSI-Sequenz: Zeile löschen
+        terminal.flush();
     }
 
     private void clearScreen(String message) {
@@ -247,7 +188,7 @@ public class UserInterface implements IUserInterface {
 
         reader.printAbove("\n");
         reader.printAbove("------------------------------- MESSAGE INBOX -----------------------------\n");
-        reader.printAbove(lastInboxMessage+"\n");
+        reader.printAbove(lastInboxMessage + "\n");
         reader.printAbove("\n");
         reader.printAbove("\n");
         reader.printAbove("\n");

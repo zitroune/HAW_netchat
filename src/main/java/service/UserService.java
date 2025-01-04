@@ -290,14 +290,14 @@ public class UserService extends AService {
         }
 
         // Nachricht um 75 Zeichen umbrechen
-        String wrappedMessage = wrapText(message, 75);
+        // String wrappedMessage = wrapText(message, 75);
 
         // Nachricht in die Inbox einfügen
-        addMessageToInbox(wrappedMessage);
+        // addMessageToInbox(wrappedMessage);
 
         // Index zurücksetzen und neue Nachricht anzeigen
-        currentMessageIndex = inboxMessages.size() - 1;
-        inboxConsumer.accept(wrappedMessage);
+        // currentMessageIndex = inboxMessages.size() - 1;
+        inboxConsumer.accept(message);
     }
 
     // Nachricht zur Inbox hinzufügen (Ringbuffer)
