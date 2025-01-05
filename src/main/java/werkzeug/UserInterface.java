@@ -114,7 +114,7 @@ public class UserInterface implements IUserInterface {
     private void displayInbox(String message) {
         lastInboxMessage = message;
 
-        if (terminal.getType().equals("dumb")) {
+        if (terminal.getType().equals("dumb") || terminal.getType().equals("xterm-256color")) {
             reader.printAbove(message);
             return;
         }
@@ -164,7 +164,7 @@ public class UserInterface implements IUserInterface {
 
     private void clearScreen(String message) {
 
-        if (terminal.getType().equals("dumb")) {
+        if (terminal.getType().equals("dumb") || terminal.getType().equals("xterm-256color")) {
             // Genug Leerzeilen ausgeben, um das Terminal zu "leeren"
             for (int i = 0; i < 100; i++) {
                 System.out.println();
@@ -188,7 +188,7 @@ public class UserInterface implements IUserInterface {
         reader.printAbove(message);
         reader.printAbove("---------------------------------------------------------------------------\n");
 
-        if (terminal.getType().equals("dumb")) {
+        if (terminal.getType().equals("dumb") || terminal.getType().equals("xterm-256color")) {
             return;
         }
 
