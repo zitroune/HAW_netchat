@@ -324,7 +324,7 @@ public class UserService extends AService {
 
 
     public void scrollUp() {
-        DebugPrinter.debug(SYSTEM,"scroll-up triggered");
+        //DebugPrinter.debug(SYSTEM,"scroll-up triggered");
         if (currentMessageIndex > 0) {
             currentMessageIndex--;
             displayCurrentMessage();
@@ -333,7 +333,7 @@ public class UserService extends AService {
 
 
     public void scrollDown() {
-        DebugPrinter.debug(SYSTEM,"scroll-down triggered");
+        //DebugPrinter.debug(SYSTEM,"scroll-down triggered");
         if (currentMessageIndex < inboxMessages.size() - 1) {
             currentMessageIndex++;
             displayCurrentMessage();

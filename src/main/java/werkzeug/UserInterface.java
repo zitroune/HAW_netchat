@@ -47,29 +47,6 @@ public class UserInterface implements IUserInterface {
                         .parser(new DefaultParser())
                         .build();
 
-                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-up"), "\u001b");  // Ctrl + [
-                reader.getKeyMaps().get(LineReader.MAIN).bind(new Reference("scroll-down"), "\u001d"); // Ctrl + ]
-
-                DebugPrinter.debug(SYSTEM, "KeyMap: " + reader.getKeyMaps().get(LineReader.MAIN));
-
-                reader.getWidgets().put("scroll-up", () -> {
-                    DebugPrinter.debug(SYSTEM,"scroll-up recognized");
-                    userService.scrollUp();
-                    return true;
-                });
-
-                reader.getWidgets().put("scroll-down", () -> {
-                    DebugPrinter.debug(SYSTEM,"scroll-down recognized");
-                    userService.scrollDown();
-                    return true;
-                });
-//
-//                Widget handleEsc = () -> {
-//                    reader.printAbove("cancelled");
-//                    return true;
-//                };
-
-                //terminal.puts(InfoCmp.Capability.clear_screen);
                 terminal.flush();
                 DebugPrinter.debug(SYSTEM,"Terminal type: " + terminal.getType());
 
@@ -135,12 +112,12 @@ public class UserInterface implements IUserInterface {
 
             // Cursor auf Zeile 6, Spalte 0 setzen
             eraseLineAndPlaceCursor();
-            DebugPrinter.debug(SYSTEM, "Setting Cursor to inbox");
+            //DebugPrinter.debug(SYSTEM, "Setting Cursor to inbox");
             //terminal.puts(InfoCmp.Capability.cursor_address, 6, 0);
             reader.printAbove(message);
 
             // Zur ursprünglichen Position zurückkehren
-            DebugPrinter.debug(SYSTEM, "Setting Cursor to original");
+            //DebugPrinter.debug(SYSTEM, "Setting Cursor to original");
             terminal.puts(InfoCmp.Capability.cursor_address, originalPosition.getY(), originalPosition.getX());
             terminal.flush();
 
