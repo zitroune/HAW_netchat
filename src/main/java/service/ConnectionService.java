@@ -85,7 +85,7 @@ public class ConnectionService {
             selector.wakeup();
         } catch (IOException e) {
             DebugPrinter.debug(ERROR, "Error: Could not connect to " + userAddress);
-            dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
+            //dispatcher.publish(new DisconnectUserEvent(userAddress.getAddress()));
             closeChannel(userSocketChannel);
         }
     }
@@ -96,7 +96,7 @@ public class ConnectionService {
             userSocketChannel.register(selector, SelectionKey.OP_WRITE);
         } catch (IOException e) {
             DebugPrinter.debug(ERROR, "Error: Could not finish connect to " + userSocketChannel.socket().getInetAddress());
-            dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
+            //dispatcher.publish(new DisconnectUserEvent(userSocketChannel.socket().getInetAddress()));
             closeChannel(userSocketChannel);
         }
     }
