@@ -193,7 +193,7 @@ public class UserInterface implements IUserInterface {
         }
 
         reader.printAbove("\n");
-        reader.printAbove("------------------------------- MESSAGE INBOX -----------------------------\n");
+        reader.printAbove("------------------------------- MESSAGE HISTORY --------------------------\n");
         reader.printAbove(lastInboxMessage + "\n");
         reader.printAbove("\n");
         reader.printAbove("\n");

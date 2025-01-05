@@ -31,7 +31,7 @@ import static werkzeug.InetAddressHelper.InetEqualsLongAddress;
 
 @Service
 public class UserService extends AService {
-    private static final int MAX_INBOX_MESSAGES = 25;
+    private static final int MAX_INBOX_MESSAGES = 250;
     private final Queue<String> inboxMessages = new LinkedList<>(); // Ringbuffer
     private int currentMessageIndex = -1; // Aktuelle Nachricht beim Durchscrollen
 
@@ -97,21 +97,15 @@ public class UserService extends AService {
     private void handleDisconnectUserEvent(DisconnectUserEvent disEvent) {
         InetAddress disAddress = disEvent.disconnectUser();
 
-        boolean found = false;
         for (User user : userList) {
             if (user.getAddress().equals(disAddress)) {
-                displayInbox("Disconnected from user " + user.getName());
-                found = true;
+                displayInbox("disconnected from " + user.getAddress().getHostAddress());
                 break;
             }
-        }
-        if (!found) {
-            displayInbox("Disconnected from unknown user");
         }
 
         if (currentUiState == UiState.SHOWING_USER_LIST) {
             dispatcher.publish(new RequestUserListEvent());
-            //showUserList();
         }
     }
 
@@ -137,7 +131,7 @@ public class UserService extends AService {
     private void handleReceiveNotAcknowledgeEvent(ReceiveNotAcknowledgeEvent receiveNotAcknowledgeEvent) {
         Message msg = receiveNotAcknowledgeEvent.nackMessage();
         if (msg.getPayload() == null || msg.getPayload().getMsgID() == null) {
-            displayInbox("message NACK for unknown msgID");
+            //displayInbox("message NACK for unknown msgID");
             return;
         }
         boolean found = false;
@@ -169,8 +163,8 @@ public class UserService extends AService {
                 showChatOptions();
             }
             assert destination != null;
-            displayInbox("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
-            displayInbox("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
+//            displayInbox("received NACK from: " + destination.getHostAddress() + " ErrorCode: " + nackPayload.getErrorCode());
+//            displayInbox("received NACK for unknown Message ID: " +  msg.getPayload().getMsgID() + " ErrorCode: " + code);
         }
     }
 
@@ -205,10 +199,10 @@ public class UserService extends AService {
             showChatOfUser();
             showChatOptions();
         }
-        displayInbox("received ACK for msgID " + msg.getPayload().getMsgID());
-        if (!found) {
-            displayInbox("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
-        }
+//        displayInbox("received ACK for msgID " + msg.getPayload().getMsgID());
+//        if (!found) {
+//            displayInbox("received ACK for unknown Message ID: " +  msg.getPayload().getMsgID());
+//        }
     }
 
     private void handleReceiveTextEvent(ReceiveTextEvent msgEvent) {
@@ -225,15 +219,17 @@ public class UserService extends AService {
                     msg.setMsgState(MsgState.RECEIVED);
                     user.getChat().addMessage(msg);
                     found = true;
-                    if (currentUiState == UiState.SHOWING_CHAT_OPTIONS && currentUser.equals(user)) {
-                        showChatOfUser();
-                        showChatOptions();
-                        break;
-                    } else {
-                        displayInbox("new message by " + user.getName() + ":\n" + text.getText());
-                        break;
-
-                    }
+                    displayInbox("message received by " + user.getName() + ":\n" + text.getText());
+                    break;
+//                    if (currentUiState == UiState.SHOWING_CHAT_OPTIONS && currentUser.equals(user)) {
+//                        showChatOfUser();
+//                        showChatOptions();
+//                        break;
+//                    } else {
+//                        displayInbox("new message by " + user.getName() + ":\n" + text.getText());
+//                        break;
+//
+//                    }
                 }
             }
             if (!found) {
@@ -246,14 +242,13 @@ public class UserService extends AService {
     }
 
     private void handleResponseUserListEvent(ResponseUserListEvent listEvent) {
-        if (currentUiState != UiState.SHOWING_USER_LIST) {
-            displayInbox("connected to new user");
-        }
 
         List<User> newUserListTemp = new LinkedList<>();
         List<User> newUsers = listEvent.users();
 
+        int index = 0;
         for (User newUser : newUsers) {
+            newUser.setIndex(index);
             boolean found = false;
             for (User oldUser : userList) {
                 if (oldUser.getAddress().equals(newUser.getAddress())) {
@@ -262,19 +257,26 @@ public class UserService extends AService {
                         newUser.setName(oldUser.getName());
                     }
                     newUser.setChat(oldUser.getChat());
+                    newUser.setSendMessageIDs(oldUser.getSendMessageIDs());
                     newUserListTemp.add(newUser);
                     found = true;
                     break;
                 }
             }
             if (!found) {
+                if (!newUser.getAddress().equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
+                    // nur wenn wir es nicht selber sind
+                    displayInbox("connected to user with address " + newUser.getAddress().getHostAddress());
+                }
                 newUserListTemp.add(newUser);
             }
+            index++;
         }
         userList = newUserListTemp;
 
-        currentUiState = UiState.SHOWING_USER_LIST;
-        showUserList();
+        if (currentUiState == UiState.SHOWING_USER_LIST) {
+            showUserList();
+        }
     }
 
     private void displayOutput(String message) {
@@ -320,25 +322,21 @@ public class UserService extends AService {
         return wrapped.toString();
     }
 
-    // Keybinding: Pfeiltaste nach oben
+
     public void scrollUp() {
         DebugPrinter.debug(SYSTEM,"scroll-up triggered");
         if (currentMessageIndex > 0) {
             currentMessageIndex--;
             displayCurrentMessage();
-        } else {
-            inboxConsumer.accept("");
         }
     }
 
-    // Keybinding: Pfeiltaste nach unten
+
     public void scrollDown() {
         DebugPrinter.debug(SYSTEM,"scroll-down triggered");
         if (currentMessageIndex < inboxMessages.size() - 1) {
             currentMessageIndex++;
             displayCurrentMessage();
-        } else {
-            inboxConsumer.accept("");
         }
     }
 
@@ -407,9 +405,6 @@ public class UserService extends AService {
                 break;
             case SETTING_USER_NAME:
                 handleSettingNameInput(line);
-                break;
-            case DISCONNECTING_FROM_USER:
-                handleDisconnectFromUserInput(line);
                 break;
             case DISCONNECT_FROM_NETWORK:
                 handleDisconnectionFromNetworkInput(line);
@@ -556,25 +551,55 @@ public class UserService extends AService {
         try {
             String[] parts = input.split(" ", 2);
 
-            if (parts.length != 2) {
+            if (parts.length == 0) {
                 currentUiState = UiState.SHOWING_USER_LIST;
                 showUserList();
-                displayOutput("Error: Input must be in the format [IPv4] [username]\n");
+                displayOutput("Error: Invalid Input\n");
                 return;
             }
 
-            String ipString = parts[0];
-            String username = parts[1];
+            InetAddress ipDestination = null;
+            String username = "";
+            int nextIndex = userList.getLast().getIndex() + 1;
 
-            InetAddress ipDestination;
-            try {
-                ipDestination = InetAddress.getByName(ipString);
-            } catch (UnknownHostException e) {
-                currentUiState = UiState.SHOWING_USER_LIST;
-                showUserList();
-                displayOutput("Error: Invalid IPv4 address\n");
+            if (parts.length == 1) {
+                String ipString = parts[0];
+                try {
+                    ipDestination = InetAddress.getByName(ipString);
+                } catch (UnknownHostException e) {
+                    currentUiState = UiState.SHOWING_USER_LIST;
+                    showUserList();
+                    displayOutput("Error: Invalid IPv4 address\n");
+                    return;
+                }
+                username = "user" + nextIndex;
+            }
+
+            if (parts.length == 2) {
+                String ipString = parts[0];
+                username = parts[1];
+
+                try {
+                    ipDestination = InetAddress.getByName(ipString);
+                } catch (UnknownHostException e) {
+                    currentUiState = UiState.SHOWING_USER_LIST;
+                    showUserList();
+                    displayOutput("Error: Invalid IPv4 address\n");
+                    return;
+                }
+
+                if (username.length() > 16) {
+                    currentUiState = UiState.SHOWING_USER_LIST;
+                    showUserList();
+                    displayOutput("Error: Username must not exceed 16 characters\n");
+                    return;
+                }
+            }
+
+            if (ipDestination == null) {
                 return;
             }
+
 
             if  (ipDestination.equals(InetAddressHelper.longToInetAddress(IpProvider.getIpAddress()))) {
                 currentUiState = UiState.SHOWING_USER_LIST;
@@ -592,19 +617,11 @@ public class UserService extends AService {
                 }
             }
 
-            if (username.length() > 16) {
-                currentUiState = UiState.SHOWING_USER_LIST;
-                showUserList();
-                displayOutput("Error: Username must not exceed 16 characters\n");
-                return;
-            }
-
             //DebugPrinter.debug(TEXT,"RequestSendMessageEvent send from UserService");
             Message routingInformationMessage = Message.build(ipDestination, MessageType.ROUTING_INFORMATION, null);
 
-            int nextIndex = userList.getLast().getIndex() + 1;
             User newUser = new User(username, ipDestination, nextIndex);
-            userList.add(newUser);
+            //userList.add(newUser);
             currentUiState = UiState.SHOWING_USER_LIST;
             dispatcher.publish(new RequestSendMessageEvent(routingInformationMessage, ipDestination));
             DebugPrinter.debug(NETWORK,"User: Connection to new User");
@@ -779,54 +796,8 @@ public class UserService extends AService {
         currentUiState = UiState.SHOWING_CHAT_OPTIONS;
         showChatOfUser();
         showChatOptions();
-        displayInbox("Message Send");
+        displayInbox("message sent to " + currentUser.getName() + ": \n" + input);
         DebugPrinter.debug(MESSAGE, "TextMessage sent to: " + currentUser.getAddress().getHostAddress() + "; message: " + msg.getPayload().toString());
-    }
-
-    private void handleDisconnectFromUserInput(String input) {
-
-        switch (input.toLowerCase()) {
-            case "y":
-                try {
-                    InetAddress userAddress = InetAddress.getByName(input);
-                    dispatcher.publish(new DisconnectUserEvent(userAddress));
-                    // TODO handle DisconnectUserEvent in RoutingService
-                } catch (UnknownHostException e) {
-                    currentUiState = UiState.SHOWING_USER_OPTIONS;
-                    showUserOptions();
-                    displayOutput("Error: invalid IPv4 Address");
-                }
-                currentUiState = UiState.SHOWING_USER_LIST;
-                showUserList();
-                displayOutput("successfully disconnected from user" + currentUser.getName());
-                break;
-            case "n":
-                currentUiState = UiState.SHOWING_USER_OPTIONS;
-                showUserOptions();
-                displayOutput("disconnection aborted");
-                break;
-            default:
-                currentUiState = UiState.SHOWING_USER_OPTIONS;
-                showUserOptions();
-                displayOutput("Error: unknown Option");
-                break;
-        }
-
-        boolean success = false;
-        try {
-            InetAddress userAddress = InetAddress.getByName(input);
-            dispatcher.publish(new DisconnectUserEvent(userAddress));
-            // TODO handle DisconnectUserEvent in RoutingService
-            success = true;
-        } catch (UnknownHostException e) {
-            displayOutput("Error: invalid IPv4 Address");
-        }
-
-        currentUiState = UiState.SHOWING_USER_OPTIONS;
-        showUserOptions();
-        if (success) {
-            displayOutput("disconnection from user" + currentUser.getName());
-        }
     }
 
     private void handleSettingNameInput(String input) {
@@ -904,11 +875,11 @@ public class UserService extends AService {
 
         String mainMenu =  String.format("""
                 \n------------------------------- MAIN MENU ---------------------------------
-                [0] Go %s
+                [0] go %s
                 [1] show user list
-                [2] show inbox
+                [2] browse history
                 [3] set your user name
-                [4] show debug options
+                [4] edit debug options
                 enter [?]
                 """, switchState);
         clearScreen("");
@@ -917,7 +888,7 @@ public class UserService extends AService {
 
     private void showInbox() {
         String inboxMenu =  String.format("""
-                \n------------------------------- INBOX MENU --------------------------------
+                \n------------------------------- HISTORY MENU ------------------------------
                 [a] next message
                 [z] previous message
                 [x] back
