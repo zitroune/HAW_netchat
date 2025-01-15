@@ -23,6 +23,7 @@ import static werkzeug.DebugPrinter.DebugCategory.*;
 
 public class ReceivingService {
     private static final int BUFFER_SIZE = 4096;
+    private static final int MESSAGE_SIZE = 1024 * 1024;
     private final Dispatcher dispatcher;
 
     public ReceivingService(Dispatcher dispatcher) {
@@ -68,11 +69,17 @@ public class ReceivingService {
         ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
         StringBuilder jsonBuilder = new StringBuilder();
 
-        while (socketChannel!=null && socketChannel.read(buffer) > 0) {
+        while (socketChannel != null && socketChannel.read(buffer) > 0) {
             buffer.flip();
             jsonBuilder.append(StandardCharsets.UTF_8.decode(buffer).toString());
             buffer.clear();
+
+
+            if (jsonBuilder.length() > MESSAGE_SIZE) {
+                throw new IOException("Message exceeded max message length: " + MESSAGE_SIZE);
+            }
         }
+
         return jsonBuilder.toString();
     }
 
