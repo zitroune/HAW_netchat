@@ -16,24 +16,30 @@ import java.nio.channels.Selector;
 
 import static werkzeug.DebugPrinter.DebugCategory.SYSTEM;
 
+/**
+ * Main class for the Netchat application.
+ *
+ * Authors:
+ * - Leon Fischer
+ * - Stepan Konoplev
+ *
+ * License: MIT
+ */
 @SpringBootApplication
 @EnableJpaRepositories(basePackages = "repository")
 @EntityScan(basePackages = {"fachwert/entity"})
 @EnableAsync
 public class Main {
     public static void main(String[] args) throws IOException {
-
-        // starte Debugger
         DebugPrinter.startThread();
         DebugPrinter.debug(SYSTEM, "Starting Netchat");
-        // search for your own IP Address
-        IpProvider.initialize();
 
-        Dispatcher dispatcher = new Dispatcher();
+        IpProvider.initialize();
 
         ApplicationContext context = SpringApplication.run(Main.class, args);
         RoutingTableRepository routingRepository = context.getBean(RoutingTableRepository.class);
 
+        Dispatcher dispatcher = new Dispatcher();
         UserService userService = new UserService(dispatcher);
         WriteService writeService = new WriteService(dispatcher);
         ReceivingService receivingService = new ReceivingService(dispatcher);
@@ -41,23 +47,24 @@ public class Main {
         RoutingService routingService = new RoutingService(dispatcher, routingRepository);
         RoutingInformationFeeder feeder = new RoutingInformationFeeder(routingService, dispatcher);
 
-
-        //writeService.startListening();
-        //receivingService.startListening();
         routingService.startListening();
         userService.startListening();
 
-        Selector selector = Selector.open();
-        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
-        //connectionService.startListening();
+        Selector selector;
+        try {
+            selector = Selector.open();
+        } catch (IOException e) {
+            DebugPrinter.debug(SYSTEM, "Failed to open Selector: " + e.getMessage());
+            throw e; // Fail fast
+        }
 
+        ConnectionService connectionService = new ConnectionService(selector, dispatcher);
         Thread selectorService = new Thread(new SelectorService(writeService, receivingService, connectionService, selector));
         selectorService.start();
 
-        // Benutzeroberfläche starten
         UserInterface userInterface = new UserInterface(userService);
         userInterface.start();
 
-        DebugPrinter.debug(SYSTEM, "all Systems running");
+        DebugPrinter.debug(SYSTEM, "All systems running");
     }
 }
