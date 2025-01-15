@@ -141,7 +141,7 @@ public class UserInterface implements IUserInterface {
 
     private void clearScreen(String message) {
 
-        if (terminal.getType().equals("dumb") || terminal.getType().equals("xterm-256color")) {
+        if (terminal.getType().equals("dumb")) {
             // Genug Leerzeilen ausgeben, um das Terminal zu "leeren"
             for (int i = 0; i < 100; i++) {
                 System.out.println();
